@@ -60,20 +60,6 @@ static bool kex_server_serial_verify(const uint8_t* keyid, const uint8_t* messag
 	return res;
 }
 
-static void kex_server_reset(qstp_kex_server_state* kss)
-{
-	QSTP_ASSERT(kss != NULL);
-
-	if (kss != NULL)
-	{
-		qsc_memutils_secure_erase(kss->schash, QSTP_CERTIFICATE_HASH_SIZE);
-		qsc_memutils_secure_erase(kss->serial, QSTP_CERTIFICATE_SERIAL_SIZE);
-		qsc_memutils_secure_erase(kss->sigkey, QSTP_ASYMMETRIC_SIGNING_KEY_SIZE);
-		qsc_memutils_secure_erase(kss->verkey, QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE);
-		kss->expiration = 0U;
-	}
-}
-
 static void kex_dispose_private_key(qstp_kex_server_state* kss)
 {
 	QSTP_ASSERT(kss != NULL);
@@ -104,12 +90,18 @@ static void kex_dispose_public_key(qstp_kex_server_state* kss)
 	}
 }
 
-static void kex_initialize_cipher_keys(qstp_kex_server_state* kss)
+static bool kex_initialize_cipher_keys(qstp_kex_server_state* kss)
 {
+	bool res;
+
 	QSTP_ASSERT(kss != NULL);
+
+	res = false;
 
 	if (kss != NULL)
 	{
+		kex_dispose_private_key(kss);
+		kex_dispose_public_key(kss);
 		kss->prikey = qsc_memutils_malloc(QSTP_ASYMMETRIC_PRIVATE_KEY_SIZE);
 
 		if (kss->prikey != NULL)
@@ -120,8 +112,31 @@ static void kex_initialize_cipher_keys(qstp_kex_server_state* kss)
 			if (kss->pubkey != NULL)
 			{
 				qsc_memutils_clear(kss->pubkey, QSTP_ASYMMETRIC_PUBLIC_KEY_SIZE);
+				res = true;
+			}
+			else
+			{
+				kex_dispose_private_key(kss);
 			}
 		}
+	}
+
+	return res;
+}
+
+static void kex_server_reset(qstp_kex_server_state* kss)
+{
+	QSTP_ASSERT(kss != NULL);
+
+	if (kss != NULL)
+	{
+		kex_dispose_private_key(kss);
+		kex_dispose_public_key(kss);
+		qsc_memutils_secure_erase(kss->schash, QSTP_CERTIFICATE_HASH_SIZE);
+		qsc_memutils_secure_erase(kss->serial, QSTP_CERTIFICATE_SERIAL_SIZE);
+		qsc_memutils_secure_erase(kss->sigkey, QSTP_ASYMMETRIC_SIGNING_KEY_SIZE);
+		qsc_memutils_secure_erase(kss->verkey, QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE);
+		kss->expiration = 0U;
 	}
 }
 
@@ -226,30 +241,34 @@ static qstp_errors kex_client_exchange_request(qstp_kex_client_state* kcs, qstp_
 	QSTP_ASSERT(packetin != NULL);
 	QSTP_ASSERT(packetout != NULL);
 
+	qsc_keccak_state kstate = { 0 };
+	qstp_cipher_keyparams kp1 = { 0 };
+	qstp_cipher_keyparams kp2 = { 0 };
 	uint8_t khash[QSTP_CERTIFICATE_HASH_SIZE] = { 0U };
+	uint8_t phash[QSTP_CERTIFICATE_HASH_SIZE] = { 0U };
+	uint8_t phdr[QSTP_PACKET_HEADER_SIZE] = { 0U };
+	uint8_t prnd[QSC_KECCAK_256_RATE] = { 0U };
+	uint8_t ssec[QSTP_SECRET_SIZE] = { 0U };
+	uint8_t* pubk;
 	size_t mlen;
 	size_t slen;
 	qstp_errors qerr;
 
-	if (kcs != NULL && packetin != NULL && packetout != NULL)
+	pubk = NULL;
+	mlen = QSTP_CERTIFICATE_SIGNED_HASH_SIZE;
+	slen = 0U;
+	qerr = qstp_error_invalid_input;
+
+	if (kcs != NULL && cns != NULL && packetin != NULL && packetout != NULL)
 	{
 		if (cns->exflag == qstp_flag_connect_request && packetin->flag == qstp_flag_connect_response)
 		{
-			slen = 0U;
-			mlen = QSTP_CERTIFICATE_SIGNED_HASH_SIZE;
-
-			/* verify the asymmetric signature */
-			if (qstp_signature_verify(khash, &slen, packetin->pmessage, mlen, kcs->verkey) == true)
+			/* verify the signed transcript commitment and require the exact recovered hash length */
+			if (qstp_signature_verify(khash, &slen, packetin->pmessage, mlen, kcs->verkey) == true && slen == QSTP_CERTIFICATE_HASH_SIZE)
 			{
-				qsc_keccak_state kstate = { 0 };
-				uint8_t phash[QSTP_CERTIFICATE_HASH_SIZE] = { 0U };
-				uint8_t phdr[QSTP_PACKET_HEADER_SIZE] = { 0U };
-				uint8_t ssec[QSTP_SECRET_SIZE] = { 0U };
-				uint8_t* pubk;
-
 				pubk = packetin->pmessage + mlen;
 
-				/* hash the packet header, asymmetric public key, and serial/config hash */
+				/* hash the serialized response header, current transcript, and ephemeral public key */
 				qsc_sha3_initialize(&kstate);
 				qstp_packet_header_serialize(packetin, phdr);
 				qsc_sha3_update(&kstate, qsc_keccak_rate_256, phdr, QSTP_PACKET_HEADER_SIZE);
@@ -257,72 +276,55 @@ static qstp_errors kex_client_exchange_request(qstp_kex_client_state* kcs, qstp_
 				qsc_sha3_update(&kstate, qsc_keccak_rate_256, pubk, QSTP_ASYMMETRIC_PUBLIC_KEY_SIZE);
 				qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, phash);
 
-				/* add phash to transcript hash */
-				qsc_sha3_initialize(&kstate);
-				qsc_sha3_update(&kstate, qsc_keccak_rate_256, kcs->schash, QSTP_CERTIFICATE_HASH_SIZE);
-				qsc_sha3_update(&kstate, qsc_keccak_rate_256, phash, QSTP_CERTIFICATE_HASH_SIZE);
-				qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, kcs->schash);
-				qsc_keccak_dispose(&kstate);
-
-
-				/* compare hashes */
 				if (qsc_intutils_verify(phash, khash, QSTP_CERTIFICATE_HASH_SIZE) == 0)
 				{
-					uint8_t prnd[QSC_KECCAK_256_RATE] = { 0U };
+					if (qstp_cipher_encapsulate(ssec, packetout->pmessage, pubk, qsc_acp_generate) == true)
+					{
+						/* advance the transcript only after the signed commitment is accepted */
+						qsc_sha3_initialize(&kstate);
+						qsc_sha3_update(&kstate, qsc_keccak_rate_256, kcs->schash, QSTP_CERTIFICATE_HASH_SIZE);
+						qsc_sha3_update(&kstate, qsc_keccak_rate_256, phash, QSTP_CERTIFICATE_HASH_SIZE);
+						qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, kcs->schash);
 
-					/* generate, and encapsulate the secret */
+						/* commit the ciphertext to the transcript */
+						qsc_sha3_initialize(&kstate);
+						qsc_sha3_update(&kstate, qsc_keccak_rate_256, kcs->schash, QSTP_CERTIFICATE_HASH_SIZE);
+						qsc_sha3_update(&kstate, qsc_keccak_rate_256, packetout->pmessage, KEX_EXCHANGE_REQUEST_MESSAGE_SIZE);
+						qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, kcs->schash);
 
-					/* store the cipher-text in the message */
-					qstp_cipher_encapsulate(ssec, packetout->pmessage, pubk, qsc_acp_generate);
+						/* assemble the exchange request and derive independent directional channel material */
+						qstp_header_create(packetout, qstp_flag_exchange_request, cns->txseq, KEX_EXCHANGE_REQUEST_MESSAGE_SIZE);
+						qsc_cshake_initialize(&kstate, qsc_keccak_rate_256, ssec, sizeof(ssec), QSTP_SESSION_KDF_NAME, sizeof(QSTP_SESSION_KDF_NAME), kcs->schash, QSTP_CERTIFICATE_HASH_SIZE);
+						qsc_cshake_squeezeblocks(&kstate, qsc_keccak_rate_256, prnd, 1U);
 
-					/* add the ciphertext to the transcript hash */
-					qsc_sha3_initialize(&kstate);
-					qsc_sha3_update(&kstate, qsc_keccak_rate_256, kcs->schash, QSTP_CERTIFICATE_HASH_SIZE);
-					qsc_sha3_update(&kstate, qsc_keccak_rate_256, packetout->pmessage, KEX_EXCHANGE_REQUEST_MESSAGE_SIZE);
-					qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, kcs->schash);
-					qsc_keccak_dispose(&kstate);
+						/* retain only the advanced ratchet seed, not the current traffic key */
+						qsc_keccak_permute(&kstate, QSC_KECCAK_PERMUTATION_ROUNDS);
+						qsc_memutils_copy(cns->rtcs, (uint8_t*)kstate.state, QSTP_SYMMETRIC_KEY_SIZE);
 
-					/* assemble the exchange-request packet */
-					qstp_header_create(packetout, qstp_flag_exchange_request, cns->txseq, KEX_EXCHANGE_REQUEST_MESSAGE_SIZE);
-
-					/* initialize cSHAKE k = H(sec, sch) */
-					qsc_cshake_initialize(&kstate, qsc_keccak_rate_256, ssec, QSTP_SECRET_SIZE, QSTP_SESSION_KDF_NAME, sizeof(QSTP_SESSION_KDF_NAME), kcs->schash, QSTP_CERTIFICATE_HASH_SIZE);
-					qsc_cshake_squeezeblocks(&kstate, qsc_keccak_rate_256, prnd, 1U);
-
-					/* symmetric ratchet: permute the state so we are not storing the current key */
-					qsc_keccak_permute(&kstate, QSC_KECCAK_PERMUTATION_ROUNDS);
-					/* copy as next key */
-					qsc_memutils_copy(cns->rtcs, (uint8_t*)kstate.state, QSTP_SYMMETRIC_KEY_SIZE);
-
-					/* initialize the symmetric cipher, and raise client channel-1 tx */
-					qstp_cipher_keyparams kp1;
-					kp1.key = prnd;
-					kp1.keylen = QSTP_SYMMETRIC_KEY_SIZE;
-					kp1.nonce = prnd + QSTP_SYMMETRIC_KEY_SIZE;
+						kp1.key = prnd;
+						kp1.keylen = QSTP_SYMMETRIC_KEY_SIZE;
+						kp1.nonce = prnd + QSTP_SYMMETRIC_KEY_SIZE;
 #if !defined(QSTP_USE_RCS_ENCRYPTION)
-					kp1.noncelen = QSTP_NONCE_SIZE;
+						kp1.noncelen = QSTP_NONCE_SIZE;
 #endif
-					kp1.info = NULL;
-					kp1.infolen = 0U;
-					qstp_cipher_initialize(&cns->txcpr, &kp1, true);
+						qstp_cipher_initialize(&cns->txcpr, &kp1, true);
 
-					/* initialize the symmetric cipher, and raise client channel-1 rx */
-					qstp_cipher_keyparams kp2;
-					kp2.key = prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE;
-					kp2.keylen = QSTP_SYMMETRIC_KEY_SIZE;
-					kp2.nonce = prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE + QSTP_SYMMETRIC_KEY_SIZE;
+						kp2.key = prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE;
+						kp2.keylen = QSTP_SYMMETRIC_KEY_SIZE;
+						kp2.nonce = prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE + QSTP_SYMMETRIC_KEY_SIZE;
 #if !defined(QSTP_USE_RCS_ENCRYPTION)
-					kp2.noncelen = QSTP_NONCE_SIZE;
+						kp2.noncelen = QSTP_NONCE_SIZE;
 #endif
-					kp2.info = NULL;
-					kp2.infolen = 0U;
-					qstp_cipher_initialize(&cns->rxcpr, &kp2, false);
+						qstp_cipher_initialize(&cns->rxcpr, &kp2, false);
 
-					qsc_memutils_secure_erase(ssec, sizeof(ssec));
-					qsc_memutils_secure_erase(prnd, sizeof(prnd));
-
-					cns->exflag = qstp_flag_exchange_request;
-					qerr = qstp_error_none;
+						cns->exflag = qstp_flag_exchange_request;
+						qerr = qstp_error_none;
+					}
+					else
+					{
+						cns->exflag = qstp_flag_none;
+						qerr = qstp_error_random_failure;
+					}
 				}
 				else
 				{
@@ -342,10 +344,15 @@ static qstp_errors kex_client_exchange_request(qstp_kex_client_state* kcs, qstp_
 			qerr = qstp_error_invalid_request;
 		}
 	}
-	else
-	{
-		qerr = qstp_error_invalid_input;
-	}
+
+	qsc_keccak_dispose(&kstate);
+	qsc_memutils_clear(&kp1, sizeof(kp1));
+	qsc_memutils_clear(&kp2, sizeof(kp2));
+	qsc_memutils_clear(khash, sizeof(khash));
+	qsc_memutils_clear(phash, sizeof(phash));
+	qsc_memutils_clear(phdr, sizeof(phdr));
+	qsc_memutils_secure_erase(prnd, sizeof(prnd));
+	qsc_memutils_secure_erase(ssec, sizeof(ssec));
 
 	return qerr;
 }
@@ -423,66 +430,82 @@ static qstp_errors kex_server_connect_response(qstp_kex_server_state* kss, qstp_
 
 	qsc_keccak_state kstate = { 0 };
 	uint8_t phash[QSTP_CERTIFICATE_HASH_SIZE] = { 0U };
+	uint8_t phdr[QSTP_PACKET_HEADER_SIZE] = { 0U };
 	const uint8_t* pconf;
+	size_t mlen;
 	qstp_errors qerr;
 	uint64_t tm;
-	size_t mlen;
+	bool generated;
+	bool signed_hash;
 
+	pconf = NULL;
+	mlen = 0U;
 	qerr = qstp_error_invalid_input;
+	tm = 0U;
+	generated = false;
+	signed_hash = false;
 
-	if (cns != NULL && kss != NULL && packetin != NULL && packetout != NULL)
+	if (kss != NULL && cns != NULL && packetin != NULL && packetout != NULL)
 	{
-		/* compare the state serial number to the id in the message */
 		if (kex_server_serial_verify(kss->serial, packetin->pmessage) == true)
 		{
 			tm = qsc_timestamp_datetime_utc();
 
-			/* check the keys expiration date */
 			if (tm <= kss->expiration)
 			{
-				/* get the configuration string */
 				pconf = packetin->pmessage + QSTP_CERTIFICATE_SERIAL_SIZE;
-				
-				/* compare the state configuration string to the message configuration string */
+
 				if (qsc_memutils_are_equal(pconf, (const uint8_t*)QSTP_PROTOCOL_SET_STRING, QSTP_PROTOCOL_SET_SIZE - 1U) == true)
 				{
-					uint8_t phdr[QSTP_PACKET_HEADER_SIZE] = { 0U };
+					if (kex_initialize_cipher_keys(kss) == true)
+					{
+						generated = qstp_cipher_generate_keypair(kss->pubkey, kss->prikey, qsc_acp_generate);
 
-					/* initialize the packet and asymmetric encryption keys */
-					kex_initialize_cipher_keys(kss);
+						if (generated == true)
+						{
+							qstp_header_create(packetout, qstp_flag_connect_response, cns->txseq, KEX_CONNECT_RESPONSE_MESSAGE_SIZE);
+							qstp_packet_header_serialize(packetout, phdr);
+							qsc_sha3_initialize(&kstate);
+							qsc_sha3_update(&kstate, qsc_keccak_rate_256, phdr, QSTP_PACKET_HEADER_SIZE);
+							qsc_sha3_update(&kstate, qsc_keccak_rate_256, kss->schash, QSTP_CERTIFICATE_HASH_SIZE);
+							qsc_sha3_update(&kstate, qsc_keccak_rate_256, kss->pubkey, QSTP_ASYMMETRIC_PUBLIC_KEY_SIZE);
+							qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, phash);
 
-					/* generate the asymmetric encryption key-pair */
-					qstp_cipher_generate_keypair(kss->pubkey, kss->prikey, qsc_acp_generate);
+							signed_hash = qstp_signature_sign(packetout->pmessage, &mlen, phash, sizeof(phash), kss->sigkey, qsc_acp_generate);
 
-					/* assemble the connection-response packet */
-					qstp_header_create(packetout, qstp_flag_connect_response, cns->txseq, KEX_CONNECT_RESPONSE_MESSAGE_SIZE);
+							if (signed_hash == true && mlen == QSTP_CERTIFICATE_SIGNED_HASH_SIZE)
+							{
+								/* advance the transcript only after the commitment is signed successfully */
+								qsc_sha3_initialize(&kstate);
+								qsc_sha3_update(&kstate, qsc_keccak_rate_256, kss->schash, QSTP_CERTIFICATE_HASH_SIZE);
+								qsc_sha3_update(&kstate, qsc_keccak_rate_256, phash, QSTP_CERTIFICATE_HASH_SIZE);
+								qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, kss->schash);
+								qsc_memutils_copy(packetout->pmessage + QSTP_CERTIFICATE_SIGNED_HASH_SIZE, kss->pubkey, QSTP_ASYMMETRIC_PUBLIC_KEY_SIZE);
 
-					/* hash the packet header, public encapsulation key, and the serial/config hash */
-					qsc_sha3_initialize(&kstate);
-					qstp_packet_header_serialize(packetout, phdr);
-					qsc_sha3_update(&kstate, qsc_keccak_rate_256, phdr, QSTP_PACKET_HEADER_SIZE);
-					qsc_sha3_update(&kstate, qsc_keccak_rate_256, kss->schash, QSTP_CERTIFICATE_HASH_SIZE);
-					qsc_sha3_update(&kstate, qsc_keccak_rate_256, kss->pubkey, QSTP_ASYMMETRIC_PUBLIC_KEY_SIZE);
-					qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, phash);
+								cns->exflag = qstp_flag_connect_response;
+								qerr = qstp_error_none;
+							}
+							else
+							{
+								qerr = qstp_error_signature_failure;
+							}
+						}
+						else
+						{
+							qerr = qstp_error_random_failure;
+						}
 
-					/* add phash to the transcript hash */
-					qsc_sha3_initialize(&kstate);
-					qsc_sha3_update(&kstate, qsc_keccak_rate_256, kss->schash, QSTP_CERTIFICATE_HASH_SIZE);
-					qsc_sha3_update(&kstate, qsc_keccak_rate_256, phash, QSTP_CERTIFICATE_HASH_SIZE);
-					qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, kss->schash);
-					qsc_keccak_dispose(&kstate);
+						kex_dispose_public_key(kss);
 
-					/* sign the hash and add it to the message */
-					mlen = 0U;
-					qstp_signature_sign(packetout->pmessage, &mlen, phash, QSTP_CERTIFICATE_HASH_SIZE, kss->sigkey, qsc_acp_generate);
-
-					/* copy the public key to the message */
-					qsc_memutils_copy(packetout->pmessage + mlen, kss->pubkey, QSTP_ASYMMETRIC_PUBLIC_KEY_SIZE);
-					/* dispose of the public key array */
-					kex_dispose_public_key(kss);
-
-					qerr = qstp_error_none;
-					cns->exflag = qstp_flag_connect_response;
+						if (qerr != qstp_error_none)
+						{
+							kex_dispose_private_key(kss);
+						}
+					}
+					else
+					{
+						qerr = qstp_error_memory_allocation;
+					}
 				}
 				else
 				{
@@ -499,6 +522,10 @@ static qstp_errors kex_server_connect_response(qstp_kex_server_state* kss, qstp_
 			qerr = qstp_error_key_unrecognized;
 		}
 	}
+
+	qsc_keccak_dispose(&kstate);
+	qsc_memutils_clear(phash, sizeof(phash));
+	qsc_memutils_clear(phdr, sizeof(phdr));
 
 	return qerr;
 }
@@ -525,89 +552,74 @@ static qstp_errors kex_server_exchange_response(qstp_kex_server_state* kss, qstp
 	QSTP_ASSERT(packetin != NULL);
 	QSTP_ASSERT(packetout != NULL);
 
+	qsc_keccak_state kstate = { 0 };
+	qstp_cipher_keyparams kp1 = { 0 };
+	qstp_cipher_keyparams kp2 = { 0 };
+	uint8_t prnd[QSC_KECCAK_256_RATE] = { 0U };
+	uint8_t ssec[QSTP_SECRET_SIZE] = { 0U };
 	qstp_errors qerr;
 
-	if (kss != NULL && packetin != NULL && packetout != NULL)
-	{
-		if (cns->exflag == qstp_flag_connect_response && packetin->flag == qstp_flag_exchange_request)
-		{
-			uint8_t ssec[QSTP_SECRET_SIZE] = { 0 };
+	qerr = qstp_error_invalid_input;
 
-				/* decapsulate the shared secret */
+	if (kss != NULL && cns != NULL && packetin != NULL && packetout != NULL)
+	{
+		if (cns->exflag == qstp_flag_connect_response && packetin->flag == qstp_flag_exchange_request && kss->prikey != NULL)
+		{
 			if (qstp_cipher_decapsulate(ssec, packetin->pmessage, kss->prikey) == true)
 			{
-				qsc_keccak_state kstate = { 0 };
-				uint8_t prnd[QSC_KECCAK_256_RATE] = { 0U };
-
-				/* add the ciphertext to the transcript hash */
+				/* commit the received ciphertext to the server transcript */
 				qsc_sha3_initialize(&kstate);
 				qsc_sha3_update(&kstate, qsc_keccak_rate_256, kss->schash, QSTP_CERTIFICATE_HASH_SIZE);
 				qsc_sha3_update(&kstate, qsc_keccak_rate_256, packetin->pmessage, KEX_EXCHANGE_REQUEST_MESSAGE_SIZE);
 				qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, kss->schash);
-
-				/* dispose of the private asymmetric key */
 				kex_dispose_private_key(kss);
 
-				/* initialize cSHAKE k = H(ssec, sch) */
 				qsc_cshake_initialize(&kstate, qsc_keccak_rate_256, ssec, sizeof(ssec), QSTP_SESSION_KDF_NAME, sizeof(QSTP_SESSION_KDF_NAME), kss->schash, QSTP_CERTIFICATE_HASH_SIZE);
 				qsc_cshake_squeezeblocks(&kstate, qsc_keccak_rate_256, prnd, 1U);
-				
-				/* permute the state so we are not storing the current key */
 				qsc_keccak_permute(&kstate, QSC_KECCAK_PERMUTATION_ROUNDS);
-				/* copy as next key */
 				qsc_memutils_copy(cns->rtcs, (uint8_t*)kstate.state, QSTP_SYMMETRIC_KEY_SIZE);
 
-				/* initialize the symmetric cipher, and raise client channel-1 tx */
-				qstp_cipher_keyparams kp1;
 				kp1.key = prnd;
 				kp1.keylen = QSTP_SYMMETRIC_KEY_SIZE;
 				kp1.nonce = prnd + QSTP_SYMMETRIC_KEY_SIZE;
 #if !defined(QSTP_USE_RCS_ENCRYPTION)
 				kp1.noncelen = QSTP_NONCE_SIZE;
 #endif
-				kp1.info = NULL;
-				kp1.infolen = 0U;
 				qstp_cipher_initialize(&cns->rxcpr, &kp1, false);
 
-				/* initialize the symmetric cipher, and raise client channel-1 rx */
-				qstp_cipher_keyparams kp2;
 				kp2.key = prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE;
 				kp2.keylen = QSTP_SYMMETRIC_KEY_SIZE;
 				kp2.nonce = prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE + QSTP_SYMMETRIC_KEY_SIZE;
 #if !defined(QSTP_USE_RCS_ENCRYPTION)
 				kp2.noncelen = QSTP_NONCE_SIZE;
 #endif
-				kp2.info = NULL;
-				kp2.infolen = 0U;
 				qstp_cipher_initialize(&cns->txcpr, &kp2, true);
 
-				/* assemble the exchange-response packet */
 				qstp_header_create(packetout, qstp_flag_exchange_response, cns->txseq, KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE);
-				/* add schash to packet message */
 				qsc_memutils_copy(packetout->pmessage, kss->schash, QSTP_CERTIFICATE_HASH_SIZE);
 
-				qsc_memutils_secure_erase(ssec, sizeof(ssec));
-				qsc_memutils_secure_erase(prnd, sizeof(prnd));
-
-				qerr = qstp_error_none;
 				cns->exflag = qstp_flag_session_established;
+				qerr = qstp_error_none;
 			}
 			else
 			{
-				qerr = qstp_error_decapsulation_failure;
+				kex_dispose_private_key(kss);
 				cns->exflag = qstp_flag_none;
+				qerr = qstp_error_decapsulation_failure;
 			}
 		}
 		else
 		{
-			qerr = qstp_error_invalid_request;
 			cns->exflag = qstp_flag_none;
+			qerr = qstp_error_invalid_request;
 		}
 	}
-	else
-	{
-		qerr = qstp_error_invalid_input;
-	}
+
+	qsc_keccak_dispose(&kstate);
+	qsc_memutils_clear(&kp1, sizeof(kp1));
+	qsc_memutils_clear(&kp2, sizeof(kp2));
+	qsc_memutils_secure_erase(prnd, sizeof(prnd));
+	qsc_memutils_secure_erase(ssec, sizeof(ssec));
 
 	return qerr;
 }

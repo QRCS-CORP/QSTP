@@ -76,6 +76,25 @@
  */
 #define QSTP_SERVER_PAUSE_INTERVAL 100U
 
+/*! \typedef qstp_server_admission_callback
+ * \brief The optional pre-key-exchange peer admission callback.
+ *
+ * \param source: [const struct] The accepted peer socket.
+ *
+ * \return Returns true when QSTP may continue with connection-state allocation
+ * and key exchange; otherwise the accepted socket is closed immediately.
+ */
+typedef bool (*qstp_server_admission_callback)(const qsc_socket* source);
+
+/**
+ * \brief Notify a host after the listener socket is bound and listening.
+ *
+ * \param context: [void*] The caller-supplied lifecycle context.
+ * \param source: [struct] The active listener socket.
+ */
+typedef void (*qstp_server_ready_callback)(void* context,
+	qsc_socket* source);
+
 /**
  * \brief Check the expiration status of a server key.
  *
@@ -126,10 +145,16 @@ QSTP_EXPORT_API void qstp_server_pause(void);
  * \brief Quit the server, closing all active connections.
  *
  * \details
- * This function shuts down the server by closing all active connections and terminating the listener.
- * It is used to gracefully exit the server operation.
+ * This function requests server shutdown and releases the native listener handle
+ * published by the listener thread. Releasing that handle unblocks a socket accept
+ * operation without modifying the listener-owned socket structure concurrently.
+ * The listener thread remains responsible for final socket-state cleanup and for
+ * closing and disposing active connection state.
+ *
+ * \param source: The listener socket associated with the server. The parameter is
+ * retained for API compatibility and is not modified by this function.
  */
-QSTP_EXPORT_API void qstp_server_quit(void);
+QSTP_EXPORT_API void qstp_server_quit(qsc_socket* source);
 
 /**
  * \brief Resume the server listener function from a paused state.
@@ -149,16 +174,52 @@ QSTP_EXPORT_API void qstp_server_resume(void);
  * incoming data and handle disconnect events.
  *
  * \param source: A pointer to the listener server socket.
+ * \param address: [const] A pointer to the IPv4 address used by the listener.
+ * \param port: The TCP port used by the listener.
  * \param kset: [const] A pointer to the QSTP server signature key (private key) used for authentication.
+ * \param admission_callback: An optional callback invoked after accept and before key exchange.
  * \param receive_callback: A pointer to the callback function for processing incoming data from clients.
  * \param disconnect_callback: A pointer to the callback function that is invoked when a client disconnects.
  *
  * \return Returns a value of type \c qstp_errors indicating the outcome of starting the IPv4 server.
  */
 QSTP_EXPORT_API qstp_errors qstp_server_start_ipv4(qsc_socket* source,
+	const qsc_ipinfo_ipv4_address* address,
+	uint16_t port,
 	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
 	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
 	void (*disconnect_callback)(qstp_connection_state*));
+
+/**
+ * \brief Start the IPv4 server with a listener-readiness callback.
+ *
+ * The readiness callback is invoked only after socket creation, binding,
+ * listening, connection-state initialization, and server-run initialization
+ * have completed. It permits service hosts to publish an accurate running
+ * state and to request shutdown without racing listener creation.
+ *
+ * \param source: A pointer to the listener server socket.
+ * \param address: [const] A pointer to the IPv4 listener address.
+ * \param port: The TCP listener port.
+ * \param kset: [const] The QSTP server signing key.
+ * \param admission_callback: Optional pre-key-exchange admission callback.
+ * \param receive_callback: Plaintext receive callback.
+ * \param disconnect_callback: Connection-disconnect callback.
+ * \param ready_callback: Optional listener-readiness callback.
+ * \param ready_context: Caller context supplied to the readiness callback.
+ *
+ * \return Returns the QSTP server status.
+ */
+QSTP_EXPORT_API qstp_errors qstp_server_start_ipv4_ex(qsc_socket* source,
+	const qsc_ipinfo_ipv4_address* address,
+	uint16_t port,
+	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
+	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*),
+	qstp_server_ready_callback ready_callback,
+	void* ready_context);
 
 /**
  * \brief Start the IPv6 multi-threaded server.
@@ -170,15 +231,32 @@ QSTP_EXPORT_API qstp_errors qstp_server_start_ipv4(qsc_socket* source,
  * incoming data and handle disconnect events.
  *
  * \param source: A pointer to the listener server socket.
+ * \param address: [const] A pointer to the IPv6 address used by the listener.
+ * \param port: The TCP port used by the listener.
  * \param kset: [const] A pointer to the QSTP server signature key (private key) used for authentication.
+ * \param admission_callback: An optional callback invoked after accept and before key exchange.
  * \param receive_callback: A pointer to the callback function for processing incoming data from clients.
  * \param disconnect_callback: A pointer to the callback function that is invoked when a client disconnects.
  *
  * \return Returns a value of type \c qstp_errors indicating the outcome of starting the IPv6 server.
  */
 QSTP_EXPORT_API qstp_errors qstp_server_start_ipv6(qsc_socket* source,
+	const qsc_ipinfo_ipv6_address* address,
+	uint16_t port,
 	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
 	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
 	void (*disconnect_callback)(qstp_connection_state*));
+
+/** Start the IPv6 server with a listener-readiness callback. */
+QSTP_EXPORT_API qstp_errors qstp_server_start_ipv6_ex(qsc_socket* source,
+	const qsc_ipinfo_ipv6_address* address,
+	uint16_t port,
+	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
+	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*),
+	qstp_server_ready_callback ready_callback,
+	void* ready_context);
 
 #endif

@@ -68,8 +68,8 @@ static void root_print_banner(void)
 	qsc_consoleutils_print_line("Quantum Secure Messaging Protocol root server.");
 	qsc_consoleutils_print_line("Type 'quit' to exit the application, 'help' for command help.");
 	qsc_consoleutils_print_line("");
-	qsc_consoleutils_print_line("Release:   v1.4.0.0a (A4)");
-	qsc_consoleutils_print_line("Date:      February 21, 2026");
+	qsc_consoleutils_print_line("Release:   v1.4.0.0b (A4)");
+	qsc_consoleutils_print_line("Date:      May 27, 2026");
 	qsc_consoleutils_print_line("Contact:   contact@qrcscorp.ca");
 	qsc_consoleutils_print_line("");
 }

@@ -56,9 +56,9 @@ void qstp_root_key_generate(qstp_root_signature_key* kset, const char issuer[QST
 	{
 		uint64_t period;
 
-		period = exp * 24U * 60U * 60U;
+		period = (uint64_t)exp * 24U * 60U * 60U;
 
-		if (period >= QSTP_CERTIFICATE_MINIMUM_PERIOD || period <= QSTP_CERTIFICATE_MAXIMUM_PERIOD)
+		if (period >= QSTP_CERTIFICATE_MINIMUM_PERIOD && period <= QSTP_CERTIFICATE_MAXIMUM_PERIOD)
 		{
 			qsc_acp_generate(kset->serial, QSTP_CERTIFICATE_SERIAL_SIZE);
 			qsc_memutils_copy(kset->issuer, issuer, QSTP_CERTIFICATE_ISSUER_SIZE);

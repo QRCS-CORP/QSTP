@@ -26,6 +26,80 @@ typedef struct server_receiver_state
 
 volatile bool m_server_pause = false;
 volatile bool m_server_run = false;
+static socket_t m_server_listener_handle = QSC_UNINITIALIZED_SOCKET;
+static bool m_server_listener_released = false;
+static volatile int32_t m_server_listener_lock = 0;
+
+#define QSTP_SERVER_SHUTDOWN_INTERVAL 10U
+#define QSTP_SERVER_SHUTDOWN_RETRIES 500U
+
+static void server_listener_lock(void)
+{
+	while (qsc_async_atomic_int32_compare_exchange(&m_server_listener_lock, 0, 1) == false)
+	{
+		qsc_async_thread_sleep(1U);
+	}
+}
+
+static void server_listener_unlock(void)
+{
+	qsc_async_atomic_int32_store(&m_server_listener_lock, 0);
+}
+
+static void server_listener_publish(const qsc_socket* source)
+{
+	if (source != NULL)
+	{
+		server_listener_lock();
+		m_server_listener_handle = source->connection;
+		m_server_listener_released = false;
+		server_listener_unlock();
+	}
+}
+
+static void server_listener_release(void)
+{
+	qsc_socket temporary;
+
+	qsc_memutils_clear(&temporary, sizeof(temporary));
+	server_listener_lock();
+
+	if (m_server_listener_handle != QSC_UNINITIALIZED_SOCKET)
+	{
+		temporary.connection = m_server_listener_handle;
+		temporary.connection_status = qsc_socket_state_connected;
+		(void)qsc_socket_shut_down(&temporary,
+			qsc_socket_shut_down_flag_both);
+		(void)qsc_socket_close_socket(&temporary);
+		m_server_listener_handle = QSC_UNINITIALIZED_SOCKET;
+		m_server_listener_released = true;
+	}
+
+	server_listener_unlock();
+}
+
+static void server_listener_finish(qsc_socket* source)
+{
+	server_listener_lock();
+
+	if (source != NULL)
+	{
+		if (m_server_listener_released == false &&
+			source->connection != QSC_UNINITIALIZED_SOCKET)
+		{
+			(void)qsc_socket_close_socket(source);
+		}
+		else
+		{
+			source->connection = QSC_UNINITIALIZED_SOCKET;
+			source->connection_status = qsc_socket_state_none;
+		}
+	}
+
+	m_server_listener_handle = QSC_UNINITIALIZED_SOCKET;
+	m_server_listener_released = false;
+	server_listener_unlock();
+}
 
 static void server_state_initialize(qstp_kex_server_state* kss, const server_receiver_state* prcv)
 {
@@ -36,6 +110,51 @@ static void server_state_initialize(qstp_kex_server_state* kss, const server_rec
 	kss->prikey = NULL;
 	kss->pubkey = NULL;
 	kss->expiration = prcv->kset->expiration.to;
+}
+
+static void server_close_connections(void)
+{
+	size_t clen;
+	qsc_mutex mtx;
+
+	clen = qstp_connections_size();
+
+	for (size_t i = 0U; i < clen; ++i)
+	{
+		qstp_connection_state* cns;
+
+		cns = qstp_connections_index(i);
+
+		if (cns != NULL && qstp_connections_active(i) == true)
+		{
+			mtx = qsc_async_mutex_lock_ex();
+
+			if (qsc_socket_is_connected(&cns->target) == true)
+			{
+				(void)qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
+				(void)qsc_socket_close_socket(&cns->target);
+			}
+
+			qsc_async_mutex_unlock_ex(mtx);
+		}
+	}
+}
+
+static void server_dispose_connections(void)
+{
+	size_t clen;
+	size_t retries;
+
+	clen = qstp_connections_size();
+	retries = 0U;
+
+	while (qstp_connections_available() != clen && retries < QSTP_SERVER_SHUTDOWN_RETRIES)
+	{
+		qsc_async_thread_sleep(QSTP_SERVER_SHUTDOWN_INTERVAL);
+		++retries;
+	}
+
+	qstp_connections_dispose();
 }
 
 static void server_poll_sockets(void)
@@ -224,10 +343,6 @@ static void server_receive_loop(void* prcv)
 				qstp_log_write(qstp_messages_allocate_fail, cadd);
 			}
 
-			if (pprcv->disconnect_callback != NULL)
-			{
-				pprcv->disconnect_callback(pprcv->pcns);
-			}
 		}
 		else
 		{
@@ -236,6 +351,11 @@ static void server_receive_loop(void* prcv)
 
 		if (pprcv != NULL)
 		{
+			if (pprcv->disconnect_callback != NULL)
+			{
+				pprcv->disconnect_callback(pprcv->pcns);
+			}
+
 			qstp_connections_reset(pprcv->pcns->cid);
 			qsc_memutils_alloc_free(pprcv);
 			pprcv = NULL;
@@ -247,10 +367,12 @@ static void server_receive_loop(void* prcv)
 	}
 }
 
-static qstp_errors server_start(const qstp_server_signature_key* kset, 
-	const qsc_socket* source, 
+static qstp_errors server_start(const qstp_server_signature_key* kset,
+	qsc_socket* source,
+	qstp_server_admission_callback admission_callback,
 	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
-	void (*disconnect_callback)(qstp_connection_state*))
+	void (*disconnect_callback)(qstp_connection_state*),
+	qstp_server_ready_callback ready_callback, void* ready_context)
 {
 	QSTP_ASSERT(kset != NULL);
 	QSTP_ASSERT(source != NULL);
@@ -266,59 +388,98 @@ static qstp_errors server_start(const qstp_server_signature_key* kset,
 
 	qstp_logger_initialize(NULL);
 
-	/* allocate the connection stack */
 	if (qstp_connections_initialize(QSTP_CONNECTIONS_MAX) == true)
 	{
-		do
+		if (ready_callback != NULL)
 		{
-			qstp_connection_state* cns = qstp_connections_next();
+			ready_callback(ready_context, source);
+		}
 
-			if (cns)
+		while (qsc_async_atomic_bool_load(&m_server_run) == true)
+		{
+			qsc_socket target;
+			qstp_connection_state* cns;
+			bool admitted;
+
+			qsc_memutils_clear(&target, sizeof(target));
+			qsc_socket_server_initialize(&target);
+			res = qsc_socket_accept(source, &target);
+
+			if (res == qsc_socket_exception_success)
 			{
-				res = qsc_socket_accept(source, &cns->target);
+				admitted = (admission_callback == NULL || admission_callback(&target) == true);
 
-				if (res == qsc_socket_exception_success)
+				if (admitted == true)
 				{
-					server_receiver_state* prcv = (server_receiver_state*)qsc_memutils_malloc(sizeof(server_receiver_state));
+					cns = qstp_connections_next();
 
-					if (prcv != NULL)
+					if (cns != NULL)
 					{
-						cns->target.connection_status = qsc_socket_state_connected;
-						prcv->pcns = cns;
-						prcv->kset = kset;
-						prcv->disconnect_callback = disconnect_callback;
-						prcv->receive_callback = receive_callback;
+						server_receiver_state* prcv;
 
-						qstp_log_write(qstp_messages_connect_success, (const char*)cns->target.address);
-						qsc_async_thread_create(&server_receive_loop, prcv);
-						server_poll_sockets();
+						cns->target = target;
+						cns->target.connection_status = qsc_socket_state_connected;
+						prcv = (server_receiver_state*)qsc_memutils_malloc(sizeof(server_receiver_state));
+
+						if (prcv != NULL)
+						{
+							prcv->pcns = cns;
+							prcv->kset = kset;
+							prcv->disconnect_callback = disconnect_callback;
+							prcv->receive_callback = receive_callback;
+
+							qstp_log_write(qstp_messages_connect_success, (const char*)cns->target.address);
+							qsc_async_thread_create(&server_receive_loop, prcv);
+							server_poll_sockets();
+						}
+						else
+						{
+							if (disconnect_callback != NULL)
+							{
+								disconnect_callback(cns);
+							}
+
+							(void)qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
+							(void)qsc_socket_close_socket(&cns->target);
+							qstp_connections_reset(cns->cid);
+							qerr = qstp_error_memory_allocation;
+							qstp_log_message(qstp_messages_sockalloc_fail);
+						}
 					}
 					else
 					{
-						qstp_connections_reset(cns->cid);
-						qerr = qstp_error_memory_allocation;
-						qstp_log_message(qstp_messages_sockalloc_fail);
+						(void)qsc_socket_shut_down(&target, qsc_socket_shut_down_flag_both);
+						(void)qsc_socket_close_socket(&target);
+						qerr = qstp_error_hosts_exceeded;
+						qstp_log_message(qstp_messages_queue_empty);
 					}
 				}
 				else
 				{
-					qstp_connections_reset(cns->cid);
-					qerr = qstp_error_accept_fail;
-					qstp_log_message(qstp_messages_accept_fail);
+					(void)qsc_socket_shut_down(&target, qsc_socket_shut_down_flag_both);
+					(void)qsc_socket_close_socket(&target);
 				}
 			}
-			else
+			else if (qsc_async_atomic_bool_load(&m_server_run) == true)
 			{
-				qerr = qstp_error_hosts_exceeded;
-				qstp_log_message(qstp_messages_queue_empty);
+				qerr = qstp_error_accept_fail;
+				qstp_log_message(qstp_messages_accept_fail);
 			}
 
-			while (qsc_async_atomic_bool_load(&m_server_pause) == true)
+			while (qsc_async_atomic_bool_load(&m_server_pause) == true &&
+				qsc_async_atomic_bool_load(&m_server_run) == true)
 			{
 				qsc_async_thread_sleep(QSTP_SERVER_PAUSE_INTERVAL);
 			}
-		} 
-		while (qsc_async_atomic_bool_load(&m_server_run) == true);
+		}
+
+		server_close_connections();
+		server_dispose_connections();
+	}
+	else
+	{
+		qerr = qstp_error_memory_allocation;
+		qstp_log_message(qstp_messages_allocate_fail);
 	}
 
 	return qerr;
@@ -371,7 +532,7 @@ void qstp_server_key_generate(qstp_server_signature_key* kset, const char issuer
 	{
 		uint64_t period;
 
-		period = exp * 24 * 60 * 60;
+		period = (uint64_t)exp * 24U * 60U * 60U;
 
 		if (period >= QSTP_CERTIFICATE_MINIMUM_PERIOD && period <= QSTP_CERTIFICATE_MAXIMUM_PERIOD)
 		{
@@ -391,34 +552,11 @@ void qstp_server_pause(void)
 	qsc_async_atomic_bool_store(&m_server_pause, true);
 }
 
-void qstp_server_quit(void)
+void qstp_server_quit(qsc_socket* source)
 {
-	size_t clen;
-	qsc_mutex mtx;
-
-	clen = qstp_connections_size();
-
-	for (size_t i = 0U; i < clen; ++i)
-	{
-		qstp_connection_state* cns = qstp_connections_index(i);
-
-		if (cns != NULL && qstp_connections_active(i) == true)
-		{
-			mtx = qsc_async_mutex_lock_ex();
-
-			if (qsc_socket_is_connected(&cns->target) == true)
-			{
-				qsc_socket_close_socket(&cns->target);
-			}
-
-			qstp_connections_reset(cns->cid);
-
-			qsc_async_mutex_unlock_ex(mtx);
-		}
-	}
-
+	(void)source;
 	qsc_async_atomic_bool_store(&m_server_run, false);
-	qstp_connections_dispose();
+	server_listener_release();
 }
 
 void qstp_server_resume(void)
@@ -426,29 +564,49 @@ void qstp_server_resume(void)
 	qsc_async_atomic_bool_store(&m_server_pause, false);
 }
 
-qstp_errors qstp_server_start_ipv4(qsc_socket* source, 
+qstp_errors qstp_server_start_ipv4(qsc_socket* source,
+	const qsc_ipinfo_ipv4_address* address,
+	uint16_t port,
 	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
 	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
 	void (*disconnect_callback)(qstp_connection_state*))
 {
+	return qstp_server_start_ipv4_ex(source, address, port, kset,
+		admission_callback, receive_callback, disconnect_callback, NULL, NULL);
+}
+
+qstp_errors qstp_server_start_ipv4_ex(qsc_socket* source,
+	const qsc_ipinfo_ipv4_address* address,
+	uint16_t port,
+	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
+	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*),
+	qstp_server_ready_callback ready_callback, void* ready_context)
+{
+	QSTP_ASSERT(source != NULL);
+	QSTP_ASSERT(address != NULL);
 	QSTP_ASSERT(kset != NULL);
 	QSTP_ASSERT(qsc_memutils_zeroed(kset->schash, QSTP_CERTIFICATE_HASH_SIZE) == false);
 	QSTP_ASSERT(receive_callback != NULL);
 
-	qsc_ipinfo_ipv4_address addt = { 0 };
 	qsc_socket_exceptions res;
 	qstp_errors qerr;
 
-	/* ensure that the caller has created the transcript hash */
-	if (kset != NULL && qsc_memutils_zeroed(kset->schash, QSTP_CERTIFICATE_HASH_SIZE) == false && receive_callback != NULL)
+	qerr = qstp_error_invalid_input;
+
+	if (source != NULL && address != NULL && port != 0U && kset != NULL &&
+		qsc_memutils_zeroed(kset->schash, QSTP_CERTIFICATE_HASH_SIZE) == false &&
+		receive_callback != NULL)
 	{
-		addt = qsc_ipinfo_ipv4_address_any();
 		qsc_socket_server_initialize(source);
-		res = qsc_socket_create(source, qsc_socket_address_family_ipv4, qsc_socket_transport_stream, qsc_socket_protocol_tcp);
+		res = qsc_socket_create(source, qsc_socket_address_family_ipv4,
+			qsc_socket_transport_stream, qsc_socket_protocol_tcp);
 
 		if (res == qsc_socket_exception_success)
 		{
-			res = qsc_socket_bind_ipv4(source, &addt, QSTP_SERVER_PORT);
+			res = qsc_socket_bind_ipv4(source, address, port);
 
 			if (res == qsc_socket_exception_success)
 			{
@@ -456,7 +614,10 @@ qstp_errors qstp_server_start_ipv4(qsc_socket* source,
 
 				if (res == qsc_socket_exception_success)
 				{
-					qerr = server_start(kset, source, receive_callback, disconnect_callback);
+					server_listener_publish(source);
+					qerr = server_start(kset, source, admission_callback,
+						receive_callback, disconnect_callback, ready_callback,
+						ready_context);
 				}
 				else
 				{
@@ -478,38 +639,59 @@ qstp_errors qstp_server_start_ipv4(qsc_socket* source,
 	}
 	else
 	{
-		qerr = qstp_error_invalid_input;
 		qstp_log_message(qstp_messages_invalid_request);
 	}
 
+	server_listener_finish(source);
 	qstp_logger_dispose();
 
 	return qerr;
 }
 
 qstp_errors qstp_server_start_ipv6(qsc_socket* source,
+	const qsc_ipinfo_ipv6_address* address,
+	uint16_t port,
 	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
 	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
 	void (*disconnect_callback)(qstp_connection_state*))
 {
+	return qstp_server_start_ipv6_ex(source, address, port, kset,
+		admission_callback, receive_callback, disconnect_callback, NULL, NULL);
+}
+
+qstp_errors qstp_server_start_ipv6_ex(qsc_socket* source,
+	const qsc_ipinfo_ipv6_address* address,
+	uint16_t port,
+	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
+	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*),
+	qstp_server_ready_callback ready_callback,
+	void* ready_context)
+{
+	QSTP_ASSERT(source != NULL);
+	QSTP_ASSERT(address != NULL);
 	QSTP_ASSERT(kset != NULL);
 	QSTP_ASSERT(qsc_memutils_zeroed(kset->schash, QSTP_CERTIFICATE_HASH_SIZE) == false);
 	QSTP_ASSERT(receive_callback != NULL);
 
-	qsc_ipinfo_ipv6_address addt = { 0 };
 	qsc_socket_exceptions res;
 	qstp_errors qerr;
 
-	/* ensure that the caller has created the transcript hash */
-	if (kset != NULL && qsc_memutils_zeroed(kset->schash, QSTP_CERTIFICATE_HASH_SIZE) == false && receive_callback != NULL)
+	qerr = qstp_error_invalid_input;
+
+	if (source != NULL && address != NULL && port != 0U && kset != NULL &&
+		qsc_memutils_zeroed(kset->schash, QSTP_CERTIFICATE_HASH_SIZE) == false &&
+		receive_callback != NULL)
 	{
-		addt = qsc_ipinfo_ipv6_address_any();
 		qsc_socket_server_initialize(source);
-		res = qsc_socket_create(source, qsc_socket_address_family_ipv6, qsc_socket_transport_stream, qsc_socket_protocol_tcp);
+		res = qsc_socket_create(source, qsc_socket_address_family_ipv6,
+			qsc_socket_transport_stream, qsc_socket_protocol_tcp);
 
 		if (res == qsc_socket_exception_success)
 		{
-			res = qsc_socket_bind_ipv6(source, &addt, QSTP_SERVER_PORT);
+			res = qsc_socket_bind_ipv6(source, address, port);
 
 			if (res == qsc_socket_exception_success)
 			{
@@ -517,7 +699,9 @@ qstp_errors qstp_server_start_ipv6(qsc_socket* source,
 
 				if (res == qsc_socket_exception_success)
 				{
-					qerr = server_start(kset, source, receive_callback, disconnect_callback);
+					server_listener_publish(source);
+					qerr = server_start(kset, source, admission_callback,
+						receive_callback, disconnect_callback, ready_callback, ready_context);
 				}
 				else
 				{
@@ -539,10 +723,10 @@ qstp_errors qstp_server_start_ipv6(qsc_socket* source,
 	}
 	else
 	{
-		qerr = qstp_error_invalid_input;
 		qstp_log_message(qstp_messages_invalid_request);
 	}
 
+	server_listener_finish(source);
 	qstp_logger_dispose();
 
 	return qerr;

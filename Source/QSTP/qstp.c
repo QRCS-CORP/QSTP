@@ -1900,7 +1900,7 @@ bool qstp_server_root_certificate_verify(const qstp_root_certificate* root, cons
 
 		res = qstp_signature_verify(msg, &mlen, cert->csig, QSTP_CERTIFICATE_SIGNED_HASH_SIZE, root->verkey);
 
-		if (res == true)
+		if (res == true && mlen == QSTP_CERTIFICATE_HASH_SIZE)
 		{
 			uint8_t hash[QSTP_CERTIFICATE_HASH_SIZE] = { 0U };
 

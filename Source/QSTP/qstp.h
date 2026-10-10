@@ -549,13 +549,13 @@ typedef enum qstp_signature_schemes
 
 /*!
  * \def QSTP_CERTIFICATE_MAXIMUM_PERIOD
- * \brief The maximum certificate validity period in milliseconds.
+ * \brief The maximum certificate validity period in seconds.
  */
 #define QSTP_CERTIFICATE_MAXIMUM_PERIOD (QSTP_CERTIFICATE_DEFAULT_PERIOD * 2U)
 
 /*!
  * \def QSTP_CERTIFICATE_MINIMUM_PERIOD
- * \brief The minimum certificate validity period in milliseconds.
+ * \brief The minimum certificate validity period in seconds.
  */
 #define QSTP_CERTIFICATE_MINIMUM_PERIOD ((uint64_t)1U * 24U * 60U * 60U)
 
