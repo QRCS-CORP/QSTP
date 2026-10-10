@@ -280,6 +280,9 @@ static void client_receive_callback(qstp_connection_state* cns, const char* pmsg
 	client_print_prompt();
 }
 
+/** \brief Runs the interactive sender while the QSTP connection is established.
+ * \param cns: [qstp_connection_state*] Active connection owned by the client library.
+ */
 static void client_send_loop(qstp_connection_state* cns)
 {
 	qstp_network_packet pkt = { 0 };
@@ -287,39 +290,63 @@ static void client_send_loop(qstp_connection_state* cns)
 	uint8_t msgstr[QSTP_CONNECTION_MTU] = { 0U };
 	char sin[QSTP_CONNECTION_MTU + 1U] = { 0 };
 	size_t mlen;
+	size_t plen;
 	size_t slen;
+	qstp_errors qerr;
 
 	mlen = 0U;
 	client_print_prompt();
 
-	/* start the sender loop */
-	while (true)
+	while (cns->exflag == qstp_flag_session_established)
 	{
-		if (qsc_consoleutils_line_contains(sin, "qstp quit"))
+		if (qsc_consoleutils_line_equals(sin, "qstp quit") == true)
 		{
 			qstp_connection_close(cns, qstp_error_none, true);
 			break;
 		}
-		else
+
+		if (mlen > 0U)
 		{
-			if (mlen > 0U)
+			/* Reserve space for the header, tag, and example server's echo prefix. */
+			if (mlen > sizeof(msgstr) - QSTP_PACKET_HEADER_SIZE - QSTP_MACTAG_SIZE - (sizeof("ECHO: ") - 1U))
 			{
-				/* convert the packet to bytes */
-				pkt.pmessage = pmsg;
-				qstp_encrypt_packet(cns, &pkt, (const uint8_t*)sin, mlen);
-				qsc_memutils_clear((uint8_t*)sin, sizeof(sin));
-				mlen = qstp_packet_to_stream(&pkt, msgstr);
-				qsc_socket_send(&cns->target, msgstr, mlen, qsc_socket_send_flag_none);
+				client_print_message("Message exceeds the example client's packet limit.");
 			}
+			else
+			{
+				pkt.pmessage = pmsg;
+				qerr = qstp_encrypt_packet(cns, &pkt, (const uint8_t*)sin, mlen);
+
+				if (qerr != qstp_error_none)
+				{
+					client_print_message("Message encryption failed; closing the connection.");
+					break;
+				}
+
+				plen = qstp_packet_to_stream(&pkt, msgstr);
+
+				if (plen == 0U || plen > sizeof(msgstr) ||
+					qsc_socket_send(&cns->target, msgstr, plen, qsc_socket_send_flag_none) != plen)
+				{
+					client_print_message("Message transmission failed; closing the connection.");
+					break;
+				}
+			}
+
+			qsc_memutils_clear(sin, sizeof(sin));
+			mlen = 0U;
 		}
 
 		slen = qsc_consoleutils_get_line(sin, sizeof(sin));
-		mlen = (slen > 0U) ? slen - 1U : 0U;
 
-		if (slen > 0U)
+		if (slen == 0U)
 		{
-			client_print_prompt();
+			/* End-of-input must not produce a busy loop. */
+			break;
 		}
+
+		mlen = slen - 1U;
+		client_print_prompt();
 	}
 }
 
@@ -349,7 +376,17 @@ int main(void)
 
 	if (res == true)
 	{
-		qstp_client_connect_ipv4(&root, &cert, &addv4t, QSTP_SERVER_PORT, &client_send_loop, &client_receive_callback);
+		qstp_errors qerr;
+
+		qerr = qstp_client_connect_ipv4(&root, &cert, &addv4t, QSTP_SERVER_PORT, &client_send_loop, &client_receive_callback);
+
+		if (qerr != qstp_error_none)
+		{
+			const char* error;
+
+			error = qstp_error_to_string(qerr);
+			client_print_message(error != NULL ? error : "The QSTP connection failed.");
+		}
 	}
 	else
 	{

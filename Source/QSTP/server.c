@@ -24,6 +24,96 @@ typedef struct server_receiver_state
 
 /** \cond */
 
+static void server_symmetric_ratchet(qstp_connection_state* cns, const uint8_t* secret, size_t seclen)
+{
+	qsc_keccak_state kstate = { 0 };
+	qstp_cipher_keyparams kp = { 0 };
+	uint8_t prnd[3U * QSC_KECCAK_512_RATE] = { 0U };
+
+	/* re-key the ciphers using the token, ratchet key, and configuration name */
+	qsc_cshake_initialize(&kstate, qsc_keccak_rate_512, secret, seclen, (const uint8_t*)QSTP_PROTOCOL_SET_STRING, QSTP_PROTOCOL_SET_SIZE, cns->rtcs, QSTP_SYMMETRIC_KEY_SIZE);
+	/* re-key the ciphers using the symmetric ratchet key */
+	qsc_cshake_squeezeblocks(&kstate, qsc_keccak_rate_512, prnd, 3);
+
+	if (cns->receiver == true)
+	{
+		/* initialize for decryption, and raise client channel rx */
+		kp.key = prnd;
+		kp.keylen = QSTP_SYMMETRIC_KEY_SIZE;
+		kp.nonce = ((uint8_t*)prnd + QSTP_SYMMETRIC_KEY_SIZE);
+		kp.info = NULL;
+		kp.infolen = 0U;
+		qstp_cipher_initialize(&cns->rxcpr, &kp, false);
+
+		/* initialize for encryption, and raise client channel tx */
+		kp.key = prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE;
+		kp.keylen = QSTP_SYMMETRIC_KEY_SIZE;
+		kp.nonce = ((uint8_t*)prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE + QSTP_SYMMETRIC_KEY_SIZE);
+		kp.info = NULL;
+		kp.infolen = 0U;
+		qstp_cipher_initialize(&cns->txcpr, &kp, true);
+	}
+	else
+	{
+		/* initialize for encryption, and raise tx */
+		kp.key = prnd;
+		kp.keylen = QSTP_SYMMETRIC_KEY_SIZE;
+		kp.nonce = ((uint8_t*)prnd + QSTP_SYMMETRIC_KEY_SIZE);
+		kp.info = NULL;
+		kp.infolen = 0U;
+		qstp_cipher_initialize(&cns->txcpr, &kp, true);
+
+		/* initialize decryption, and raise rx */
+		kp.key = prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE;
+		kp.keylen = QSTP_SYMMETRIC_KEY_SIZE;
+		kp.nonce = ((uint8_t*)prnd + QSTP_SYMMETRIC_KEY_SIZE + QSTP_NONCE_SIZE + QSTP_SYMMETRIC_KEY_SIZE);
+		kp.info = NULL;
+		kp.infolen = 0U;
+		qstp_cipher_initialize(&cns->rxcpr, &kp, false);
+	}
+
+	/* permute key state and store next key */
+	qsc_keccak_permute(&kstate, QSC_KECCAK_PERMUTATION_ROUNDS);
+	qsc_memutils_copy(cns->rtcs, (uint8_t*)kstate.state, QSTP_SYMMETRIC_KEY_SIZE);
+	/* erase the key array */
+	qsc_memutils_secure_erase(prnd, sizeof(prnd));
+	qsc_memutils_secure_erase((uint8_t*)&kp, sizeof(qstp_cipher_keyparams));
+}
+
+static bool server_symmetric_ratchet_response(qstp_connection_state* cns, const qstp_network_packet* packetin)
+{
+	uint8_t rkey[QSTP_RTOK_SIZE] = { 0U };
+	uint8_t shdr[QSTP_PACKET_HEADER_SIZE] = { 0U };
+	size_t mlen;
+	bool res;
+
+	res = false;
+	cns->rxseq += 1U;
+
+	if (packetin->sequence == cns->rxseq &&
+		packetin->msglen == (uint32_t)(QSTP_RTOK_SIZE + QSTP_MACTAG_SIZE))
+	{
+		/* serialize the header and add it to the ciphers associated data */
+		qstp_packet_header_serialize(packetin, shdr);
+		qstp_cipher_set_associated(&cns->rxcpr, shdr, QSTP_PACKET_HEADER_SIZE);
+		mlen = (size_t)QSTP_RTOK_SIZE;
+
+		/* authenticate then decrypt the data */
+		if (qstp_cipher_transform(&cns->rxcpr, rkey, packetin->pmessage, mlen) == true)
+		{
+			/* inject into key state */
+			server_symmetric_ratchet(cns, rkey, sizeof(rkey));
+			res = true;
+		}
+	}
+
+	qsc_memutils_secure_erase(rkey, sizeof(rkey));
+	qsc_memutils_clear(shdr, sizeof(shdr));
+
+	return res;
+}
+
+
 volatile bool m_server_pause = false;
 volatile bool m_server_run = false;
 static socket_t m_server_listener_handle = QSC_UNINITIALIZED_SOCKET;
@@ -31,7 +121,6 @@ static bool m_server_listener_released = false;
 static volatile int32_t m_server_listener_lock = 0;
 
 #define QSTP_SERVER_SHUTDOWN_INTERVAL 10U
-#define QSTP_SERVER_SHUTDOWN_RETRIES 500U
 
 static void server_listener_lock(void)
 {
@@ -115,7 +204,6 @@ static void server_state_initialize(qstp_kex_server_state* kss, const server_rec
 static void server_close_connections(void)
 {
 	size_t clen;
-	qsc_mutex mtx;
 
 	clen = qstp_connections_size();
 
@@ -127,15 +215,11 @@ static void server_close_connections(void)
 
 		if (cns != NULL && qstp_connections_active(i) == true)
 		{
-			mtx = qsc_async_mutex_lock_ex();
-
 			if (qsc_socket_is_connected(&cns->target) == true)
 			{
+				/* Wake the receiver thread; it owns final socket closure and slot release. */
 				(void)qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
-				(void)qsc_socket_close_socket(&cns->target);
 			}
-
-			qsc_async_mutex_unlock_ex(mtx);
 		}
 	}
 }
@@ -143,43 +227,15 @@ static void server_close_connections(void)
 static void server_dispose_connections(void)
 {
 	size_t clen;
-	size_t retries;
 
 	clen = qstp_connections_size();
-	retries = 0U;
 
-	while (qstp_connections_available() != clen && retries < QSTP_SERVER_SHUTDOWN_RETRIES)
+	while (qstp_connections_available() != clen)
 	{
 		qsc_async_thread_sleep(QSTP_SERVER_SHUTDOWN_INTERVAL);
-		++retries;
 	}
 
 	qstp_connections_dispose();
-}
-
-static void server_poll_sockets(void)
-{
-	size_t clen;
-	qsc_mutex mtx;
-
-	clen = qstp_connections_size();
-
-	for (size_t i = 0U; i < clen; ++i)
-	{
-		const qstp_connection_state* cns = qstp_connections_index(i);
-
-		if (cns != NULL && qstp_connections_active(i) == true)
-		{
-			mtx = qsc_async_mutex_lock_ex();
-
-			if (qsc_socket_is_connected(&cns->target) == false)
-			{
-				qstp_connections_reset(cns->cid);
-			}
-
-			qsc_async_mutex_unlock_ex(mtx);
-		}
-	}
 }
 
 static void server_receive_loop(void* prcv)
@@ -194,9 +250,11 @@ static void server_receive_loop(void* prcv)
 	size_t mlen;
 	size_t plen;
 	size_t slen;
+	uint32_t cid;
 	qstp_errors qerr;
 
 	pprcv = (server_receiver_state*)prcv;
+	cid = pprcv->pcns->cid;
 	qsc_memutils_copy(cadd, (const char*)pprcv->pcns->target.address, sizeof(cadd));
 	pkss = (qstp_kex_server_state*)qsc_memutils_malloc(sizeof(qstp_kex_server_state));
 
@@ -218,6 +276,7 @@ static void server_receive_loop(void* prcv)
 					mlen = 0U;
 					slen = 0U;
 
+					qsc_socket_set_last_error(qsc_socket_exception_success);
 					plen = qsc_socket_peek(&pprcv->pcns->target, rbuf, QSTP_PACKET_HEADER_SIZE);
 
 					if (plen == QSTP_PACKET_HEADER_SIZE)
@@ -235,9 +294,10 @@ static void server_receive_loop(void* prcv)
 							{
 								rbuf = rtmp;
 								qsc_memutils_clear(rbuf, plen);
+								qsc_socket_set_last_error(qsc_socket_exception_success);
 								mlen = qsc_socket_receive(&pprcv->pcns->target, rbuf, plen, qsc_socket_receive_flag_wait_all);
 
-								if (mlen != 0U)
+								if (mlen == plen)
 								{
 									pkt.pmessage = rbuf + QSTP_PACKET_HEADER_SIZE;
 
@@ -275,6 +335,14 @@ static void server_receive_loop(void* prcv)
 											break;
 										}
 									}
+									else if (pkt.flag == qstp_flag_symmetric_ratchet_request)
+									{
+										if (server_symmetric_ratchet_response(pprcv->pcns, &pkt) == false)
+										{
+											qstp_log_write(qstp_messages_symmetric_ratchet, cadd);
+											break;
+										}
+									}
 									else if (pkt.flag == qstp_flag_error_condition)
 									{
 										/* anti-dos: break on error message is conditional
@@ -285,17 +353,17 @@ static void server_receive_loop(void* prcv)
 											break;
 										}
 									}
-									else if (pkt.flag == qstp_flag_connection_terminate)
-									{
-										qstp_log_write(qstp_messages_disconnect, cadd);
-										break;
-									}
 									else
 									{
 										/* unknown message type, we fail out of caution */
 										qstp_log_write(qstp_messages_receive_fail, cadd);
 										break;
 									}
+								}
+								else if (mlen != 0U)
+								{
+									/* A short positive receive has consumed part of the frame and cannot be recovered safely. */
+									break;
 								}
 								else
 								{
@@ -305,13 +373,7 @@ static void server_receive_loop(void* prcv)
 									{
 										qstp_log_error(qstp_messages_receive_fail, err, cadd);
 
-										/* fatal socket errors */
-										if (err == qsc_socket_exception_circuit_reset ||
-											err == qsc_socket_exception_circuit_terminated ||
-											err == qsc_socket_exception_circuit_timeout ||
-											err == qsc_socket_exception_dropped_connection ||
-											err == qsc_socket_exception_network_failure ||
-											err == qsc_socket_exception_shut_down)
+										if (qstp_socket_error_is_fatal(err) == true)
 										{
 											qstp_log_write(qstp_messages_connection_fail, cadd);
 											break;
@@ -333,6 +395,29 @@ static void server_receive_loop(void* prcv)
 							break;
 						}
 					}
+					else if (plen != 0U)
+					{
+						/* A partial TCP header remains queued by peek; yield until the remainder arrives. */
+						qsc_async_thread_sleep(1U);
+					}
+					else
+					{
+						qsc_socket_exceptions serr;
+
+						serr = qsc_socket_get_last_error();
+
+						if (serr == qsc_socket_exception_success)
+						{
+							/* peer performed an orderly TCP close */
+							break;
+						}
+
+						if (qstp_socket_error_is_fatal(serr) == true)
+						{
+							/* reset, timeout, dropped connection, shutdown, etc. */
+							break;
+						}
+					}
 				}
 
 				qsc_memutils_alloc_free(rbuf);
@@ -351,12 +436,21 @@ static void server_receive_loop(void* prcv)
 
 		if (pprcv != NULL)
 		{
+			/* The KEX failure path can dispose the connection state and clear cid.
+			   Restore the pool-owned identifier before callback and slot release. */
+			pprcv->pcns->cid = cid;
+
 			if (pprcv->disconnect_callback != NULL)
 			{
 				pprcv->disconnect_callback(pprcv->pcns);
 			}
 
-			qstp_connections_reset(pprcv->pcns->cid);
+			if (qsc_socket_is_connected(&pprcv->pcns->target) == true)
+			{
+				qstp_connection_close(pprcv->pcns, qstp_error_none, false);
+			}
+
+			qstp_connections_reset(cid);
 			qsc_memutils_alloc_free(pprcv);
 			pprcv = NULL;
 		}
@@ -364,6 +458,20 @@ static void server_receive_loop(void* prcv)
 	else
 	{
 		qstp_log_message(qstp_messages_allocate_fail);
+
+		if (pprcv->disconnect_callback != NULL)
+		{
+			pprcv->disconnect_callback(pprcv->pcns);
+		}
+
+		(void)qsc_socket_shut_down(&pprcv->pcns->target, qsc_socket_shut_down_flag_both);
+
+		(void)qsc_socket_close_socket(&pprcv->pcns->target);
+
+		qstp_connections_reset(cid);
+
+		qsc_memutils_alloc_free(pprcv);
+		pprcv = NULL;
 	}
 }
 
@@ -423,14 +531,28 @@ static qstp_errors server_start(const qstp_server_signature_key* kset,
 
 						if (prcv != NULL)
 						{
+							qsc_thread trcv;
+
 							prcv->pcns = cns;
 							prcv->kset = kset;
 							prcv->disconnect_callback = disconnect_callback;
 							prcv->receive_callback = receive_callback;
 
-							qstp_log_write(qstp_messages_connect_success, (const char*)cns->target.address);
-							qsc_async_thread_create(&server_receive_loop, prcv);
-							server_poll_sockets();
+							trcv = qsc_async_thread_create(&server_receive_loop, prcv);
+
+							if (trcv == 0)
+							{
+								(void)qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
+								(void)qsc_socket_close_socket(&cns->target);
+								qstp_connections_reset(cns->cid);
+								qsc_memutils_alloc_free(prcv);
+								qerr = qstp_error_memory_allocation;
+								qstp_log_message(qstp_messages_allocate_fail);
+							}
+							else
+							{
+								qstp_log_write(qstp_messages_connect_success, (const char*)cns->target.address);
+							}
 						}
 						else
 						{
@@ -686,8 +808,7 @@ qstp_errors qstp_server_start_ipv6_ex(qsc_socket* source,
 		receive_callback != NULL)
 	{
 		qsc_socket_server_initialize(source);
-		res = qsc_socket_create(source, qsc_socket_address_family_ipv6,
-			qsc_socket_transport_stream, qsc_socket_protocol_tcp);
+		res = qsc_socket_create(source, qsc_socket_address_family_ipv6, qsc_socket_transport_stream, qsc_socket_protocol_tcp);
 
 		if (res == qsc_socket_exception_success)
 		{
@@ -700,8 +821,7 @@ qstp_errors qstp_server_start_ipv6_ex(qsc_socket* source,
 				if (res == qsc_socket_exception_success)
 				{
 					server_listener_publish(source);
-					qerr = server_start(kset, source, admission_callback,
-						receive_callback, disconnect_callback, ready_callback, ready_context);
+					qerr = server_start(kset, source, admission_callback, receive_callback, disconnect_callback, ready_callback, ready_context);
 				}
 				else
 				{

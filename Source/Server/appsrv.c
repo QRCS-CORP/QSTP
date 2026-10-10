@@ -377,36 +377,68 @@ static bool server_key_dialogue(void)
 	return res;
 }
 
+/** \brief Echoes a bounded authenticated message to the connected client.
+ * \param cns: [qstp_connection_state*] Active server-side connection.
+ * \param message: [const char*] Decrypted message bytes.
+ * \param msglen: [size_t] Length of the decrypted message.
+ */
 static void server_send_echo(qstp_connection_state* cns, const char* message, size_t msglen)
 {
-	/* This function can be modified to send data to a remote host.*/
-
 	char mstr[QSTP_CONNECTION_MTU] = "ECHO: ";
 	char rstr[QSTP_CONNECTION_MTU] = "RCVD #";
-	uint8_t pmsg[QSTP_CONNECTION_MTU] = { 0 };
+	uint8_t pmsg[QSTP_CONNECTION_MTU] = { 0U };
+	uint8_t stream[QSTP_CONNECTION_MTU] = { 0U };
 	qstp_network_packet pkt = { 0 };
 	qsc_mutex mtx;
 	size_t mlen;
+	size_t plen;
+	size_t rlen;
+	qstp_errors qerr;
 
-	if (msglen > 0U)
+	if (cns != NULL && message != NULL && msglen > 0U)
 	{
-		mlen = qsc_stringutils_string_size(rstr);
-		qsc_stringutils_int_to_string((int)cns->target.connection, rstr + mlen, sizeof(rstr) - mlen);
+		/* The echo prefix, authentication tag and serialized header need space. */
+		mlen = qsc_stringutils_string_size(mstr);
+
+		if (msglen > sizeof(mstr) - mlen - QSTP_MACTAG_SIZE - QSTP_PACKET_HEADER_SIZE)
+		{
+			server_print_message("Received message exceeds the example server's echo limit.");
+			return;
+		}
+
+		rlen = qsc_stringutils_string_size(rstr);
+		qsc_stringutils_int_to_string((int)cns->target.connection, rstr + rlen, sizeof(rstr) - rlen);
 		qsc_stringutils_concat_strings(rstr, sizeof(rstr), ": ");
-		mlen = qsc_stringutils_string_size(rstr);
-		qsc_memutils_copy(rstr + mlen, message, msglen);
+		rlen = qsc_stringutils_string_size(rstr);
 
-		mtx = qsc_async_mutex_lock_ex();
-		server_print_message(rstr);
-		qsc_async_mutex_unlock_ex(mtx);
+		if (msglen < sizeof(rstr) - rlen)
+		{
+			qsc_memutils_copy(rstr + rlen, message, msglen);
+			rstr[rlen + msglen] = '\0';
+			mtx = qsc_async_mutex_lock_ex();
+			server_print_message(rstr);
+			qsc_async_mutex_unlock_ex(mtx);
+		}
 
-		mlen = qsc_stringutils_string_size(mstr);
 		qsc_memutils_copy(mstr + mlen, message, msglen);
-		mlen = qsc_stringutils_string_size(mstr);
+		mlen += msglen;
 		pkt.pmessage = pmsg;
-		qstp_encrypt_packet(cns, &pkt, (uint8_t*)mstr, mlen);
-		mlen = qstp_packet_to_stream(&pkt, (uint8_t*)mstr);
-		qsc_socket_send(&cns->target, (const uint8_t*)mstr, mlen, qsc_socket_send_flag_none);
+		qerr = qstp_encrypt_packet(cns, &pkt, (const uint8_t*)mstr, mlen);
+
+		if (qerr == qstp_error_none)
+		{
+			plen = qstp_packet_to_stream(&pkt, stream);
+
+			if (plen == 0U || plen > sizeof(stream) ||
+				qsc_socket_send(&cns->target, stream, plen, qsc_socket_send_flag_none) != plen)
+			{
+				server_print_message("Echo transmission failed.");
+			}
+		}
+		else
+		{
+			server_print_message("Echo encryption failed.");
+		}
 	}
 }
 
@@ -428,10 +460,67 @@ static void server_receive_callback(qstp_connection_state* cns, const char* mess
 
 	server_send_echo(cns, message, msglen);
 }
+/** \brief Interactive shutdown context shared with the listener-ready callback. */
+typedef struct server_console_state
+{
+	qsc_socket* source;   /*!< Listener owned by the main server call. */
+	qsc_thread worker;    /*!< Interactive command-thread handle. */
+	bool startup_failed;  /*!< True if the command thread could not be started. */
+} server_console_state;
+
+/** \brief Waits for the server operator to request a clean shutdown.
+ * \param state: [void*] Pointer to the server console context.
+ */
+static void server_console_loop(void* state)
+{
+	server_console_state* console;
+	char command[64] = { 0 };
+	size_t slen;
+
+	console = (server_console_state*)state;
+	server_print_message("Type 'qstp quit' to stop the server.");
+
+	while (true)
+	{
+		server_print_prompt();
+		slen = qsc_consoleutils_get_line(command, sizeof(command));
+
+		if (slen == 0U || qsc_consoleutils_line_equals(command, "qstp quit") == true)
+		{
+			qstp_server_quit(console->source);
+			break;
+		}
+
+		server_print_message("Type 'qstp quit' to stop the server.");
+		qsc_memutils_clear(command, sizeof(command));
+	}
+}
+
+/** \brief Starts the shutdown console only after the listener is ready.
+ * \param context: [void*] Pointer to the server console context.
+ * \param source: [qsc_socket*] Bound and listening socket.
+ */
+static void server_ready_callback(void* context, qsc_socket* source)
+{
+	server_console_state* console;
+
+	console = (server_console_state*)context;
+	console->source = source;
+	console->worker = qsc_async_thread_create(&server_console_loop, console);
+
+	if (console->worker == 0)
+	{
+		console->startup_failed = true;
+		server_print_message("Unable to start the server command thread.");
+		qstp_server_quit(source);
+	}
+}
 
 int main(void)
 {
 	qsc_socket source = { 0 };
+	qsc_ipinfo_ipv4_address address;
+	server_console_state console = { 0 };
 	qstp_errors qerr;
 
 	qsc_memutils_clear(&m_server_signature_key, sizeof(qstp_server_signature_key));
@@ -441,29 +530,38 @@ int main(void)
 	{
 		if (qstp_server_expiration_check(&m_server_signature_key) == true)
 		{
+			address = qsc_ipinfo_ipv4_address_any();
 			qsc_consoleutils_print_line("Waiting for a connection...");
-			qerr = qstp_server_start_ipv4(&source, &m_server_signature_key, &server_receive_callback, &server_disconnect_callback);
-
-			qsc_memutils_clear(&m_server_signature_key, sizeof(qstp_server_signature_key));
+			qerr = qstp_server_start_ipv4_ex(&source, &address, QSTP_SERVER_PORT,
+				&m_server_signature_key, NULL, &server_receive_callback,
+				&server_disconnect_callback, &server_ready_callback, &console);
 
 			if (qerr != qstp_error_none)
 			{
 				server_print_error(qerr);
-				server_print_message("The network key-exchange failed, the application will exit.");
+				server_print_message("The server stopped with a network error.");
+			}
+			else if (console.startup_failed == true)
+			{
+				server_print_message("The server could not initialize its command interface.");
+			}
+
+			if (console.worker != 0)
+			{
+				qsc_async_thread_wait(console.worker);
 			}
 		}
 		else
 		{
 			server_print_message("The server key has expired, the application will exit.");
 		}
-
-		qstp_server_quit();
 	}
 	else
 	{
 		server_print_message("The signature key-pair could not be loaded, the application will exit.");
 	}
 
+	qsc_memutils_secure_erase(&m_server_signature_key, sizeof(m_server_signature_key));
 	server_print_message("Press any key to close...");
 	qsc_consoleutils_get_wait();
 

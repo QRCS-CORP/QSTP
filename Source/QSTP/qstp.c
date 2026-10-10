@@ -55,6 +55,7 @@ const char QSTP_PROTOCOL_SET_STRING[QSTP_PROTOCOL_SET_SIZE] = "sphincs-s5_mcelie
 
 const char QSTP_PARAMETER_STRINGS[QSTP_PROTOCOL_SET_DEPTH][QSTP_PROTOCOL_SET_SIZE] =
 {
+	"qstp-configuration-set-none",
 	"dilithium-s1_kyber-s1_rcs-256_sha3-256",
 	"dilithium-s3_kyber-s3_rcs-256_sha3-256",
 	"dilithium-s5_kyber-s5_rcs-256_sha3-256",
@@ -126,6 +127,167 @@ const char QSTP_ERROR_STRINGS[QSTP_ERROR_STRING_DEPTH][QSTP_ERROR_STRING_WIDTH] 
 	"The remote host sent an error or disconnect message"
 };
 
+typedef struct qstp_certificate_text_reader
+{
+	const char* input;
+	size_t length;
+	size_t position;
+} qstp_certificate_text_reader;
+
+static bool qstp_certificate_text_consume(qstp_certificate_text_reader* reader, const char* value, size_t value_length)
+{
+	bool res;
+
+	res = false;
+
+	if (reader != NULL && value != NULL && reader->position <= reader->length && value_length <= reader->length - reader->position)
+	{
+		res = qsc_memutils_are_equal((const uint8_t*)reader->input + reader->position, (const uint8_t*)value, value_length);
+
+		if (res == true)
+		{
+			reader->position += value_length;
+		}
+	}
+
+	return res;
+}
+
+static bool qstp_certificate_text_consume_newline(qstp_certificate_text_reader* reader)
+{
+	static const char newline = '\n';
+	bool res;
+
+	res = qstp_certificate_text_consume(reader, &newline, sizeof(newline));
+
+	return res;
+}
+
+static bool qstp_certificate_text_finish(const qstp_certificate_text_reader* reader)
+{
+	bool res;
+
+	res = false;
+
+	if (reader != NULL && reader->position <= reader->length)
+	{
+		if (reader->position == reader->length)
+		{
+			res = true;
+		}
+		else if (reader->position + 1U == reader->length && reader->input[reader->position] == '\0')
+		{
+			res = true;
+		}
+	}
+
+	return res;
+}
+
+static bool qstp_certificate_text_read_base64(qstp_certificate_text_reader* reader, uint8_t* output, size_t output_length)
+{
+	char* encoded;
+	size_t encoded_length;
+	size_t i;
+	bool res;
+
+	encoded = NULL;
+	encoded_length = qsc_encoding_base64_encoded_size(output_length);
+	i = 0U;
+	res = false;
+
+	if (reader != NULL && output != NULL && output_length != 0U && encoded_length != 0U)
+	{
+		encoded = (char*)qsc_memutils_malloc(encoded_length);
+
+		if (encoded != NULL)
+		{
+			res = true;
+
+			while (i < encoded_length && res == true)
+			{
+				if (i != 0U && (i % QSTP_CERTIFICATE_LINE_LENGTH) == 0U)
+				{
+					res = qstp_certificate_text_consume_newline(reader);
+				}
+
+				if (res == true)
+				{
+					if (reader->position < reader->length && reader->input[reader->position] != '\n' && reader->input[reader->position] != '\0')
+					{
+						encoded[i] = reader->input[reader->position];
+						++reader->position;
+						++i;
+					}
+					else
+					{
+						res = false;
+					}
+				}
+			}
+
+			if (res == true)
+			{
+				res = qstp_certificate_text_consume_newline(reader);
+			}
+
+			if (res == true && (encoded_length % QSTP_CERTIFICATE_LINE_LENGTH) == 0U)
+			{
+				res = qstp_certificate_text_consume_newline(reader);
+			}
+
+			if (res == true)
+			{
+				res = qsc_encoding_base64_decode(output, output_length, encoded, encoded_length);
+			}
+
+			qsc_memutils_clear(encoded, encoded_length);
+			qsc_memutils_alloc_free(encoded);
+		}
+	}
+
+	return res;
+}
+
+static bool qstp_certificate_text_read_line(qstp_certificate_text_reader* reader, char* output, size_t output_length, size_t* line_length)
+{
+	size_t end;
+	size_t length;
+	bool res;
+
+	end = 0U;
+	length = 0U;
+	res = false;
+
+	if (reader != NULL && output != NULL && output_length != 0U && line_length != NULL && reader->position <= reader->length)
+	{
+		end = reader->position;
+
+		while (end < reader->length && reader->input[end] != '\n' && reader->input[end] != '\0')
+		{
+			++end;
+		}
+
+		length = end - reader->position;
+
+		if (end < reader->length && reader->input[end] == '\n' && length < output_length)
+		{
+			qsc_memutils_clear(output, output_length);
+
+			if (length != 0U)
+			{
+				qsc_memutils_copy(output, reader->input + reader->position, length);
+			}
+
+			reader->position = end + 1U;
+			*line_length = length;
+			res = true;
+		}
+	}
+
+	return res;
+}
+
 qstp_configuration_sets qstp_configuration_from_string(const char* config)
 {
 	QSTP_ASSERT(config != NULL);
@@ -143,7 +305,7 @@ qstp_configuration_sets qstp_configuration_from_string(const char* config)
 
 			if (qsc_stringutils_compare_strings(config, QSTP_PARAMETER_STRINGS[i], slen) == true)
 			{
-				res = (qstp_configuration_sets)i + 1U;
+				res = (qstp_configuration_sets)i;
 				break;
 			}
 		}
@@ -172,53 +334,48 @@ void qstp_connection_close(qstp_connection_state* cns, qstp_errors err, bool not
 
 	if (cns != NULL)
 	{
-		if (qsc_socket_is_connected(&cns->target) == true)
+		if (notify == true && qsc_socket_is_connected(&cns->target) == true)
 		{
-			if (notify == true)
+			qstp_network_packet resp = { 0U };
+
+			/* build a disconnect message */
+			cns->txseq += 1U;
+			resp.flag = qstp_flag_error_condition;
+			resp.sequence = cns->txseq;
+			resp.msglen = QSTP_MACTAG_SIZE + 1U;
+
+			qstp_packet_set_utc_time(&resp);
+
+			/* tunnel gets encrypted message */
+			if (cns->exflag == qstp_flag_session_established)
 			{
-				qstp_network_packet resp = { 0U };
+				uint8_t spct[QSTP_PACKET_HEADER_SIZE + QSTP_MACTAG_SIZE + 1U] = { 0U };
+				uint8_t pmsg[1U] = { 0U };
 
-				/* build a disconnect message */
-				cns->txseq += 1U;
-				resp.flag = qstp_flag_error_condition;
-				resp.sequence = cns->txseq;
-				resp.msglen = QSTP_MACTAG_SIZE + 1U;
+				resp.pmessage = spct + QSTP_PACKET_HEADER_SIZE;
+				qstp_packet_header_serialize(&resp, spct);
 
-				qstp_packet_set_utc_time(&resp);
+				pmsg[0U] = (uint8_t)err;
 
-				/* tunnel gets encrypted message */
-				if (cns->exflag == qstp_flag_session_established)
-				{
-					uint8_t spct[QSTP_PACKET_HEADER_SIZE + QSTP_MACTAG_SIZE + 1U] = { 0U };
-					uint8_t pmsg[1U] = { 0U };
+				qstp_cipher_set_associated(&cns->txcpr, spct, QSTP_PACKET_HEADER_SIZE);
+				qstp_cipher_transform(&cns->txcpr, resp.pmessage, pmsg, sizeof(pmsg));
 
-					resp.pmessage = spct + QSTP_PACKET_HEADER_SIZE;
-					qstp_packet_header_serialize(&resp, spct);
-					/* the error is the message */
-					pmsg[0U] = (uint8_t)err;
-
-					/* add the header to aad */
-					qstp_cipher_set_associated(&cns->txcpr, spct, QSTP_PACKET_HEADER_SIZE);
-					/* encrypt the message */
-					qstp_cipher_transform(&cns->txcpr, resp.pmessage, pmsg, sizeof(pmsg));
-					/* send the message */
-					qsc_socket_send(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
-				}
-				else
-				{
-					/* pre-established phase */
-					uint8_t spct[QSTP_PACKET_HEADER_SIZE + 1U] = { 0U };
-
-					qstp_packet_header_serialize(&resp, spct);
-					spct[QSTP_PACKET_HEADER_SIZE] = (uint8_t)err;
-					/* send the message */
-					qsc_socket_send(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
-				}
+				qsc_socket_send(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
 			}
+			else
+			{
+				uint8_t spct[QSTP_PACKET_HEADER_SIZE + 1U] = { 0U };
 
-			/* close the socket */
-			qsc_socket_close_socket(&cns->target);
+				resp.msglen = 1U;
+				qstp_packet_header_serialize(&resp, spct);
+				spct[QSTP_PACKET_HEADER_SIZE] = (uint8_t)err;
+
+				qsc_socket_send(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
+			}
 		}
+
+		/* close the socket regardless of connection status */
+		(void)qsc_socket_close_socket(&cns->target);
 	}
 }
 
@@ -765,112 +922,129 @@ bool qstp_root_certificate_decode(qstp_root_certificate* root, const char* enck,
 	QSTP_ASSERT(enck != NULL);
 
 	char dtm[QSC_TIMESTAMP_STRING_SIZE] = { 0 };
+	char hex[(QSTP_CERTIFICATE_SERIAL_SIZE * 2U) + 1U] = { 0 };
 	char prot[QSTP_PROTOCOL_SET_SIZE] = { 0 };
 	char vers[QSTP_ROOT_ACTIVE_VERSION_STRING_SIZE] = { 0 };
-	char* pcs;
-	char* pvk;
-	size_t elen;
+	qstp_certificate_text_reader reader;
 	size_t slen;
-	size_t spos;
 	bool res;
 
+	reader.input = enck;
+	reader.length = enclen;
+	reader.position = 0U;
+	slen = 0U;
 	res = false;
 
-	if (root != NULL && enck != NULL)
+	if (root != NULL && enck != NULL && enclen != 0U)
 	{
-		spos = sizeof(QSTP_ROOT_CERTIFICATE_HEADER) - 1U;
-		++spos;
+		qsc_memutils_clear((uint8_t*)root, sizeof(qstp_root_certificate));
+		res = qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_HEADER, sizeof(QSTP_ROOT_CERTIFICATE_HEADER) - 1U);
+		res = res == true && qstp_certificate_text_consume_newline(&reader);
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_ISSUER_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_ISSUER_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, root->issuer, QSTP_CERTIFICATE_ISSUER_SIZE, &slen);
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_SERIAL_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_SERIAL_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, hex, sizeof(hex), &slen);
 
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_ISSUER_PREFIX) - 1U;
-		slen = qsc_stringutils_find_char(enck + spos, '\n');
-		qsc_memutils_copy(root->issuer, enck + spos, slen);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_SERIAL_PREFIX) - 1U;
-		slen = QSTP_CERTIFICATE_SERIAL_SIZE * 2U;
-		qsc_intutils_hex_to_bin(enck + spos, root->serial, QSTP_CERTIFICATE_SERIAL_SIZE);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_VALID_FROM_PREFIX) - 1U;
-		slen = QSC_TIMESTAMP_STRING_SIZE - 1U;
-		qsc_memutils_copy(dtm, enck + spos, slen);
-		root->expiration.from = qsc_timestamp_datetime_to_seconds(dtm);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_EXPIRATION_TO_PREFIX) - 1U;
-		slen = QSC_TIMESTAMP_STRING_SIZE - 1U;
-		qsc_memutils_copy(dtm, enck + spos, slen);
-		root->expiration.to = qsc_timestamp_datetime_to_seconds(dtm);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_PROTOCOL_PREFIX) - 1U;
-		slen = qsc_stringutils_find_char(enck + spos, '\n');
-		qsc_memutils_copy(prot, enck + spos, slen);
-		root->algorithm = qstp_configuration_from_string(prot);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_VERSION_PREFIX) - 1U;
-		slen = sizeof(QSTP_ACTIVE_VERSION_STRING) - 1U;
-		qsc_memutils_copy(vers, enck + spos, slen);
-		root->version = qstp_version_from_string(vers + QSC_STRINGUTILS_HEX_EXTENSION_SIZE, QSC_STRINGUTILS_HEX_BYTE_SIZE);
-		spos += slen;
-		++spos;
-
-
-#if defined(QSTP_EXTERNAL_SIGNED_ROOT)
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_AUTHORITY_PREFIX) - 1U;
-		slen = qsc_stringutils_find_char(enck + spos, '\n');
-		qsc_memutils_copy(root->authority, enck + spos, slen);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_AUTH_KEYID_PREFIX) - 1U;
-		slen = QSTP_CERTIFICATE_SERIAL_SIZE * 2U;
-		qsc_intutils_hex_to_bin(enck + spos, root->keyid, QSTP_CERTIFICATE_SERIAL_SIZE);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_AUTHORITY_ALGORITHM_PREFIX) - 1U;
-		slen = qsc_stringutils_find_char(enck + spos, '\n');
-		qsc_memutils_copy(prot, enck + spos, slen);
-		root->scheme = qstp_signature_scheme_from_string(prot);
-		spos += slen;
-		++spos;
-#endif
-
-		spos += sizeof(QSTP_ROOT_CERTIFICATE_ROOT_SIGNED_HASH_PREFIX) - 1U;
-		++spos;
-		elen = qsc_encoding_base64_encoded_size(QSTP_CERTIFICATE_SIGNED_HASH_SIZE);
-		pcs = qsc_memutils_malloc(elen);
-
-		if (pcs != NULL)
+		if (res == true)
 		{
-			qsc_memutils_clear(pcs, elen);
-			qsc_stringutils_remove_line_breaks(pcs, elen, enck + spos, enclen - spos);
-			spos += elen;
-			spos += (elen / QSTP_CERTIFICATE_LINE_LENGTH) + 1U;
-			res = qsc_encoding_base64_decode(root->csig, QSTP_CERTIFICATE_SIGNED_HASH_SIZE, pcs, elen);
-			qsc_memutils_alloc_free(pcs);
+			res = slen == (QSTP_CERTIFICATE_SERIAL_SIZE * 2U) && qsc_stringutils_is_hex(hex, slen) == true;
 
 			if (res == true)
 			{
-				spos += sizeof(QSTP_ROOT_CERTIFICATE_PUBLICKEY_PREFIX) - 1U;
-				elen = qsc_encoding_base64_encoded_size(QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE);
-				pvk = qsc_memutils_malloc(elen);
-
-				if (pvk != NULL)
-				{
-					qsc_memutils_clear(pvk, elen);
-					elen = qsc_stringutils_remove_line_breaks(pvk, elen, enck + spos, enclen - spos);
-					res = qsc_encoding_base64_decode(root->verkey, QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE, pvk, elen);
-					qsc_memutils_alloc_free(pvk);
-				}
+				qsc_intutils_hex_to_bin(hex, root->serial, QSTP_CERTIFICATE_SERIAL_SIZE);
 			}
+		}
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_VALID_FROM_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_VALID_FROM_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, dtm, sizeof(dtm), &slen);
+
+		if (res == true)
+		{
+			res = slen == (QSC_TIMESTAMP_STRING_SIZE - 1U);
+
+			if (res == true)
+			{
+				root->expiration.from = qsc_timestamp_datetime_to_seconds(dtm);
+			}
+		}
+
+		qsc_memutils_clear(dtm, sizeof(dtm));
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_EXPIRATION_TO_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_EXPIRATION_TO_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, dtm, sizeof(dtm), &slen);
+
+		if (res == true)
+		{
+			res = slen == (QSC_TIMESTAMP_STRING_SIZE - 1U);
+
+			if (res == true)
+			{
+				root->expiration.to = qsc_timestamp_datetime_to_seconds(dtm);
+			}
+		}
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_PROTOCOL_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_PROTOCOL_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, prot, sizeof(prot), &slen);
+
+		if (res == true)
+		{
+			root->algorithm = qstp_configuration_from_string(prot);
+			res = root->algorithm != qstp_configuration_set_none;
+		}
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_VERSION_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_VERSION_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, vers, sizeof(vers), &slen);
+
+		if (res == true)
+		{
+			res = slen == (sizeof(QSTP_ACTIVE_VERSION_STRING) - 1U) && vers[0U] == '0' && vers[1U] == 'x' &&
+				qsc_stringutils_is_hex(vers + QSC_STRINGUTILS_HEX_EXTENSION_SIZE, QSC_STRINGUTILS_HEX_BYTE_SIZE) == true;
+
+			if (res == true)
+			{
+				root->version = qstp_version_from_string(vers + QSC_STRINGUTILS_HEX_EXTENSION_SIZE, QSC_STRINGUTILS_HEX_BYTE_SIZE);
+			}
+		}
+
+#if defined(QSTP_EXTERNAL_SIGNED_ROOT)
+		qsc_memutils_clear(prot, sizeof(prot));
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_AUTHORITY_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_AUTHORITY_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, root->authority, QSTP_CERTIFICATE_ISSUER_SIZE, &slen);
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_AUTH_KEYID_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_AUTH_KEYID_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, hex, sizeof(hex), &slen);
+
+		if (res == true)
+		{
+			res = slen == (QSTP_CERTIFICATE_SERIAL_SIZE * 2U) && qsc_stringutils_is_hex(hex, slen) == true;
+
+			if (res == true)
+			{
+				qsc_intutils_hex_to_bin(hex, root->keyid, QSTP_CERTIFICATE_SERIAL_SIZE);
+			}
+		}
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_AUTHORITY_ALGORITHM_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_AUTHORITY_ALGORITHM_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, prot, sizeof(prot), &slen);
+
+		if (res == true)
+		{
+			root->scheme = qstp_signature_scheme_from_string(prot);
+			res = root->scheme != qstp_signature_scheme_none;
+		}
+#endif
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_ROOT_SIGNED_HASH_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_ROOT_SIGNED_HASH_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_consume_newline(&reader);
+		res = res == true && qstp_certificate_text_read_base64(&reader, root->csig, QSTP_CERTIFICATE_SIGNED_HASH_SIZE);
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_PUBLICKEY_PREFIX, sizeof(QSTP_ROOT_CERTIFICATE_PUBLICKEY_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_consume_newline(&reader);
+		res = res == true && qstp_certificate_text_read_base64(&reader, root->verkey, QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE);
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_ROOT_CERTIFICATE_FOOTER, sizeof(QSTP_ROOT_CERTIFICATE_FOOTER) - 1U);
+		res = res == true && qstp_certificate_text_consume_newline(&reader);
+		res = res == true && qstp_certificate_text_finish(&reader);
+
+		if (res == false)
+		{
+			qsc_memutils_clear((uint8_t*)root, sizeof(qstp_root_certificate));
 		}
 	}
 
@@ -896,9 +1070,9 @@ void qstp_root_certificate_deserialize(qstp_root_certificate* root, const uint8_
 		root->expiration.from = qsc_intutils_le8to64(input + pos);
 		root->expiration.to = qsc_intutils_le8to64(input + pos + sizeof(uint64_t));
 		pos += QSTP_CERTIFICATE_EXPIRATION_SIZE;
-		qsc_memutils_copy(&root->algorithm, input + pos, QSTP_CERTIFICATE_ALGORITHM_SIZE);
+		root->algorithm = (qstp_configuration_sets)input[pos];
 		pos += QSTP_CERTIFICATE_ALGORITHM_SIZE;
-		qsc_memutils_copy(&root->version, input + pos, QSTP_CERTIFICATE_VERSION_SIZE);
+		root->version = (qstp_version_sets)input[pos];
 		pos += QSTP_CERTIFICATE_VERSION_SIZE;
 #if defined(QSTP_EXTERNAL_SIGNED_ROOT)
 		qsc_memutils_copy(root->authority, input + pos, QSTP_CERTIFICATE_ISSUER_SIZE);
@@ -978,7 +1152,7 @@ size_t qstp_root_certificate_encode(char* enck, size_t enclen, const qstp_root_c
 
 	spos = 0U;
 
-	if (enck != NULL && root != NULL)
+	if (enck != NULL && root != NULL && enclen >= qstp_root_certificate_encoded_size())
 	{
 		char dtm[QSC_TIMESTAMP_STRING_SIZE] = { 0 };
 		char hex[(QSTP_CERTIFICATE_SERIAL_SIZE * 2U) + 1U] = { 0 };
@@ -1215,9 +1389,9 @@ void qstp_root_certificate_serialize(uint8_t output[QSTP_ROOT_CERTIFICATE_SIZE],
 		qsc_intutils_le64to8(output + pos, root->expiration.from);
 		qsc_intutils_le64to8(output + pos + sizeof(uint64_t), root->expiration.to);
 		pos += QSTP_CERTIFICATE_EXPIRATION_SIZE;
-		qsc_memutils_copy(output + pos, &root->algorithm, QSTP_CERTIFICATE_ALGORITHM_SIZE);
+		output[pos] = (uint8_t)root->algorithm;
 		pos += QSTP_CERTIFICATE_ALGORITHM_SIZE;
-		qsc_memutils_copy(output + pos, &root->version, QSTP_CERTIFICATE_VERSION_SIZE);
+		output[pos] = (uint8_t)root->version;
 		pos += QSTP_CERTIFICATE_VERSION_SIZE;
 #if defined(QSTP_EXTERNAL_SIGNED_ROOT)
 		qsc_memutils_copy(output + pos, root->authority, QSTP_CERTIFICATE_ISSUER_SIZE);
@@ -1313,7 +1487,8 @@ bool qstp_root_file_to_certificate(qstp_root_certificate* root, const char* fpat
 
 	res = false;
 
-	if (fpath != NULL && root != NULL && qsc_fileutils_exists(fpath) == true)
+	if (fpath != NULL && root != NULL && qsc_fileutils_exists(fpath) == true &&
+		qsc_fileutils_get_size(fpath) == QSTP_ROOT_CERTIFICATE_SIZE)
 	{
 		qsc_memutils_clear(sroot, QSTP_ROOT_CERTIFICATE_SIZE);
 
@@ -1337,7 +1512,8 @@ bool qstp_root_file_to_key(qstp_root_signature_key* kset, const char* fpath)
 
 	res = false;
 
-	if (fpath != NULL && kset != NULL && qsc_fileutils_exists(fpath) == true)
+	if (fpath != NULL && kset != NULL && qsc_fileutils_exists(fpath) == true &&
+		qsc_fileutils_get_size(fpath) == QSTP_ROOT_SIGNATURE_KEY_SIZE)
 	{
 		if (qsc_fileutils_copy_file_to_stream(fpath, (char*)skset, QSTP_ROOT_SIGNATURE_KEY_SIZE) == QSTP_ROOT_SIGNATURE_KEY_SIZE)
 		{
@@ -1387,7 +1563,8 @@ void qstp_root_key_deserialize(qstp_root_signature_key* kset, const uint8_t inpu
 		pos += QSTP_ASYMMETRIC_SIGNING_KEY_SIZE;
 		qsc_memutils_copy(kset->verkey, input + pos, QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE);
 		pos += QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE;
-		qsc_memutils_copy(&kset->expiration, input + pos, QSTP_CERTIFICATE_EXPIRATION_SIZE);
+		kset->expiration.from = qsc_intutils_le8to64(input + pos);
+		kset->expiration.to = qsc_intutils_le8to64(input + pos + sizeof(uint64_t));
 		pos += QSTP_CERTIFICATE_EXPIRATION_SIZE;
 		kset->algorithm = input[pos];
 		pos += QSTP_CERTIFICATE_ALGORITHM_SIZE;
@@ -1487,97 +1664,115 @@ bool qstp_server_certificate_decode(qstp_server_certificate* cert, const char* e
 	QSTP_ASSERT(enck != NULL);
 
 	char dtm[QSC_TIMESTAMP_STRING_SIZE] = { 0 };
+	char hex[(QSTP_CERTIFICATE_SERIAL_SIZE * 2U) + 1U] = { 0 };
 	char prot[QSTP_PROTOCOL_SET_SIZE] = { 0 };
 	char vers[QSTP_ROOT_ACTIVE_VERSION_STRING_SIZE] = { 0 };
-	char* pcs;
-	char* pvk;
-	size_t elen;
+	qstp_certificate_text_reader reader;
 	size_t slen;
-	size_t spos;
 	bool res;
 
+	reader.input = enck;
+	reader.length = enclen;
+	reader.position = 0U;
+	slen = 0U;
 	res = false;
 
-	if (cert != NULL && enck != NULL)
+	if (cert != NULL && enck != NULL && enclen != 0U)
 	{
-		spos = sizeof(QSTP_CHILD_CERTIFICATE_HEADER) - 1U;
-		++spos;
-
-		spos += sizeof(QSTP_CHILD_CERTIFICATE_ISSUER_PREFIX) - 1U;
-		slen = qsc_stringutils_find_char(enck + spos, '\n');
-		qsc_memutils_copy(cert->issuer, enck + spos, slen);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_CHILD_CERTIFICATE_SERIAL_PREFIX) - 1U;
-		slen = QSTP_CERTIFICATE_SERIAL_SIZE * 2U;
-		qsc_intutils_hex_to_bin(enck + spos, cert->serial, QSTP_CERTIFICATE_SERIAL_SIZE);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_CHILD_CERTIFICATE_VALID_FROM_PREFIX) - 1U;
-		slen = QSC_TIMESTAMP_STRING_SIZE - 1U;
-		qsc_memutils_copy(dtm, enck + spos, slen);
-		cert->expiration.from = qsc_timestamp_datetime_to_seconds(dtm);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_CHILD_CERTIFICATE_EXPIRATION_TO_PREFIX) - 1U;
-		slen = QSC_TIMESTAMP_STRING_SIZE - 1U;
-		qsc_memutils_copy(dtm, enck + spos, slen);
-		cert->expiration.to = qsc_timestamp_datetime_to_seconds(dtm);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_CHILD_CERTIFICATE_PROTOCOL_PREFIX) - 1U;
-		slen = qsc_stringutils_find_char(enck + spos, '\n');
-		qsc_memutils_copy(prot, enck + spos, slen);
-		cert->algorithm = qstp_configuration_from_string(prot);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_CHILD_CERTIFICATE_VERSION_PREFIX) - 1U;
-		slen = sizeof(QSTP_ACTIVE_VERSION_STRING) - 1U;
-		qsc_memutils_copy(vers, enck + spos, slen);
-		cert->version = qstp_version_from_string(vers + QSC_STRINGUTILS_HEX_EXTENSION_SIZE, QSC_STRINGUTILS_HEX_BYTE_SIZE);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_CHILD_CERTIFICATE_ROOT_SERIAL_PREFIX) - 1U;
-		slen = QSTP_CERTIFICATE_SERIAL_SIZE * 2U;
-		qsc_intutils_hex_to_bin(enck + spos, cert->rootser, QSTP_CERTIFICATE_SERIAL_SIZE);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSTP_CHILD_CERTIFICATE_ROOT_SIGNED_HASH_PREFIX) - 1U;
-		++spos;
-		elen = qsc_encoding_base64_encoded_size(QSTP_CERTIFICATE_SIGNED_HASH_SIZE);
-		pcs = qsc_memutils_malloc(elen);
-
-		if (pcs != NULL)
-		{
-			qsc_memutils_clear(pcs, elen);
-			qsc_stringutils_remove_line_breaks(pcs, elen, enck + spos, enclen - spos);
-			spos += elen;
-			spos += (elen / QSTP_CERTIFICATE_LINE_LENGTH) + 1U;
-			res = qsc_encoding_base64_decode(cert->csig, QSTP_CERTIFICATE_SIGNED_HASH_SIZE, pcs, elen);
-			qsc_memutils_alloc_free(pcs);
-		}
+		qsc_memutils_clear((uint8_t*)cert, sizeof(qstp_server_certificate));
+		res = qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_HEADER, sizeof(QSTP_CHILD_CERTIFICATE_HEADER) - 1U);
+		res = res == true && qstp_certificate_text_consume_newline(&reader);
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_ISSUER_PREFIX, sizeof(QSTP_CHILD_CERTIFICATE_ISSUER_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, cert->issuer, QSTP_CERTIFICATE_ISSUER_SIZE, &slen);
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_SERIAL_PREFIX, sizeof(QSTP_CHILD_CERTIFICATE_SERIAL_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, hex, sizeof(hex), &slen);
 
 		if (res == true)
 		{
-			spos += sizeof(QSTP_CHILD_CERTIFICATE_SIGNATURE_KEY_PREFIX) - 1U;
-			++spos;
-			elen = qsc_encoding_base64_encoded_size(QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE);
-			pvk = qsc_memutils_malloc(elen);
+			res = slen == (QSTP_CERTIFICATE_SERIAL_SIZE * 2U) && qsc_stringutils_is_hex(hex, slen) == true;
 
-			if (pvk != NULL)
+			if (res == true)
 			{
-				qsc_memutils_clear(pvk, elen);
-				elen = qsc_stringutils_remove_line_breaks(pvk, elen, enck + spos, enclen - spos);
-				res = qsc_encoding_base64_decode(cert->verkey, QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE, pvk, elen);
-				qsc_memutils_alloc_free(pvk);
+				qsc_intutils_hex_to_bin(hex, cert->serial, QSTP_CERTIFICATE_SERIAL_SIZE);
 			}
+		}
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_VALID_FROM_PREFIX, sizeof(QSTP_CHILD_CERTIFICATE_VALID_FROM_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, dtm, sizeof(dtm), &slen);
+
+		if (res == true)
+		{
+			res = slen == (QSC_TIMESTAMP_STRING_SIZE - 1U);
+
+			if (res == true)
+			{
+				cert->expiration.from = qsc_timestamp_datetime_to_seconds(dtm);
+			}
+		}
+
+		qsc_memutils_clear(dtm, sizeof(dtm));
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_EXPIRATION_TO_PREFIX, sizeof(QSTP_CHILD_CERTIFICATE_EXPIRATION_TO_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, dtm, sizeof(dtm), &slen);
+
+		if (res == true)
+		{
+			res = slen == (QSC_TIMESTAMP_STRING_SIZE - 1U);
+
+			if (res == true)
+			{
+				cert->expiration.to = qsc_timestamp_datetime_to_seconds(dtm);
+			}
+		}
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_PROTOCOL_PREFIX, sizeof(QSTP_CHILD_CERTIFICATE_PROTOCOL_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, prot, sizeof(prot), &slen);
+
+		if (res == true)
+		{
+			cert->algorithm = qstp_configuration_from_string(prot);
+			res = cert->algorithm != qstp_configuration_set_none;
+		}
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_VERSION_PREFIX, sizeof(QSTP_CHILD_CERTIFICATE_VERSION_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, vers, sizeof(vers), &slen);
+
+		if (res == true)
+		{
+			res = slen == (sizeof(QSTP_ACTIVE_VERSION_STRING) - 1U) && vers[0U] == '0' && vers[1U] == 'x' &&
+				qsc_stringutils_is_hex(vers + QSC_STRINGUTILS_HEX_EXTENSION_SIZE, QSC_STRINGUTILS_HEX_BYTE_SIZE) == true;
+
+			if (res == true)
+			{
+				cert->version = qstp_version_from_string(vers + QSC_STRINGUTILS_HEX_EXTENSION_SIZE, QSC_STRINGUTILS_HEX_BYTE_SIZE);
+			}
+		}
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_ROOT_SERIAL_PREFIX, sizeof(QSTP_CHILD_CERTIFICATE_ROOT_SERIAL_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_read_line(&reader, hex, sizeof(hex), &slen);
+
+		if (res == true)
+		{
+			res = slen == (QSTP_CERTIFICATE_SERIAL_SIZE * 2U) && qsc_stringutils_is_hex(hex, slen) == true;
+
+			if (res == true)
+			{
+				qsc_intutils_hex_to_bin(hex, cert->rootser, QSTP_CERTIFICATE_SERIAL_SIZE);
+			}
+		}
+
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_ROOT_SIGNED_HASH_PREFIX, sizeof(QSTP_CHILD_CERTIFICATE_ROOT_SIGNED_HASH_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_consume_newline(&reader);
+		res = res == true && qstp_certificate_text_read_base64(&reader, cert->csig, QSTP_CERTIFICATE_SIGNED_HASH_SIZE);
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_SIGNATURE_KEY_PREFIX, sizeof(QSTP_CHILD_CERTIFICATE_SIGNATURE_KEY_PREFIX) - 1U);
+		res = res == true && qstp_certificate_text_consume_newline(&reader);
+		res = res == true && qstp_certificate_text_read_base64(&reader, cert->verkey, QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE);
+		res = res == true && qstp_certificate_text_consume(&reader, QSTP_CHILD_CERTIFICATE_FOOTER, sizeof(QSTP_CHILD_CERTIFICATE_FOOTER) - 1U);
+		res = res == true && qstp_certificate_text_consume_newline(&reader);
+		res = res == true && qstp_certificate_text_finish(&reader);
+
+		if (res == false)
+		{
+			qsc_memutils_clear((uint8_t*)cert, sizeof(qstp_server_certificate));
 		}
 	}
 
@@ -1605,9 +1800,9 @@ void qstp_server_certificate_deserialize(qstp_server_certificate* cert, const ui
 		cert->expiration.from = qsc_intutils_le8to64(input + pos);
 		cert->expiration.to = qsc_intutils_le8to64(input + pos + sizeof(uint64_t));
 		pos += QSTP_CERTIFICATE_EXPIRATION_SIZE;
-		qsc_memutils_copy(&cert->algorithm, input + pos, QSTP_CERTIFICATE_ALGORITHM_SIZE);
+		cert->algorithm = (qstp_configuration_sets)input[pos];
 		pos += QSTP_CERTIFICATE_ALGORITHM_SIZE;
-		qsc_memutils_copy(&cert->version, input + pos, QSTP_CERTIFICATE_VERSION_SIZE);
+		cert->version = (qstp_version_sets)input[pos];
 	}
 }
 
@@ -1670,7 +1865,7 @@ size_t qstp_server_certificate_encode(char* enck, size_t enclen, const qstp_serv
 
 	spos = 0;
 
-	if (enck != NULL && cert != NULL)
+	if (enck != NULL && cert != NULL && enclen >= qstp_server_certificate_encoded_size())
 	{
 		slen = sizeof(QSTP_CHILD_CERTIFICATE_HEADER) - 1U;
 		qsc_memutils_copy(enck, QSTP_CHILD_CERTIFICATE_HEADER, slen);
@@ -1888,6 +2083,7 @@ bool qstp_server_root_certificate_verify(const qstp_root_certificate* root, cons
 	QSTP_ASSERT(cert != NULL);
 	QSTP_ASSERT(root != NULL);
 
+	uint64_t ctime;
 	size_t mlen;
 	bool res;
 
@@ -1896,17 +2092,40 @@ bool qstp_server_root_certificate_verify(const qstp_root_certificate* root, cons
 
 	if (cert != NULL && root != NULL)
 	{
-		uint8_t msg[QSTP_CERTIFICATE_HASH_SIZE] = { 0U };
+		ctime = qsc_timestamp_datetime_utc();
 
-		res = qstp_signature_verify(msg, &mlen, cert->csig, QSTP_CERTIFICATE_SIGNED_HASH_SIZE, root->verkey);
-
-		if (res == true && mlen == QSTP_CERTIFICATE_HASH_SIZE)
+		/* validate the root certificate validity period */
+		if (root->expiration.from <= ctime && root->expiration.to > ctime && root->expiration.from < root->expiration.to)
 		{
-			uint8_t hash[QSTP_CERTIFICATE_HASH_SIZE] = { 0U };
+			/* validate the server certificate validity period */
+			if (cert->expiration.from <= ctime && cert->expiration.to > ctime && cert->expiration.from < cert->expiration.to &&
+				cert->expiration.from >= root->expiration.from && cert->expiration.to <= root->expiration.to)
+			{
+				/* verify the issuing root serial number */
+				if (qsc_memutils_are_equal(cert->rootser, root->serial, QSTP_CERTIFICATE_SERIAL_SIZE) == true)
+				{
+					/* verify the protocol version and algorithm configuration */
+					if (cert->version == qstp_version_set_one_zero && root->version == qstp_version_set_one_zero &&
+						cert->algorithm == QSTP_CONFIGURATION_SET && root->algorithm == QSTP_CONFIGURATION_SET)
+					{
+						uint8_t msg[QSTP_CERTIFICATE_HASH_SIZE] = { 0U };
 
-			qstp_server_certificate_hash(hash, cert);
+						res = qstp_signature_verify(msg, &mlen, cert->csig, QSTP_CERTIFICATE_SIGNED_HASH_SIZE, root->verkey);
 
-			res = qsc_memutils_are_equal(msg, hash, QSTP_CERTIFICATE_HASH_SIZE);
+						if (res == true && mlen == QSTP_CERTIFICATE_HASH_SIZE)
+						{
+							uint8_t hash[QSTP_CERTIFICATE_HASH_SIZE] = { 0U };
+
+							qstp_server_certificate_hash(hash, cert);
+							res = qsc_memutils_are_equal(msg, hash, QSTP_CERTIFICATE_HASH_SIZE);
+						}
+						else
+						{
+							res = false;
+						}
+					}
+				}
+			}
 		}
 	}
 
@@ -1934,9 +2153,9 @@ void qstp_server_certificate_serialize(uint8_t output[QSTP_SERVER_CERTIFICATE_SI
 		qsc_intutils_le64to8(output + pos, cert->expiration.from);
 		qsc_intutils_le64to8(output + pos + sizeof(uint64_t), cert->expiration.to);
 		pos += QSTP_CERTIFICATE_EXPIRATION_SIZE;
-		qsc_memutils_copy(output + pos, &cert->algorithm, QSTP_CERTIFICATE_ALGORITHM_SIZE);
+		output[pos] = (uint8_t)cert->algorithm;
 		pos += QSTP_CERTIFICATE_ALGORITHM_SIZE;
-		qsc_memutils_copy(output + pos, &cert->version, QSTP_CERTIFICATE_VERSION_SIZE);
+		output[pos] = (uint8_t)cert->version;
 		pos += QSTP_CERTIFICATE_VERSION_SIZE;
 	}
 }
@@ -1975,7 +2194,8 @@ bool qstp_server_file_to_certificate(qstp_server_certificate* cert, const char* 
 
 	res = false;
 
-	if (fpath != NULL && cert != NULL && qsc_fileutils_exists(fpath) == true)
+	if (fpath != NULL && cert != NULL && qsc_fileutils_exists(fpath) == true &&
+		qsc_fileutils_get_size(fpath) == QSTP_SERVER_CERTIFICATE_SIZE)
 	{
 		if (qsc_fileutils_copy_file_to_stream(fpath, (char*)scert, QSTP_SERVER_CERTIFICATE_SIZE) == QSTP_SERVER_CERTIFICATE_SIZE)
 		{
@@ -1997,7 +2217,8 @@ bool qstp_server_file_to_key(qstp_server_signature_key* kset, const char* fpath)
 
 	res = false;
 
-	if (fpath != NULL && kset != NULL && qsc_fileutils_exists(fpath) == true)
+	if (fpath != NULL && kset != NULL && qsc_fileutils_exists(fpath) == true &&
+		qsc_fileutils_get_size(fpath) == QSTP_SERVER_SIGNATURE_KEY_SIZE)
 	{
 		if (qsc_fileutils_copy_file_to_stream(fpath, (char*)skset, QSTP_SERVER_SIGNATURE_KEY_SIZE) == QSTP_SERVER_SIGNATURE_KEY_SIZE)
 		{
@@ -2049,7 +2270,8 @@ void qstp_server_key_deserialize(qstp_server_signature_key* kset, const uint8_t 
 		pos += QSTP_ASYMMETRIC_SIGNING_KEY_SIZE;
 		qsc_memutils_copy(kset->verkey, input + pos, QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE);
 		pos += QSTP_ASYMMETRIC_VERIFICATION_KEY_SIZE;
-		qsc_memutils_copy(&kset->expiration, input + pos, QSTP_CERTIFICATE_EXPIRATION_SIZE);
+		kset->expiration.from = qsc_intutils_le8to64(input + pos);
+		kset->expiration.to = qsc_intutils_le8to64(input + pos + sizeof(uint64_t));
 		pos += QSTP_CERTIFICATE_EXPIRATION_SIZE;
 		kset->algorithm = input[pos];
 		pos += QSTP_CERTIFICATE_ALGORITHM_SIZE;
@@ -2108,6 +2330,20 @@ void qstp_server_key_serialize(uint8_t output[QSTP_SERVER_SIGNATURE_KEY_SIZE], c
 	}
 }
 
+qstp_errors qstp_set_network_timeout(const qsc_socket* sock, int32_t timeout)
+{
+	qstp_errors qerr;
+
+	qerr = qstp_error_none;
+
+	if (qsc_socket_set_option(sock, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, timeout) != qsc_socket_exception_success)
+	{
+		qerr = qstp_error_connection_failure;
+	}
+
+	return qerr;
+}
+
 qstp_signature_schemes qstp_signature_scheme_from_string(const char* scheme)
 {
 	qstp_signature_schemes esch;
@@ -2159,6 +2395,32 @@ const char* qstp_signature_scheme_to_string(qstp_signature_schemes escheme)
 	}
 
 	return pstr;
+}
+
+bool qstp_socket_error_is_fatal(qsc_socket_exceptions error)
+{
+	bool res;
+
+	switch (error)
+	{
+	case qsc_socket_exception_circuit_reset:
+	case qsc_socket_exception_circuit_terminated:
+	case qsc_socket_exception_circuit_timeout:
+	case qsc_socket_exception_dropped_connection:
+	case qsc_socket_exception_network_failure:
+	case qsc_socket_exception_shut_down:
+	{
+		res = true;
+		break;
+	}
+	default:
+	{
+		res = false;
+		break;
+	}
+	}
+
+	return res;
 }
 
 uint8_t qstp_version_from_string(const char* sver, size_t sverlen)
@@ -2217,7 +2479,7 @@ bool qstp_test_root_certificate_encoding(const qstp_root_certificate* root)
 
 			if (slen <= elen)
 			{
-				if (qstp_root_certificate_decode(&rcpy, enck, elen) == true)
+				if (qstp_root_certificate_decode(&rcpy, enck, slen) == true)
 				{
 					res = qstp_root_certificate_compare(root, &rcpy);
 				}
@@ -2266,7 +2528,7 @@ bool qstp_test_server_certificate_encoding(const qstp_server_certificate* cert)
 
 			if (slen <= elen)
 			{
-				if (qstp_server_certificate_decode(&ccpy, enck, elen) == true)
+				if (qstp_server_certificate_decode(&ccpy, enck, slen) == true)
 				{
 					res = qstp_server_certificate_compare(cert, &ccpy);
 				}

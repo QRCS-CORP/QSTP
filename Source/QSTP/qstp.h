@@ -711,19 +711,25 @@ typedef enum qstp_signature_schemes
  * \def QSTP_CLIENT_PORT
  * \brief The default QSTP client port number.
  */
-#define QSTP_CLIENT_PORT 32118U
+#define QSTP_CLIENT_PORT 32120U
+
+/*!
+ * \def QSTP_KEX_TIMEOUT
+ * \brief The millisecinds timeout for a KEX receive.
+ */
+#define QSTP_KEX_TIMEOUT 30000
 
 /*!
  * \def QSTP_ROOT_PORT
  * \brief The default QSTP root port number.
  */
-#define QSTP_ROOT_PORT 32120U
+#define QSTP_ROOT_PORT 32121U
 
 /*!
  * \def QSTP_SERVER_PORT
  * \brief The default QSTP server port number.
  */
-#define QSTP_SERVER_PORT 32119U
+#define QSTP_SERVER_PORT 32122U
 
 /*!
  * \def QSTP_SYMMETRIC_KEY_SIZE
@@ -801,7 +807,7 @@ typedef enum qstp_signature_schemes
 	QSTP_CERTIFICATE_VERSION_SIZE)
 
 /** \cond DOXYGEN_NO_DOCUMENT */
-#define QSTP_PROTOCOL_SET_DEPTH 14U
+#define QSTP_PROTOCOL_SET_DEPTH 15U
 
 /* protocol set strings */
 extern const char QSTP_PARAMETER_STRINGS[QSTP_PROTOCOL_SET_DEPTH][QSTP_PROTOCOL_SET_SIZE];
@@ -1534,6 +1540,17 @@ QSTP_EXPORT_API void qstp_root_key_serialize(uint8_t serk[QSTP_ROOT_SIGNATURE_KE
 QSTP_EXPORT_API bool qstp_server_certificate_compare(const qstp_server_certificate* a, const qstp_server_certificate* b);
 
 /*!
+ * \brief Copy an encoded server certificate into a server certificate structure.
+ *
+ * \param cert: A pointer to the output server certificate structure.
+ * \param enck: [const] The encoded server certificate string.
+ * \param enclen: The length of the encoded certificate.
+ *
+ * \return Returns true on success; otherwise, false.
+ */
+QSTP_EXPORT_API bool qstp_server_certificate_decode(qstp_server_certificate* cert, const char* enck, size_t enclen);
+
+/*!
  * \brief Deserialize a server certificate from a serialized byte stream.
  *
  * \param cert: A pointer to the server certificate structure to populate.
@@ -1677,6 +1694,16 @@ QSTP_EXPORT_API void qstp_server_key_serialize(uint8_t output[QSTP_SERVER_SIGNAT
 QSTP_EXPORT_API bool qstp_server_key_to_file(const qstp_server_signature_key* kset, const char* fpath);
 
 /*!
+ * \brief Set the send and receive timeout during KEX operations.
+ *
+ * \param sock: The QSTP message enumeration.
+ * \param timeout: The socket I/O timeout in milliseconds.
+ * 
+ * \return Returns the call error state.
+ */
+QSTP_EXPORT_API qstp_errors qstp_set_network_timeout(const qsc_socket* sock, int32_t timeout);
+
+/*!
  * \brief Convert a signature scheme string to a scheme enum member.
  *
  * \param scheme: [const] The input signature scheme string.
@@ -1693,6 +1720,15 @@ QSTP_EXPORT_API qstp_signature_schemes qstp_signature_scheme_from_string(const c
  * \return Returns a pointer to the signature scheme string.
  */
 QSTP_EXPORT_API const char* qstp_signature_scheme_to_string(qstp_signature_schemes escheme);
+
+/*!
+ * \brief Tests if the network error is a fatal exception.
+ *
+ * \param error: The error message.
+ *
+ * \return Returns true if the error is a fatal exception.
+ */
+QSTP_EXPORT_API bool qstp_socket_error_is_fatal(qsc_socket_exceptions error);
 
 /*!
  * \brief Convert a version string to a version number.

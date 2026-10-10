@@ -645,6 +645,8 @@ qstp_errors qstp_kex_client_key_exchange(qstp_kex_client_state* kcs, qstp_connec
 	{
 		brqt = qsc_memutils_malloc(lrqt);
 
+		qstp_set_network_timeout(&cns->target, QSTP_KEX_TIMEOUT);
+
 		if (brqt != NULL)
 		{
 			/* create the connection request packet */
@@ -763,11 +765,14 @@ qstp_errors qstp_kex_client_key_exchange(qstp_kex_client_state* kcs, qstp_connec
 			if (cns->target.connection_status == qsc_socket_state_connected)
 			{
 				kex_send_network_error(&cns->target, qerr);
-				qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
+				(void)qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
+				(void)qsc_socket_close_socket(&cns->target);
 			}
 
 			qstp_connection_state_dispose(cns);
 		}
+
+		qstp_set_network_timeout(&cns->target, 0);
 	}
 	
 	return qerr;
@@ -798,6 +803,7 @@ qstp_errors qstp_kex_server_key_exchange(qstp_kex_server_state* kss, qstp_connec
 		if (brqt != NULL)
 		{
 			qsc_memutils_clear(brqt, lrqt);
+			qstp_set_network_timeout(&cns->target, QSTP_KEX_TIMEOUT);
 
 			/* blocking receive waits for client */
 			rlen = qsc_socket_receive(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
@@ -893,6 +899,7 @@ qstp_errors qstp_kex_server_key_exchange(qstp_kex_server_state* kss, qstp_connec
 
 			qsc_memutils_secure_erase(brqt, lrqt);
 			qsc_memutils_alloc_free(brqt);
+			qstp_set_network_timeout(&cns->target, 0);
 		}
 		else
 		{
@@ -906,7 +913,8 @@ qstp_errors qstp_kex_server_key_exchange(qstp_kex_server_state* kss, qstp_connec
 			if (cns->target.connection_status == qsc_socket_state_connected)
 			{
 				kex_send_network_error(&cns->target, qerr);
-				qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
+				(void)qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
+				(void)qsc_socket_close_socket(&cns->target);
 			}
 
 			qstp_connection_state_dispose(cns);
