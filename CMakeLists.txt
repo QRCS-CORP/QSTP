@@ -1,65 +1,68 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.20)
+project(QSTPTest LANGUAGES C)
 
-project(QSTP_Complete C)
+# One native regression executable. The external QSC archive must match
+# the target architecture, compiler, runtime and instruction-set flags.
+set(QSC_INCLUDE_DIR "" CACHE PATH "Directory containing qsccommon.h")
+set(QSC_LIBRARY "" CACHE FILEPATH "Matching QSC static library")
 
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS OFF)
-
-
-# Set default build type for single-config generators
-if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+if(NOT EXISTS "${QSC_INCLUDE_DIR}/qsccommon.h" OR NOT EXISTS "${QSC_LIBRARY}")
+	message(FATAL_ERROR "Set QSC_INCLUDE_DIR and QSC_LIBRARY to a matching QSC build.")
 endif()
 
-# Output dirs
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-
-# Download and build QSC
-include(FetchContent)
-FetchContent_Declare(
-  QSC
-  GIT_REPOSITORY https://github.com/QRCS-CORP/QSC.git
-  GIT_TAG master
+set(QSTP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../QSTP")
+add_executable(QSTPTest
+	qstptest.c
+	error_test.c
+	transport_test.c
+	provisioning_test.c
+	pki_test.c
+	test_logger.c
+	"${QSTP_DIR}/client.c"
+	"${QSTP_DIR}/connections.c"
+	"${QSTP_DIR}/kex.c"
+	"${QSTP_DIR}/pki.c"
+	"${QSTP_DIR}/qstp.c"
+	"${QSTP_DIR}/root.c"
+	"${QSTP_DIR}/server.c"
 )
-FetchContent_MakeAvailable(QSC)
+target_compile_features(QSTPTest PRIVATE c_std_11)
+target_compile_definitions(QSTPTest PRIVATE QSTP_TEST_RUNNER)
+target_include_directories(QSTPTest PRIVATE "${QSTP_DIR}" "${QSC_INCLUDE_DIR}")
 
-# QSTP Static Library
-file(GLOB_RECURSE QSTP_SOURCES "Source/QSTP/*.c")
-file(GLOB_RECURSE QSTP_HEADERS "Source/QSTP/*.h")
+find_package(Threads REQUIRED)
+target_link_libraries(QSTPTest PRIVATE "${QSC_LIBRARY}" Threads::Threads)
 
-add_library(qstp STATIC ${QSTP_SOURCES} ${QSTP_HEADERS})
-target_include_directories(qstp PUBLIC "Source/QSTP")
-target_link_libraries(qstp PUBLIC qsc)
+if(WIN32)
+	if(MSVC)
+		set_property(TARGET QSTPTest PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+	endif()
+	target_link_libraries(QSTPTest PRIVATE ws2_32 iphlpapi bcrypt advapi32 ncrypt shlwapi user32 netapi32 psapi)
+else()
+	target_compile_definitions(QSTPTest PRIVATE _GNU_SOURCE)
+	target_link_libraries(QSTPTest PRIVATE m)
+endif()
 
-# QSTP Client
-file(GLOB_RECURSE QSTP_CLIENT_SOURCES "Source/Client/*.c")
-
-add_executable(qstp_client ${QSTP_CLIENT_SOURCES})
-target_include_directories(qstp_client PRIVATE "Source/Client")
-target_link_libraries(qstp_client PRIVATE qstp)
-
-# QSTP Server
-file(GLOB_RECURSE QSTP_SERVER_SOURCES "Source/Server/*.c")
-
-add_executable(qstp_server ${QSTP_SERVER_SOURCES})
-target_include_directories(qstp_server PRIVATE "Source/Server")
-target_link_libraries(qstp_server PRIVATE qstp)
-
-# QSTP Root
-file(GLOB_RECURSE QSTP_ROOT_SOURCES "Source/Root/*.c")
-
-add_executable(qstp_root ${QSTP_ROOT_SOURCES})
-target_include_directories(qstp_root PRIVATE "Source/Root")
-target_link_libraries(qstp_root PRIVATE qstp)
-
-# Warnings -Werror
-foreach(target qstp qstp_client qstp_server qstp_root)
-  if (MSVC)
-    target_compile_options(${target} PRIVATE /W4 /WX)
-  else()
-    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
-  endif()
-endforeach()
+include(CTest)
+if(BUILD_TESTING)
+	add_test(NAME qstp_native_smoke COMMAND QSTPTest)
+	option(QSTP_TEST_REQUIRE_FIXTURES "Require both qualification fixture families" OFF)
+	foreach(family IN ITEMS ML_DSA SLH_DSA)
+		set(QSTP_TEST_${family}_FIXTURES "" CACHE STRING "Six absolute fixture paths in QSTPTest argument order")
+		set(paths "${QSTP_TEST_${family}_FIXTURES}")
+		if(paths OR QSTP_TEST_REQUIRE_FIXTURES)
+			list(LENGTH paths count)
+			if(NOT count EQUAL 6)
+				message(FATAL_ERROR "QSTP_TEST_${family}_FIXTURES requires six fixture paths")
+			endif()
+			foreach(path IN LISTS paths)
+				if(NOT IS_ABSOLUTE "${path}" OR NOT EXISTS "${path}" OR IS_DIRECTORY "${path}")
+					message(FATAL_ERROR "Invalid ${family} qualification fixture: ${path}")
+				endif()
+			endforeach()
+			add_test(NAME qstp_native_${family} COMMAND QSTPTest ${paths})
+		endif()
+	endforeach()
+elseif(QSTP_TEST_REQUIRE_FIXTURES)
+	message(FATAL_ERROR "Release fixture qualification requires BUILD_TESTING=ON")
+endif()

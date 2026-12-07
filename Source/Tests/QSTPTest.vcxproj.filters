@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Test Sources">
+      <UniqueIdentifier>{338FDE80-C50F-462E-8860-4929BDE76F6A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="QSTP Sources">
+      <UniqueIdentifier>{D4B4423E-BE87-42C4-B8A8-131D0D7BB10B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{D2C23A64-AA6C-48B7-8F2F-C048A0853CF7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Standalone Diagnostics">
+      <UniqueIdentifier>{7DAB56D5-8E80-4139-8F77-20D447A98C3D}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="qstptest.c">
+      <Filter>Test Sources</Filter>
+    </ClCompile>
+
+    <ClCompile Include="error_test.c">
+      <Filter>Test Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="transport_test.c">
+      <Filter>Test Sources</Filter>
+    </ClCompile>
+
+    <ClCompile Include="provisioning_test.c">
+      <Filter>Test Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="pki_test.c">
+      <Filter>Test Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="test_logger.c">
+      <Filter>Test Sources</Filter>
+    </ClCompile>
+
+    <ClCompile Include="..\QSTP\client.c">
+      <Filter>QSTP Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QSTP\connections.c">
+      <Filter>QSTP Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QSTP\kex.c">
+      <Filter>QSTP Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QSTP\pki.c">
+      <Filter>QSTP Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QSTP\qstp.c">
+      <Filter>QSTP Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QSTP\root.c">
+      <Filter>QSTP Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QSTP\server.c">
+      <Filter>QSTP Sources</Filter>
+    </ClCompile>
+    <ClInclude Include="qstptest.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\client.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\connections.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\doxymain.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\kex.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\logger.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\pki.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\qstp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\qstpcommon.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\root.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+
+    <ClInclude Include="..\QSTP\server.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QSTP\transport.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+
+    <None Include="QSTPTest-README.md">
+      <Filter>Standalone Diagnostics</Filter>
+    </None>
+  </ItemGroup>
+</Project>

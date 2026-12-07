@@ -74,7 +74,11 @@
  * collection management routines. The self-test exercises various operations including addition,
  * retrieval, reset, and disposal of connection state items.
  *
- * \note These functions are internal and non-exportable.
+ * \note These functions are internal and non-exportable. One listener owns
+ * initialization, slot reservation and disposal. Keep initialization and
+ * disposal exclusive of all queries and worker operations. Returned states
+ * are borrowed; the owning worker must stop and close its socket before
+ * resetting a slot. Clear and dispose require all workers to be joined.
  */
 
 /**
@@ -102,26 +106,19 @@ bool qstp_connections_active(size_t index);
 size_t qstp_connections_available(void);
 
 /**
- * \brief Retrieve a connection state pointer using its instance number.
+ * \brief Retrieve a borrowed connection state by its active pool slot.
  *
- * \details
- * This function locates and returns the connection state object corresponding to the provided instance number.
- * The instance number uniquely identifies a connection within the collection.
- *
- * \param instance: The unique instance number associated with a connection.
- *
- * \return Returns a pointer to the QSTP connection state if found; otherwise, returns NULL.
+ * \param cid: Slot identifier assigned by the pool. Identifiers may be reused after release.
+ * \return The active slot or NULL. The caller must coordinate its lifetime with the slot owner.
  */
-qstp_connection_state* qstp_connections_get(uint32_t instance);
+qstp_connection_state* qstp_connections_get(uint32_t cid);
 
 /**
  * \brief Initialize the connections collection.
  *
  * \details
  * This function initializes the connection collection by creating an initial set of connection state objects.
- * The \a count parameter specifies the number of connection states to create initially (must be at least one),
- * and the \a maximum parameter defines the maximum capacity of the collection. The maximum must be greater than
- * or equal to the count.
+ * The count is the fixed capacity (at least one). Reinitializing a live pool is rejected.
  *
  * \param count: The maximum number of connection states the collection can hold.
  *
@@ -187,7 +184,8 @@ qstp_connection_state* qstp_connections_next(void);
  *
  * \details
  * This function resets the connection state identified by the given instance number. Resetting a connection
- * typically clears its data and marks it as inactive so that the slot can be reused.
+ * securely clears its data and marks it inactive so that the slot can be reused. The worker
+ * must relinquish its socket and stop using the state before the slot is released.
  *
  * \param instance: The unique instance number of the connection to reset.
  */

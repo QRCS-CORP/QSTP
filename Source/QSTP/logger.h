@@ -116,10 +116,9 @@ static const char QSTP_LOGGER_HEAD[] = "QSTP Version 1.1a";
  * \brief Dispose of the logger.
  *
  * \details
- * Flushes any pending state, destroys the mutex created during initialisation,
- * and resets all internal logger state. This function must be called once when
- * the logging subsystem is no longer required, typically at application shutdown.
- * Calling any other logger function after dispose results in undefined behaviour.
+ * Releases one successful initialization reference; the last release destroys
+ * the mutex and resets the logger. A call without an active reference has no effect.
+ * File operations are safe during shutdown and return no result if inactive.
  */
 void qstp_logger_dispose(void);
 
@@ -139,11 +138,24 @@ bool qstp_logger_exists(void);
  * \details
  * This function initializes the QSTP logging subsystem. It sets the log file path to the provided
  * value and creates the log file if it does not already exist, writing the default header (\c QSTP_LOGGER_HEAD)
- * to the file.
+ * to the file. In a \c QSTP_TEST_RUNNER build, initialization is a no-op.
  *
  * \param path: [const] A pointer to a null-terminated string specifying the log file path.
  */
 void qstp_logger_initialize(const char* path);
+
+/*!
+ * \brief Acquire a reference to the process-wide logger.
+ * \param path: Optional borrowed null-terminated path; NULL uses the default
+ * or the already active path. A different path cannot replace an active logger.
+ * \return True on successful acquisition; false on invalid path, setup failure,
+ * a conflicting active path, or when built with \c QSTP_TEST_RUNNER.
+ * Dispose exactly once per successful acquisition.
+ * \note Concurrent acquisition and file operations are serialized. In the
+ * regression test build, all paths are rejected before any file or directory
+ * access; no logger reference is acquired.
+ */
+bool qstp_logger_initialize_ex(const char* path);
 
 /*!
  * \brief Print the log file.

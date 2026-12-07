@@ -128,13 +128,15 @@
 
 /*!
 * \def QSTP_USE_RCS_ENCRYPTION
-* \brief If the RCS encryption option is chosen SKDP uses the more modern RCS stream cipher with KMAC/QMAC authentication.
-* The default symmetric cipher/authenticator is AES-256/GCM (GMAC Counter Mode) NIST standardized per SP800-38a.
+* \brief QSTP defaults to the RCS stream cipher with KMAC/QMAC authentication.
+* RCS is currently the supported transport profile. AES-GCM is disabled pending
+* per-record nonce management and state reset; keep this macro defined.
 */
 #define QSTP_USE_RCS_ENCRYPTION
 
 ///*!
 //* \def QSTP_EXTERNAL_SIGNED_ROOT
+//* Legacy raw same-suite external signing configuration; not required for the optional X.509 PKI proof in pki.h.
 //* \brief If the external signed root option is enabled, the root certificate switches from self-signed to signed by an external authority.
 //* If this option is used, the implementation must call the qstp_root_external_sign function, providing the signing function instance as a parameter.
 //* The signing function must be equivalent to the parameter set used by the QSC library for either ML-DSA or SPH-DSA to allow for successful 
@@ -715,7 +717,7 @@ typedef enum qstp_signature_schemes
 
 /*!
  * \def QSTP_KEX_TIMEOUT
- * \brief The millisecinds timeout for a KEX receive.
+ * \brief The blocking KEX send and receive idle timeout in milliseconds.
  */
 #define QSTP_KEX_TIMEOUT 30000
 
@@ -823,7 +825,7 @@ extern const char QSTP_MESSAGE_STRINGS[QSTP_MESSAGE_STRING_DEPTH][QSTP_MESSAGE_S
 /** \endcond DOXYGEN_NO_DOCUMENT */
 
 /** \cond DOXYGEN_NO_DOCUMENT */
-#define QSTP_ERROR_STRING_DEPTH 28U
+#define QSTP_ERROR_STRING_DEPTH 33U
 #define QSTP_ERROR_STRING_WIDTH 128U
 
 extern const char QSTP_ERROR_STRINGS[QSTP_ERROR_STRING_DEPTH][QSTP_ERROR_STRING_WIDTH];
@@ -890,6 +892,12 @@ QSTP_EXPORT_API typedef enum qstp_errors
 	qstp_error_unknown_protocol = 0x19U,			/*!< The protocol string was not recognized */
 	qstp_error_verify_failure = 0x1AU,				/*!< The expected data could not be verified */
 	qstp_messages_system_message = 0x1BU,			/*!< The remote host sent an error or disconnect message */
+	/* Local provisioning statuses; never assigned new on-wire values. */
+	qstp_error_certificate_period = 0x1CU,		/*!< The requested certificate validity period is invalid */
+	qstp_error_key_generation_failure = 0x1DU,	/*!< The signature key-pair generator failed */
+	qstp_error_file_read_failure = 0x1EU,		/*!< A credential record could not be read */
+	qstp_error_file_write_failure = 0x1FU,		/*!< A credential record could not be written */
+	qstp_error_key_mismatch = 0x20U,				/*!< Certificate and key metadata or public keys differ */
 } qstp_errors;
 
 /*!
@@ -1068,6 +1076,53 @@ QSTP_EXPORT_API typedef struct qstp_connection_state
 	bool receiver;										/*!< Flag indicating if the connection was initialized in listener mode */
 } qstp_connection_state;
 
+/*! \brief Opaque reference to one callback session. Each acquired reference must be released. */
+typedef struct qstp_session_handle qstp_session_handle;
+
+/*! \brief Acquire a worker reference from a live callback or a held session identity.
+ * \param connection Borrowed callback state or immutable identity protected by an existing reference.
+ * \return Owned reference, or NULL for an unmanaged state. Thread-safe.
+ */
+QSTP_EXPORT_API qstp_session_handle* qstp_session_acquire(const qstp_connection_state* connection);
+
+/*! \brief Release one acquired reference; the owner controls socket closure.
+ * \param session Owned worker reference, or NULL. Do not use it after release.
+ */
+QSTP_EXPORT_API void qstp_session_release(qstp_session_handle* session);
+
+/*! \brief Return immutable peer metadata in the existing callback-state layout.
+ * \param session Borrowed worker reference.
+ * \return Borrowed identity with the original slot and peer address, or NULL if its first request follows retirement or allocation fails.
+ * \note Valid through release. The descriptor is invalid and the identity contains no cipher keys.
+ * Only metadata reads and qstp_session_acquire are supported on this object.
+ */
+QSTP_EXPORT_API const qstp_connection_state* qstp_session_identity(qstp_session_handle* session);
+
+/*! \brief Query whether the owner still accepts records.
+ * \param session Borrowed worker reference or NULL.
+ * \return True for an open session. Concurrent closure can follow this observation.
+ */
+QSTP_EXPORT_API bool qstp_session_is_open(const qstp_session_handle* session);
+
+/*! \brief Encrypt and transmit one complete record under the session's cipher guard.
+ * \param session Borrowed worker reference, valid throughout the call.
+ * \param message Borrowed plaintext of length bytes.
+ * \param length Plaintext length, from one through QSTP_PACKET_MESSAGE_MAX minus QSTP_MACTAG_SIZE.
+ * \return QSTP status. A retired reference returns qstp_error_channel_down. A failed record write terminates the channel.
+ * \note Concurrent worker sends are serialized with each other and with ratchets. Use this function for all
+ * application writes when sharing a session. The configured socket send timeout bounds each record write.
+ * A socket without a send timeout uses the native SDK default of 30 seconds. Coordinate application-directed ratchets with the peer.
+ */
+QSTP_EXPORT_API qstp_errors qstp_session_send(qstp_session_handle* session, const uint8_t* message, size_t length);
+
+/*! \brief Request closure of this session. Only its owner releases the socket.
+ * \param session Borrowed worker reference.
+ * \param error Status to send to the peer if requested.
+ * \param notify Request a protected close after previously admitted writes finish.
+ * \return qstp_error_none when accepted or qstp_error_channel_down after closure. Thread-safe.
+ */
+QSTP_EXPORT_API qstp_errors qstp_session_request_close(qstp_session_handle* session, qstp_errors error, bool notify);
+
 /* Default key and path names (hidden from documentation) */
 
 /** \cond DOXYGEN_NO_DOCUMENT */
@@ -1187,7 +1242,7 @@ QSTP_EXPORT_API const char* qstp_configuration_to_string(qstp_configuration_sets
 /*!
  * \brief Close the network connection between hosts.
  *
- * \param cns: A pointer to the QSTP connection state structure.
+ * \param cns: Exclusive caller-owned connection; no other socket or cipher operation may be active.
  * \param err: The error code.
  * \param notify: If true, notify the remote host that the connection is closing.
  */
@@ -1198,14 +1253,15 @@ QSTP_EXPORT_API void qstp_connection_close(qstp_connection_state* cns, qstp_erro
  *
  * \param merr: A pointer to an \c qstp_errors error value.
  * \param cns: A pointer to the QSTP connection state structure.
- * \param message: [const] The serialized error packet.
+ * \param message: [const] Complete serialized error record: QSTP_PACKET_HEADER_SIZE + QSTP_MACTAG_SIZE + QSTP_PACKET_ERROR_SIZE readable bytes.
  *
  * \return Returns true if the message was decrypted successfully, false on failure.
  */
 QSTP_EXPORT_API bool qstp_decrypt_error_message(qstp_errors* merr, qstp_connection_state* cns, const uint8_t* message);
 
 /*!
- * \brief Reset the connection state to zero.
+ * \brief Erase connection cipher state and initialize the socket descriptor to invalid.
+ * \note The owner must close the socket and stop all concurrent operations before disposal.
  *
  * \param cns: A pointer to the QSTP connection state structure.
  */
@@ -1215,7 +1271,8 @@ QSTP_EXPORT_API void qstp_connection_state_dispose(qstp_connection_state* cns);
  * \brief Decrypt a message from an input packet.
  *
  * \param cns: A pointer to the QSTP connection state structure.
- * \param message: The output buffer for the decrypted message.
+ * \param message: Writable buffer of at least packetin->msglen minus QSTP_MACTAG_SIZE bytes.
+ * \note Only one receiver may access receive state. Any failed authentication invalidates the record stream.
  * \param msglen: A pointer to a variable to receive the message length.
  * \param packetin: [const] A pointer to the input QSTP network packet.
  *
@@ -1225,6 +1282,9 @@ QSTP_EXPORT_API qstp_errors qstp_decrypt_packet(qstp_connection_state* cns, uint
 
 /*!
  * \brief Encrypt a message and build an output packet.
+ * \details The caller owns the output storage and serializes access to the transmit state.
+ * The output message buffer must hold msglen plus QSTP_MACTAG_SIZE bytes.
+ * Cipher failure invalidates the session and does not advance its sequence number.
  *
  * \param cns: A pointer to the QSTP connection state structure.
  * \param packetout: A pointer to the output QSTP network packet.
@@ -1292,6 +1352,19 @@ QSTP_EXPORT_API void qstp_packet_header_deserialize(const uint8_t* header, qstp_
  */
 QSTP_EXPORT_API void qstp_packet_header_serialize(const qstp_network_packet* packet, uint8_t* header);
 
+/*! \brief Read one complete established-session record into caller-owned storage.
+ * \param sock: Borrowed connected socket; only one receiver may use it.
+ * \param packet: Receives the parsed header and a borrowed payload pointer on success.
+ * \param frame: Writable storage containing the serialized header and payload.
+ * \param capacity: Total writable bytes, normally QSTP_PACKET_HEADER_SIZE + QSTP_PACKET_MESSAGE_MAX.
+ * \return qstp_error_none on a complete bounded record, qstp_error_channel_down
+ * on TCP EOF at a record boundary, or an input, malformed-record or receive error.
+ * \note This function performs no authentication. Any failure after reading begins
+ * requires closing the connection. Authenticate the returned packet before use.
+ */
+QSTP_EXPORT_API qstp_errors qstp_receive_packet(const qsc_socket* sock, qstp_network_packet* packet, uint8_t* frame, size_t capacity);
+
+
 /*!
  * \brief Log an error with a message, socket error, and description.
  *
@@ -1314,6 +1387,15 @@ QSTP_EXPORT_API void qstp_log_message(qstp_messages emsg);
 * \param err: The system error enumerator
 */
 QSTP_EXPORT_API void qstp_log_system_error(qstp_errors err);
+
+/*!
+ * \brief Write a QSTP status with an optional operation label.
+ * \param err: QSTP error status, including local provisioning errors.
+ * \param operation: Borrowed optional null-terminated non-secret context.
+ * \return True on successful log write, false if unavailable or oversized.
+ * \note Thread-safe while the logger is active. Does not transmit an error to the peer.
+ */
+QSTP_EXPORT_API bool qstp_log_status(qstp_errors err, const char* operation);
 
 /*!
  * \brief Log a QSTP message with an additional description.
@@ -1400,7 +1482,9 @@ QSTP_EXPORT_API void qstp_root_certificate_deserialize(qstp_root_certificate* ro
  * \param enclen: The length of the output buffer.
  * \param root: [const] A pointer to the root certificate.
  *
- * \return Returns the size in bytes of the encoded certificate string.
+ * \return Bytes used including the terminator, or zero on invalid input or insufficient space.
+ * \note Validity is encoded in UTC. The caller owns the output. On failure a nonempty
+ * output buffer is returned as an empty string.
  */
 QSTP_EXPORT_API size_t qstp_root_certificate_encode(char* enck, size_t enclen, const qstp_root_certificate* root);
 
@@ -1416,8 +1500,18 @@ QSTP_EXPORT_API size_t qstp_root_certificate_encoded_size(void);
  *
  * \param root: The output root certificate.
  * \param kset: [const] A pointer to the input root signature key structure.
+ * \note Legacy entry point; cleared output on failure. Prefer the checked variant for status.
  */
 QSTP_EXPORT_API void qstp_root_certificate_extract(qstp_root_certificate* root, const qstp_root_signature_key* kset);
+
+/*!
+ * \brief Extract a native self-signed root (unsigned in legacy external mode) certificate with checked status.
+ * \param root: Caller-owned certificate; cleared on failure.
+ * \param kset: Borrowed native signature key.
+ * \return qstp_error_none on success, invalid input or signing/verification failure otherwise.
+ * \note Synchronous; inputs must not overlap output. The caller keeps inputs stable.
+ */
+QSTP_EXPORT_API qstp_errors qstp_root_certificate_extract_ex(qstp_root_certificate* root, const qstp_root_signature_key* kset);
 
 /*!
  * \brief Compute the hash of a root certificate.
@@ -1487,12 +1581,27 @@ QSTP_EXPORT_API bool qstp_root_certificate_verify(const qstp_root_certificate* r
 QSTP_EXPORT_API bool qstp_root_file_to_certificate(qstp_root_certificate* root, const char* fpath);
 
 /*!
+ * \brief Verify correspondence of a native root certificate and private signing key.
+ * \details Checks the compiled suite, version, issuer, serial, validity interval and
+ * public key, then performs a local, randomized sign-and-verify possession check.
+ * This does not establish certificate trust or current validity. No signature is exported.
+ * \param root: Borrowed root certificate.
+ * \param kset: Borrowed native root signature key, not modified by the operation.
+ * \return qstp_error_none on correspondence; qstp_error_invalid_input on null input,
+ * qstp_error_key_mismatch on metadata or public-key mismatch, or the RNG,
+ * allocation, signing or verification failure status.
+ * \note Synchronous provisioning operation; the caller must keep both inputs stable.
+ */
+QSTP_EXPORT_API qstp_errors qstp_root_certificate_key_match(const qstp_root_certificate* root, const qstp_root_signature_key* kset);
+
+/*!
  * \brief Read a root signature key from a file into a root signature key structure.
  *
  * \param kset: A pointer to the root signature key structure.
  * \param fpath: [const] The file path.
  *
  * \return Returns true on success; otherwise, false.
+ * \note On failure the output key record is securely erased.
  */
 QSTP_EXPORT_API bool qstp_root_file_to_key(qstp_root_signature_key* kset, const char* fpath);
 
@@ -1565,7 +1674,9 @@ QSTP_EXPORT_API void qstp_server_certificate_deserialize(qstp_server_certificate
  * \param enclen: The length of the output buffer.
  * \param cert: [const] A pointer to the server certificate.
  *
- * \return Returns the size in bytes of the encoded certificate string.
+ * \return Bytes used including the terminator, or zero on invalid input or insufficient space.
+ * \note Validity is encoded in UTC. The caller owns the output. On failure a nonempty
+ * output buffer is returned as an empty string.
  */
 QSTP_EXPORT_API size_t qstp_server_certificate_encode(char* enck, size_t enclen, const qstp_server_certificate* cert);
 
@@ -1581,8 +1692,18 @@ QSTP_EXPORT_API size_t qstp_server_certificate_encoded_size(void);
  *
  * \param: cert The output server certificate.
  * \param kset: [const] A pointer to the server signature key structure.
+ * \note Legacy entry point; cleared output on failure. Prefer the checked variant for status.
  */
 QSTP_EXPORT_API void qstp_server_certificate_extract(qstp_server_certificate* cert, const qstp_server_signature_key* kset);
+
+/*!
+ * \brief Extract a new unsigned server certificate with checked status.
+ * \param cert: Caller-owned certificate; cleared on failure.
+ * \param kset: Borrowed native signature key.
+ * \return qstp_error_none on success, invalid input otherwise.
+ * \note Synchronous; inputs must not overlap output. The caller keeps inputs stable.
+ */
+QSTP_EXPORT_API qstp_errors qstp_server_certificate_extract_ex(qstp_server_certificate* cert, const qstp_server_signature_key* kset);
 
 /*!
  * \brief Compute the hash of a server certificate.
@@ -1602,15 +1723,29 @@ QSTP_EXPORT_API void qstp_server_certificate_hash(uint8_t output[QSTP_CERTIFICAT
 QSTP_EXPORT_API void qstp_server_root_certificate_hash(uint8_t rshash[QSTP_CERTIFICATE_HASH_SIZE], const qstp_root_certificate* root, const qstp_server_certificate* cert);
 
 /*!
- * \brief Sign a server certificate using the root certificate.
+ * \brief Sign a server certificate and verify the signature against the root public key.
  *
- * \param cert: A pointer to the server certificate to sign.
- * \param root: [const] A pointer to the root certificate.
- * \param rsigkey: [const] A pointer to the root signing key (encoded).
- *
- * \return Returns the size in bytes of the signed certificate.
+ * \param cert: Certificate to sign. Its root serial and expiry are updated for issuance;
+ * its signature and issuing root serial are cleared if issuance fails.
+ * \param root: Borrowed root certificate.
+ * \param rsigkey: Borrowed QSTP_ASYMMETRIC_SIGNING_KEY_SIZE-byte root signing key.
+ * \return QSTP_CERTIFICATE_SIGNED_HASH_SIZE on verified signing success; zero on failure.
+ * \note This confirms signing-key correspondence, not trust in the root or certificate validity.
+ * Synchronous operation; the caller must keep the inputs stable.
  */
 QSTP_EXPORT_API size_t qstp_server_root_certificate_sign(qstp_server_certificate* cert, const qstp_root_certificate* root, const uint8_t* rsigkey);
+
+/*!
+ * \brief Sign a server certificate and verify the resulting signature with detailed status.
+ * \param cert: Caller-owned certificate; expiry may be shortened and issuing root serial
+ * set on successful issuance. Signature and root serial cleared on failure; expiry may already have been shortened.
+ * \param root: Borrowed root certificate.
+ * \param rsigkey: Borrowed QSTP_ASYMMETRIC_SIGNING_KEY_SIZE-byte private key.
+ * \return qstp_error_none on success; invalid input, certificate period,
+ * signature or verification failure otherwise.
+ * \note Synchronous; the caller verifies root trust/current validity separately.
+ */
+QSTP_EXPORT_API qstp_errors qstp_server_root_certificate_sign_ex(qstp_server_certificate* cert, const qstp_root_certificate* root, const uint8_t* rsigkey);
 
 /*!
  * \brief Verify that a server certificate is signed by the root.
@@ -1621,6 +1756,21 @@ QSTP_EXPORT_API size_t qstp_server_root_certificate_sign(qstp_server_certificate
  * \return Returns true if the certificate is valid; otherwise, false.
  */
 QSTP_EXPORT_API bool qstp_server_root_certificate_verify(const qstp_root_certificate* root, const qstp_server_certificate* cert);
+
+/*!
+ * \brief Verify correspondence of a server certificate and private signing key.
+ * \details Checks the compiled suite, version, issuer, serial, validity interval and
+ * public key, then performs a local, randomized sign-and-verify possession check.
+ * Allows the issuing root to shorten the server certificate's original expiry.
+ * This does not establish certificate trust or current validity. No signature is exported.
+ * \param cert: Borrowed server certificate, signed or unsigned.
+ * \param kset: Borrowed server signature key, not modified by the operation.
+ * \return qstp_error_none on correspondence; qstp_error_invalid_input on null input,
+ * qstp_error_key_mismatch on metadata or public-key mismatch, or the RNG,
+ * allocation, signing or verification failure status.
+ * \note Synchronous provisioning operation; the caller must keep both inputs stable.
+ */
+QSTP_EXPORT_API qstp_errors qstp_server_certificate_key_match(const qstp_server_certificate* cert, const qstp_server_signature_key* kset);
 
 /*!
  * \brief Serialize a server certificate into a byte array.
@@ -1657,6 +1807,7 @@ QSTP_EXPORT_API bool qstp_server_file_to_certificate(qstp_server_certificate* ce
  * \param fpath: [const] The file path.
  *
  * \return Returns true on success; otherwise, false.
+ * \note On failure the output key record is securely erased.
  */
 QSTP_EXPORT_API bool qstp_server_file_to_key(qstp_server_signature_key* kset, const char* fpath);
 
@@ -1729,6 +1880,15 @@ QSTP_EXPORT_API const char* qstp_signature_scheme_to_string(qstp_signature_schem
  * \return Returns true if the error is a fatal exception.
  */
 QSTP_EXPORT_API bool qstp_socket_error_is_fatal(qsc_socket_exceptions error);
+
+/*! \brief Wait for socket readability, including TCP EOF, without consuming bytes.
+ * \param sock: Borrowed valid socket, not concurrently closed.
+ * \param timeout: Readiness wait in milliseconds; -1 blocks, zero polls.
+ * \return qsc_socket_exception_success on readiness, qsc_socket_exception_would_block
+ * on timeout, or a socket error. No socket state is changed.
+ */
+QSTP_EXPORT_API qsc_socket_exceptions qstp_socket_wait_read(const qsc_socket* sock, int32_t timeout);
+
 
 /*!
  * \brief Convert a version string to a version number.

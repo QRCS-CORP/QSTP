@@ -73,14 +73,13 @@
  * \brief Export the root certificate to a file.
  *
  * \details
- * This function writes the given QSTP root certificate to a file at the specified file path.
- * The exported certificate is used for distribution and for verifying the signatures of
- * child certificates in the QSTP system.
+ * The issuer supplies a single portable printable ASCII filename in the selected directory.
+ * The function rejects separators, reserved device names, and names that exceed the path capacity.
  *
- * \param root: [const] A pointer to the QSTP root certificate to be exported.
- * \param fpath: The output file path where the root certificate will be saved.
+ * \param root: Borrowed native root certificate.
+ * \param fpath: Existing destination directory under the caller's control.
  *
- * \return Returns true if the export operation succeeds; otherwise, returns false.
+ * \return True on successful export; false on invalid name, destination, or write failure.
  */
 QSTP_EXPORT_API bool qstp_root_certificate_export(const qstp_root_certificate* root, const char* fpath);
 
@@ -95,8 +94,20 @@ QSTP_EXPORT_API bool qstp_root_certificate_export(const qstp_root_certificate* r
  * \param kset: A pointer to the QSTP root signature key structure that will receive the new key.
  * \param issuer: [const] The issuer name to be associated with the new root key. The string length must be equal to \c QSTP_CERTIFICATE_ISSUER_SIZE.
  * \param exp: The number of valid days for the new root key.
+ * \note Legacy entry point; output is cleared on failure. Use the checked variant to obtain failure status.
  */
 QSTP_EXPORT_API void qstp_root_key_generate(qstp_root_signature_key* kset, const char issuer[QSTP_CERTIFICATE_ISSUER_SIZE], uint32_t exp);
+
+/*!
+ * \brief Generate a native root key with checked failure reporting.
+ * \param kset: Caller-owned output; securely cleared on every failure.
+ * \param issuer: Borrowed QSTP_CERTIFICATE_ISSUER_SIZE-byte issuer field.
+ * \param exp: Requested validity in days, within the QSTP limits.
+ * \return qstp_error_none on success; invalid input, invalid period, random
+ * failure or key-generation failure otherwise (including RNG failure within the signature generator).
+ * \note Synchronous; inputs must not overlap output. The caller must keep inputs stable.
+ */
+QSTP_EXPORT_API qstp_errors qstp_root_key_generate_ex(qstp_root_signature_key* kset, const char issuer[QSTP_CERTIFICATE_ISSUER_SIZE], uint32_t exp);
 
 /**
  * \brief Print the root certificate.
@@ -119,14 +130,15 @@ QSTP_EXPORT_API void qstp_root_certificate_print(const qstp_root_certificate* ro
  * \param root: A pointer to the root certificate.
  * \param authority: Signing authority identity
  * \param keyid: Authority key identity linkage
- * \param csalgorithm: Signature suite used by external authority
+ * \param scheme: Signature suite used by external authority
+ * \param sigkey: Borrowed private signing key for the legacy matching scheme.
  * \param scheme_sign: A pointer to the signature scheme signing function.
  * Note: The signature scheme must be either ML-DSA or SPH-DSA, and the parameter set must match the QSC library enabled parameters.
  *
  * \return Returns true if the certificate is signed; otherwise, false.
  */
 QSTP_EXPORT_API bool qstp_root_certificate_external_sign(qstp_root_certificate* root, char authority[QSTP_CERTIFICATE_ISSUER_SIZE],
-	uint8_t keyid[QSTP_CERTIFICATE_SERIAL_SIZE], qstp_configuration_sets csalgorithm, uint8_t* sigkey,
+	uint8_t keyid[QSTP_CERTIFICATE_SERIAL_SIZE], qstp_signature_schemes scheme, uint8_t* sigkey,
 	bool (*scheme_sign)(uint8_t*, size_t*, const uint8_t*, size_t, const uint8_t*, bool (*rng_generate)(uint8_t*, size_t)));
 #endif
 
@@ -156,6 +168,16 @@ QSTP_EXPORT_API void qstp_root_server_certificate_print(const qstp_server_certif
  * \return Returns true if the certificate signing is successful; otherwise, returns false.
  */
 QSTP_EXPORT_API bool qstp_root_sign_certificate(const char* fpath, const qstp_root_certificate* root, const uint8_t* rootkey);
+
+/*!
+ * \brief Sign a server certificate file with checked status reporting.
+ * \param fpath: Borrowed path of the existing server certificate.
+ * \param root: Borrowed root certificate.
+ * \param rootkey: Borrowed QSTP_ASYMMETRIC_SIGNING_KEY_SIZE-byte private key.
+ * \return QSTP status for input, read, issuance or write failure; qstp_error_none on success.
+ * \note Synchronous; caller must serialize access to the certificate file and verify root trust.
+ */
+QSTP_EXPORT_API qstp_errors qstp_root_sign_certificate_ex(const char* fpath, const qstp_root_certificate* root, const uint8_t* rootkey);
 
 #if defined(QSTP_DEBUG_MODE)
 /**

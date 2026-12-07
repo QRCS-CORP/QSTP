@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release-Scalar|x64">
+      <Configuration>Release-Scalar</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release-AVX-AESNI|x64">
+      <Configuration>Release-AVX-AESNI</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release-AVX2-AESNI|x64">
+      <Configuration>Release-AVX2-AESNI</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release-AVX512-AESNI|x64">
+      <Configuration>Release-AVX512-AESNI</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release-ARM64|ARM64">
+      <Configuration>Release-ARM64</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7E06D6A0-46BD-4B57-AF60-2B7DF9C0A982}</ProjectGuid>
+    <RootNamespace>QSTPTest</RootNamespace>
+    <ProjectName>QSTPTest</ProjectName>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-Scalar|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-AVX-AESNI|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-AVX2-AESNI|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-AVX512-AESNI|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-ARM64|ARM64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="Exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <!-- Test-only properties: match the QSC CPU and runtime profile. -->
+  <PropertyGroup>
+    <QscSourceDir Condition="'$(QscSourceDir)'==''">$(MSBuildProjectDirectory)\..\..\QSC\QSC</QscSourceDir>
+    <OutDir>$(MSBuildProjectDirectory)\..\build\QSTPTest\$(Platform)\$(Configuration)\bin\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\..\build\QSTPTest\$(Platform)\$(Configuration)\obj\$(MSBuildProjectName)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\QSTP;$(QscSourceDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'!='Debug'">MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions Condition="'$(Configuration)'=='Debug'">_DEBUG;_CONSOLE;QSTP_TEST_RUNNER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)'!='Debug'">NDEBUG;_CONSOLE;QSTP_TEST_RUNNER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <Optimization Condition="'$(Configuration)'=='Debug'">Disabled</Optimization>
+      <Optimization Condition="'$(Configuration)'!='Debug'">MaxSpeed</Optimization>
+      <EnableEnhancedInstructionSet Condition="'$(Platform)'=='x64'">NotSet</EnableEnhancedInstructionSet>
+      <EnableEnhancedInstructionSet Condition="'$(Configuration)'=='Release-AVX-AESNI'">AdvancedVectorExtensions</EnableEnhancedInstructionSet>
+      <EnableEnhancedInstructionSet Condition="'$(Configuration)'=='Release-AVX2-AESNI'">AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+      <EnableEnhancedInstructionSet Condition="'$(Configuration)'=='Release-AVX512-AESNI'">AdvancedVectorExtensions512</EnableEnhancedInstructionSet>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <AdditionalDependencies>ws2_32.lib;iphlpapi.lib;bcrypt.lib;advapi32.lib;ncrypt.lib;shlwapi.lib;user32.lib;netapi32.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='ARM64'">
+    <ClCompile>
+      <PreprocessorDefinitions>QSC_SYSTEM_ARM_CRYPTO_ENABLED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>$(QSC_ARM64_LIBRARY);%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <Target Name="QstpTestValidateQsc" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(QscSourceDir)\qsccommon.h')" Text="Set QscSourceDir to the matching QSC source directory." />
+    <Error Condition="'$(Platform)'=='ARM64' And ('$(QSC_ARM64_LIBRARY)'=='' Or !Exists('$(QSC_ARM64_LIBRARY)'))" Text="ARM64 requires QSC_ARM64_LIBRARY, a matching MSVC ARM64 /MT QSC archive built with QSC_SYSTEM_ARM_CRYPTO_ENABLED." />
+    <Error Condition="'$(Platform)'=='x64' And !Exists('$(QscSourceDir)\QSC.vcxproj')" Text="QSC.vcxproj must exist in QscSourceDir for x64 project builds." />
+  </Target>
+  <ItemGroup>
+    <ClCompile Include="qstptest.c" />
+
+    <ClCompile Include="error_test.c" />
+    <ClCompile Include="transport_test.c" />
+
+    <ClCompile Include="provisioning_test.c" />
+    <ClCompile Include="pki_test.c" />
+    <ClCompile Include="test_logger.c" />
+
+    <ClCompile Include="..\QSTP\client.c" />
+    <ClCompile Include="..\QSTP\connections.c" />
+    <ClCompile Include="..\QSTP\kex.c" />
+    <ClCompile Include="..\QSTP\pki.c" />
+    <ClCompile Include="..\QSTP\qstp.c" />
+    <ClCompile Include="..\QSTP\root.c" />
+    <ClCompile Include="..\QSTP\server.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="qstptest.h" />
+    <ClInclude Include="..\QSTP\client.h" />
+    <ClInclude Include="..\QSTP\connections.h" />
+    <ClInclude Include="..\QSTP\doxymain.h" />
+    <ClInclude Include="..\QSTP\kex.h" />
+    <ClInclude Include="..\QSTP\logger.h" />
+    <ClInclude Include="..\QSTP\pki.h" />
+    <ClInclude Include="..\QSTP\qstp.h" />
+    <ClInclude Include="..\QSTP\qstpcommon.h" />
+    <ClInclude Include="..\QSTP\root.h" />
+
+    <ClInclude Include="..\QSTP\server.h" />
+    <ClInclude Include="..\QSTP\transport.h" />
+  </ItemGroup>
+  <ItemGroup>
+
+    <None Include="QSTPTest-README.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(QscSourceDir)\QSC.vcxproj" Condition="'$(Platform)'=='x64'">
+      <Project>{39B40E5F-DD73-43A6-B1C7-3E3B5E39D84A}</Project>
+      <LinkLibraryDependencies>true</LinkLibraryDependencies>
+      <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>

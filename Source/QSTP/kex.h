@@ -53,6 +53,7 @@
 #define QSTP_KEX_H
 
 #include "qstp.h"
+#include "transport.h"
 
 /**
  * \file kex.h
@@ -145,7 +146,9 @@ typedef struct qstp_kex_server_state
  * request by using the server key exchange state. The function validates the received session token hash,
  * certificate serial number, and updates the QSTP connection state accordingly.
  *
- * \note This is an internal non-exportable API.
+ * \note This is an internal non-exportable API. The caller exclusively owns the
+ * socket and cipher state; on any failure, close the socket and dispose of the
+ * connection state. KEX never closes the caller-owned socket.
  *
  * \param kss: A pointer to the server key exchange state structure (\c qstp_kex_server_state).
  * \param cns: A pointer to the QSTP connection state structure.
@@ -162,7 +165,9 @@ qstp_errors qstp_kex_server_key_exchange(qstp_kex_server_state* kss, qstp_connec
  * extracts the session token hash, server certificate serial number, and the server's public verification key,
  * and verifies the expiration timestamp to ensure the key exchange is valid.
  *
- * \note This is an internal non-exportable API.
+ * \note This is an internal non-exportable API. The caller exclusively owns the
+ * socket and cipher state; on any failure, close the socket and dispose of the
+ * connection state. KEX never closes the caller-owned socket.
  *
  * \param kcs: A pointer to the client key exchange state structure (\c qstp_kex_client_state).
  * \param cns: A pointer to the QSTP connection state structure.
@@ -170,5 +175,38 @@ qstp_errors qstp_kex_server_key_exchange(qstp_kex_server_state* kss, qstp_connec
  * \return Returns a value of type \c qstp_errors indicating the success or failure of the key exchange.
  */
 qstp_errors qstp_kex_client_key_exchange(qstp_kex_client_state* kcs, qstp_connection_state* cns);
+
+
+/*! \brief Execute the existing client handshake over caller-controlled exact I/O.
+ * \param kcs: Exclusively owned client KEX state, reset on return.
+ * \param cns: Exclusively owned connected socket and cipher state.
+ * \param transport: Borrowed exact I/O hooks, or NULL for legacy timeout behavior.
+ * \return Core status; caller closes and disposes the connection on any failure.
+ * \note Non-NULL transport owns I/O policy and the socket must be nonblocking.
+ * No additional best-effort error writes are attempted on controlled failures.
+ */
+qstp_errors qstp_kex_client_key_exchange_transport(qstp_kex_client_state* kcs, qstp_connection_state* cns, const qstp_transport* transport);
+
+/*! \brief Execute the existing server handshake over caller-controlled exact I/O.
+ * \param kss: Exclusively owned server KEX state, reset on return.
+ * \param cns: Exclusively owned connected socket and cipher state.
+ * \param transport: Borrowed exact I/O hooks, or NULL for legacy timeout behavior.
+ * \return Core status; caller closes and disposes the connection on any failure.
+ * \note Non-NULL transport owns I/O policy and the socket must be nonblocking.
+ * No additional best-effort error writes are attempted on controlled failures.
+ */
+qstp_errors qstp_kex_server_key_exchange_transport(qstp_kex_server_state* kss, qstp_connection_state* cns, const qstp_transport* transport);
+
+/*! \brief Execute the legacy server handshake with interruptible I/O.
+ * \param kss: Exclusively owned server handshake state, reset on return.
+ * \param cns: Exclusively owned connected socket and cipher state.
+ * \param transport: Borrowed synchronous I/O hooks observing the running flag.
+ * \param running: Borrowed atomic listener running flag, valid until return.
+ * \return Core status; caller closes and disposes the connection on failure.
+ * \note Preserves legacy handshake idle timeouts and error responses.
+ * Skips error notification when listener shutdown is requested.
+ */
+qstp_errors qstp_kex_server_key_exchange_interruptible(qstp_kex_server_state* kss, qstp_connection_state* cns,
+	const qstp_transport* transport, volatile bool* running);
 
 #endif

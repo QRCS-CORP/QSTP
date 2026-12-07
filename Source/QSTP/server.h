@@ -76,21 +76,39 @@
  */
 #define QSTP_SERVER_PAUSE_INTERVAL 100U
 
+/**
+ * \note The legacy server is a singleton. A second concurrent listener is
+ * rejected. Receive and terminal callbacks can run on different workers;
+ * the listener invokes the terminal callback if worker creation fails.
+ * Connection state and plaintext are borrowed only until callback return;
+ * do not retain them, close the socket, dispose or reset the state, or
+ * manipulate the pool. Callbacks must return promptly, including on shutdown.
+ * Ratchets require both directions to be quiescent.
+ */
+
 /*! \typedef qstp_server_admission_callback
  * \brief The optional pre-key-exchange peer admission callback.
  *
- * \param source: [const struct] The accepted peer socket.
+ * \param source: [const struct] The accepted peer socket, borrowed during the callback.
+ * \note Invoked on the listener thread; return promptly and do not close the socket.
  *
- * \return Returns true when QSTP may continue with connection-state allocation
- * and key exchange; otherwise the accepted socket is closed immediately.
+ * \return Returns true when QSTP may continue with key exchange after slot reservation; otherwise the accepted socket is closed immediately.
  */
 typedef bool (*qstp_server_admission_callback)(const qsc_socket* source);
+
+/*! \brief Optional absolute admission budget queried by the owning worker.
+ * \param source Borrowed peer socket; instance is the nonzero listener generation.
+ * \return Remaining milliseconds, zero when expired, UINT32_MAX when permanently unrestricted.
+ * \note Must be thread-safe, return promptly and never close or retain the socket.
+ */
+typedef uint32_t (*qstp_server_admission_budget_callback)(const qsc_socket* source);
 
 /**
  * \brief Notify a host after the listener socket is bound and listening.
  *
  * \param context: [void*] The caller-supplied lifecycle context.
- * \param source: [struct] The active listener socket.
+ * \param source: [struct] The active listener socket, borrowed during the callback.
+ * \note Invoked on the listener thread. Do not retain, modify or close the socket.
  */
 typedef void (*qstp_server_ready_callback)(void* context,
 	qsc_socket* source);
@@ -129,8 +147,20 @@ QSTP_EXPORT_API void qstp_server_certificate_print(const qstp_server_certificate
  * \param kset: A pointer to the QSTP server signature key structure to be generated.
  * \param issuer: [const] A pointer to the issuer string; its length must match QSTP_CERTIFICATE_ISSUER_SIZE.
  * \param exp: The expiration period (in days) for which the key will be valid.
+ * \note Legacy entry point; output is cleared on failure. Use the checked variant to obtain failure status.
  */
 QSTP_EXPORT_API void qstp_server_key_generate(qstp_server_signature_key* kset, const char issuer[QSTP_CERTIFICATE_ISSUER_SIZE], uint32_t exp);
+
+/*!
+ * \brief Generate a native server key with checked failure reporting.
+ * \param kset: Caller-owned output; securely cleared on every failure.
+ * \param issuer: Borrowed QSTP_CERTIFICATE_ISSUER_SIZE-byte issuer field.
+ * \param exp: Requested validity in days, within the QSTP limits.
+ * \return qstp_error_none on success; invalid input, invalid period, random
+ * failure or key-generation failure otherwise (including RNG failure within the signature generator).
+ * \note Synchronous; inputs must not overlap output. The caller must keep inputs stable.
+ */
+QSTP_EXPORT_API qstp_errors qstp_server_key_generate_ex(qstp_server_signature_key* kset, const char issuer[QSTP_CERTIFICATE_ISSUER_SIZE], uint32_t exp);
 
 /**
  * \brief Pause the server, suspending new connection joins.
@@ -145,11 +175,10 @@ QSTP_EXPORT_API void qstp_server_pause(void);
  * \brief Quit the server, closing all active connections.
  *
  * \details
- * This function requests server shutdown and releases the native listener handle
- * published by the listener thread. Releasing that handle unblocks a socket accept
- * operation without modifying the listener-owned socket structure concurrently.
- * The listener thread remains responsible for final socket-state cleanup and for
- * closing and disposing active connection state.
+ * This function atomically requests shutdown; it does not close a socket.
+ * The listener stops accepting, wakes blocked worker socket I/O, joins every
+ * worker and releases the pool and listener. Invoke after the readiness callback.
+ * Shutdown does not preempt application callbacks; they must return promptly.
  *
  * \param source: The listener socket associated with the server. The parameter is
  * retained for API compatibility and is not modified by this function.
@@ -178,8 +207,8 @@ QSTP_EXPORT_API void qstp_server_resume(void);
  * \param port: The TCP port used by the listener.
  * \param kset: [const] A pointer to the QSTP server signature key (private key) used for authentication.
  * \param admission_callback: An optional callback invoked after accept and before key exchange.
- * \param receive_callback: A pointer to the callback function for processing incoming data from clients.
- * \param disconnect_callback: A pointer to the callback function that is invoked when a client disconnects.
+ * \param receive_callback: Plaintext callback on the connection worker; state and message are borrowed for the call.
+ * \param disconnect_callback: Terminal callback for each reserved connection slot, including handshake failure.
  *
  * \return Returns a value of type \c qstp_errors indicating the outcome of starting the IPv4 server.
  */
@@ -221,6 +250,30 @@ QSTP_EXPORT_API qstp_errors qstp_server_start_ipv4_ex(qsc_socket* source,
 	qstp_server_ready_callback ready_callback,
 	void* ready_context);
 
+/*! \brief Start the IPv4 server with a generation-qualified admission budget.
+ * \param source Writable listener socket, owned by the calling listener.
+ * \param address Borrowed listener address.
+ * \param port TCP listener port.
+ * \param kset Borrowed server signing key, valid until workers join.
+ * \param admission_callback Optional admission callback after slot allocation.
+ * \param budget_callback Optional absolute pre-authentication budget callback.
+ * \param receive_callback Required plaintext callback, borrowed data.
+ * \param disconnect_callback Terminal callback once per admitted connection.
+ * \param ready_callback Optional listener readiness callback.
+ * \param ready_context Borrowed readiness context.
+ * \return Listener status; individual peer failures do not stop the listener.
+ */
+QSTP_EXPORT_API qstp_errors qstp_server_start_ipv4_guarded(qsc_socket* source,
+	const qsc_ipinfo_ipv4_address* address,
+	uint16_t port,
+	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
+	qstp_server_admission_budget_callback budget_callback,
+	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*),
+	qstp_server_ready_callback ready_callback,
+	void* ready_context);
+
 /**
  * \brief Start the IPv6 multi-threaded server.
  *
@@ -235,8 +288,8 @@ QSTP_EXPORT_API qstp_errors qstp_server_start_ipv4_ex(qsc_socket* source,
  * \param port: The TCP port used by the listener.
  * \param kset: [const] A pointer to the QSTP server signature key (private key) used for authentication.
  * \param admission_callback: An optional callback invoked after accept and before key exchange.
- * \param receive_callback: A pointer to the callback function for processing incoming data from clients.
- * \param disconnect_callback: A pointer to the callback function that is invoked when a client disconnects.
+ * \param receive_callback: Plaintext callback on the connection worker; state and message are borrowed for the call.
+ * \param disconnect_callback: Terminal callback for each reserved connection slot, including handshake failure.
  *
  * \return Returns a value of type \c qstp_errors indicating the outcome of starting the IPv6 server.
  */
@@ -254,6 +307,30 @@ QSTP_EXPORT_API qstp_errors qstp_server_start_ipv6_ex(qsc_socket* source,
 	uint16_t port,
 	const qstp_server_signature_key* kset,
 	qstp_server_admission_callback admission_callback,
+	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*),
+	qstp_server_ready_callback ready_callback,
+	void* ready_context);
+
+/*! \brief Start the IPv6 server with a generation-qualified admission budget.
+ * \param source Writable listener socket, owned by the calling listener.
+ * \param address Borrowed listener address.
+ * \param port TCP listener port.
+ * \param kset Borrowed server signing key, valid until workers join.
+ * \param admission_callback Optional admission callback after slot allocation.
+ * \param budget_callback Optional absolute pre-authentication budget callback.
+ * \param receive_callback Required plaintext callback, borrowed data.
+ * \param disconnect_callback Terminal callback once per admitted connection.
+ * \param ready_callback Optional listener readiness callback.
+ * \param ready_context Borrowed readiness context.
+ * \return Listener status; individual peer failures do not stop the listener.
+ */
+QSTP_EXPORT_API qstp_errors qstp_server_start_ipv6_guarded(qsc_socket* source,
+	const qsc_ipinfo_ipv6_address* address,
+	uint16_t port,
+	const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback,
+	qstp_server_admission_budget_callback budget_callback,
 	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
 	void (*disconnect_callback)(qstp_connection_state*),
 	qstp_server_ready_callback ready_callback,

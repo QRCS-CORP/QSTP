@@ -85,9 +85,20 @@
  *
  * \param cns: A pointer to the current QSTP connection state structure.
  *
+ * The application must quiesce concurrent transmit and receive activity during the ratchet.
+ * Cipher or transport failure invalidates the session; the caller must close it.
  * \return Returns true if the symmetric ratchet request was successfully sent, otherwise false.
  */
 QSTP_EXPORT_API bool qstp_send_symmetric_ratchet_request(qstp_connection_state* cns);
+
+/*! \brief Authenticate and apply a received symmetric ratchet request.
+ * \param cns: Established session, exclusively owned by the caller.
+ * \param packetin: Borrowed packet with at least QSTP_RTOK_SIZE + QSTP_MACTAG_SIZE payload bytes.
+ * \return True on authenticated transition; false on failure. Close the session on failure.
+ * \note Both directions must be quiescent during this administrative transition.
+ */
+QSTP_EXPORT_API bool qstp_receive_symmetric_ratchet_request(qstp_connection_state* cns, const qstp_network_packet* packetin);
+
 
 /**
  * \brief Connect to the remote server using IPv4 and perform the key exchange.
@@ -98,11 +109,19 @@ QSTP_EXPORT_API bool qstp_send_symmetric_ratchet_request(qstp_connection_state* 
  * authentication and key exchange, a secure communication tunnel is established. The function then invokes the
  * provided callback functions: one for managing the outgoing message send loop and another for processing the incoming
  * server data stream.
+ * The send callback runs on the calling thread and the receive callback on a
+ * worker. Connection state and received plaintext are borrowed during calls.
+ * The sender returns to request local close; neither callback may close the
+ * socket or dispose the state. The sender must return promptly on peer failure.
+ * The library joins the receive worker before final disposal. Ratchets require
+ * both directions to be quiescent; arbitrary concurrent state mutation is unsafe.
  *
  * \param root: [const] A pointer to the QSTP root certificate, serving as the trust anchor for server authentication.
  * \param cert: [const] A pointer to the QSTP server certificate used for authenticating the server.
  * \param address: [const] A pointer to the server's IPv4 network address.
  * \param port: The QSTP application port number (typically defined by QSTP_SERVER_PORT).
+ * \note Callback state is borrowed on its callback thread. Use the record APIs for cipher changes
+ * and coordinate peer ratchets between complete records in both directions.
  * \param send_func: A pointer to the callback function responsible for the message send loop.
  * \param receive_callback: A pointer to the callback function used to process the server's incoming data stream.
  *
@@ -122,11 +141,19 @@ QSTP_EXPORT_API qstp_errors qstp_client_connect_ipv4(const qstp_root_certificate
  * The server is authenticated by validating its certificate against the provided QSTP root certificate. Following
  * successful authentication and key exchange, a secure tunnel is established. The provided callback functions are then
  * used to manage the outgoing message send loop and to process incoming server data.
+ * The send callback runs on the calling thread and the receive callback on a
+ * worker. Connection state and received plaintext are borrowed during calls.
+ * The sender returns to request local close; neither callback may close the
+ * socket or dispose the state. The sender must return promptly on peer failure.
+ * The library joins the receive worker before final disposal. Ratchets require
+ * both directions to be quiescent; arbitrary concurrent state mutation is unsafe.
  *
  * \param root: [const] A pointer to the QSTP root certificate used as the trust anchor.
  * \param cert: [const] A pointer to the QSTP server certificate.
  * \param address: [const] A pointer to the server's IPv6 network address.
  * \param port: The QSTP application port number (typically defined by QSTP_SERVER_PORT).
+ * \note Callback state is borrowed on its callback thread. Use the record APIs for cipher changes
+ * and coordinate peer ratchets between complete records in both directions.
  * \param send_func: A pointer to the callback function responsible for the message send loop.
  * \param receive_callback: A pointer to the callback function used to process the server's incoming data stream.
  *

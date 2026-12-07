@@ -1,5 +1,57 @@
-﻿#include "kex.h"
+﻿/* 2025-2026 Quantum Resistant Cryptographic Solutions Corporation
+ * All Rights Reserved.
+ *
+ * NOTICE:
+ * This software and all accompanying materials are the exclusive property of
+ * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
+ * and technical concepts contained herein are proprietary to QRCS and are
+ * protected under applicable Canadian, U.S., and international copyright,
+ * patent, and trade secret laws.
+ *
+ * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
+ * - This software includes implementations of cryptographic primitives and
+ *   algorithms that are standardized or in the public domain, such as AES
+ *   and SHA-3, which are not proprietary to QRCS.
+ * - This software also includes cryptographic primitives, constructions, and
+ *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
+ *   related components, which are proprietary to QRCS.
+ * - All source code, implementations, protocol compositions, optimizations,
+ *   parameter selections, and engineering work contained in this software are
+ *   original works of QRCS and are protected under this license.
+ *
+ * LICENSE AND USE RESTRICTIONS:
+ * - This software is licensed under the Quantum Resistant Cryptographic Solutions
+ *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
+ * - Permission is granted solely for non-commercial evaluation, academic research,
+ *   cryptographic analysis, interoperability testing, and feasibility assessment.
+ * - Commercial use, production deployment, commercial redistribution, or
+ *   integration into products or services is strictly prohibited without a
+ *   separate written license agreement executed with QRCS.
+ * - Licensing and authorized distribution are solely at the discretion of QRCS.
+ *
+ * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
+ * Portions of this software may include experimental, novel, or evolving
+ * cryptographic designs. Use of this software is entirely at the user's risk.
+ *
+ * DISCLAIMER:
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
+ * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
+ *
+ * FULL LICENSE:
+ * This software is subject to the Quantum Resistant Cryptographic Solutions
+ * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
+ * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
+ *
+ * Written by: John G. Underhill
+ * Contact: contact@qrcscorp.ca
+ */
+
+#include "kex.h"
 #include "acp.h"
+#include "async.h"
 #include "encoding.h"
 #include "intutils.h"
 #include "memutils.h"
@@ -9,19 +61,32 @@
 #include "stringutils.h"
 #include "timestamp.h"
 
+/*! \brief Connection request payload bytes. */
 #define KEX_CONNECT_REQUEST_MESSAGE_SIZE (QSTP_CERTIFICATE_SERIAL_SIZE + QSTP_PROTOCOL_SET_SIZE)
+/*! \brief Complete connection request bytes. */
 #define KEX_CONNECT_REQUEST_PACKET_SIZE (QSTP_PACKET_HEADER_SIZE + KEX_CONNECT_REQUEST_MESSAGE_SIZE)
+/*! \brief Connection response payload bytes. */
 #define KEX_CONNECT_RESPONSE_MESSAGE_SIZE (QSTP_ASYMMETRIC_PUBLIC_KEY_SIZE + QSTP_CERTIFICATE_HASH_SIZE + QSTP_ASYMMETRIC_SIGNATURE_SIZE)
+/*! \brief Complete connection response bytes. */
 #define KEX_CONNECT_RESPONSE_PACKET_SIZE (QSTP_PACKET_HEADER_SIZE + KEX_CONNECT_RESPONSE_MESSAGE_SIZE)
+/*! \brief Exchange request payload bytes. */
 #define KEX_EXCHANGE_REQUEST_MESSAGE_SIZE (QSTP_ASYMMETRIC_CIPHER_TEXT_SIZE)
+/*! \brief Complete exchange request bytes. */
 #define KEX_EXCHANGE_REQUEST_PACKET_SIZE (QSTP_PACKET_HEADER_SIZE + KEX_EXCHANGE_REQUEST_MESSAGE_SIZE)
+/*! \brief Exchange response payload bytes. */
 #define KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE (QSTP_CERTIFICATE_HASH_SIZE)
+/*! \brief Complete exchange response bytes. */
 #define KEX_EXCHANGE_RESPONSE_PACKET_SIZE (QSTP_PACKET_HEADER_SIZE + KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE)
 
 /** \cond */
+/*! \brief Existing session key derivation domain label. */
 static const uint8_t QSTP_SESSION_KDF_NAME[] = { 'Q', 'S', 'T', 'P', '-', '1', '.', '4', '-', 'S', 'E', 'S', 'S', 'I', 'O', 'N' };
 /** \endcond */
 
+/*! \brief Send a best-effort unauthenticated handshake error.
+ * \param sock: Borrowed connected socket; caller retains ownership.
+ * \param error: Local protocol error mapped to an existing wire error.
+ */
 static void kex_send_network_error(const qsc_socket* sock, qstp_errors error)
 {
 	QSTP_ASSERT(sock != NULL);
@@ -34,7 +99,7 @@ static void kex_send_network_error(const qsc_socket* sock, qstp_errors error)
 		resp.pmessage = spct + QSTP_PACKET_HEADER_SIZE;
 		qstp_packet_error_message(&resp, error);
 		qstp_packet_header_serialize(&resp, spct);
-		qsc_socket_send(sock, spct, sizeof(spct), qsc_socket_send_flag_none);
+		(void)qsc_socket_send_all(sock, spct, sizeof(spct), qsc_socket_send_flag_none);
 	}
 }
 
@@ -624,302 +689,354 @@ static qstp_errors kex_server_exchange_response(qstp_kex_server_state* kss, qstp
 	return qerr;
 }
 
+/*! \brief Read an exact handshake byte range with the selected I/O policy.
+ * \param sock: Borrowed connected socket.
+ * \param frame: Writable length-byte buffer.
+ * \param length: Exact byte count.
+ * \param received: Receives progress, including on failure.
+ * \param transport: Borrowed exact I/O hooks or NULL for legacy I/O.
+ * \return Socket exception status.
+ */
+static qsc_socket_exceptions kex_read(const qsc_socket* sock, uint8_t* frame, size_t length, size_t* received, const qstp_transport* transport)
+{
+	return transport == NULL ? qsc_socket_receive_progress(sock, frame, length, qsc_socket_receive_flag_none, received) :
+		transport->receive(transport->context, sock, frame, length, received);
+}
+
+/*! \brief Receive one expected handshake record using exact bounded stream reads.
+ * \param cns: Exclusively owned connection state.
+ * \param packet: Receives the parsed header and borrowed payload.
+ * \param frame: Writable buffer of at least expected + QSTP_PACKET_HEADER_SIZE bytes.
+ * \param expected: Expected payload byte count, including any signature.
+ * \param flag: Expected handshake flag.
+ * \param transport: Borrowed exact I/O hooks or NULL for legacy I/O.
+ * \return QSTP status; any failure requires closing the connection. An unauthenticated
+ * error record is not interpreted as a trusted remote status.
+ */
+static qstp_errors kex_receive_record(qstp_connection_state* cns, qstp_network_packet* packet, uint8_t* frame, uint32_t expected, qstp_flags flag, const qstp_transport* transport)
+{
+	qsc_socket_exceptions serr;
+	qstp_errors err;
+	size_t received;
+
+	err = qstp_error_receive_failure;
+	serr = kex_read(&cns->target, frame, QSTP_PACKET_HEADER_SIZE, &received, transport);
+
+	if (serr == qsc_socket_exception_success && received == QSTP_PACKET_HEADER_SIZE)
+	{
+		qstp_packet_header_deserialize(frame, packet);
+		packet->pmessage = frame + QSTP_PACKET_HEADER_SIZE;
+
+		if (packet->flag == qstp_flag_error_condition && packet->msglen == QSTP_PACKET_ERROR_SIZE)
+		{
+			serr = kex_read(&cns->target, packet->pmessage, QSTP_PACKET_ERROR_SIZE, &received, transport);
+
+			if (serr == qsc_socket_exception_success && received == QSTP_PACKET_ERROR_SIZE)
+			{
+				err = qstp_error_connection_failure;
+			}
+		}
+		else if (packet->flag != flag)
+		{
+			err = qstp_error_invalid_request;
+		}
+		else if (packet->msglen == expected)
+		{
+			serr = kex_read(&cns->target, packet->pmessage, expected, &received, transport);
+
+			if (serr == qsc_socket_exception_success && received == expected)
+			{
+				err = qstp_header_validate(cns, packet, flag, cns->rxseq, expected);
+			}
+		}
+	}
+
+	return err;
+}
+
+/*! \brief Transmit a complete generated handshake record.
+ * \param cns: Exclusively owned connection state.
+ * \param packet: Generated packet with payload already in frame.
+ * \param frame: Writable complete record buffer.
+ * \param length: Exact serialized record length.
+ * \param transport: Borrowed exact I/O hooks or NULL for legacy I/O.
+ * \return Success only after all bytes are sent; sequence advances on success.
+ */
+static qstp_errors kex_send_record(qstp_connection_state* cns, const qstp_network_packet* packet, uint8_t* frame, size_t length, const qstp_transport* transport)
+{
+	qstp_errors err;
+	size_t sent;
+	qsc_socket_exceptions serr;
+
+	err = qstp_error_transmit_failure;
+
+	if (cns->txseq != UINT64_MAX && length == QSTP_PACKET_HEADER_SIZE + (size_t)packet->msglen)
+	{
+		qstp_packet_header_serialize(packet, frame);
+
+		serr = transport == NULL ? qsc_socket_send_progress(&cns->target, frame, length, qsc_socket_send_flag_none, &sent) :
+			transport->send(transport->context, &cns->target, frame, length, &sent);
+
+		if (serr == qsc_socket_exception_success && sent == length)
+		{
+			cns->txseq += 1U;
+			err = qstp_error_none;
+		}
+	}
+
+	return err;
+}
+
+/*! \brief Save socket idle timeouts and install the handshake timeouts.
+ * \param sock: Borrowed connected socket.
+ * \param rtimeout: Receives prior receive timeout in milliseconds.
+ * \param stimeout: Receives prior send timeout in milliseconds.
+ * \return True only when all operations succeed; caller closes on failure.
+ */
+static bool kex_timeout_begin(const qsc_socket* sock, int32_t* rtimeout, int32_t* stimeout)
+{
+	return qsc_socket_get_option(sock, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, rtimeout) == qsc_socket_exception_success &&
+		qsc_socket_get_option(sock, qsc_socket_protocol_socket, qsc_socket_option_send_time_out, stimeout) == qsc_socket_exception_success &&
+		qstp_set_network_timeout(sock, QSTP_KEX_TIMEOUT) == qstp_error_none &&
+		qsc_socket_set_option(sock, qsc_socket_protocol_socket, qsc_socket_option_send_time_out, QSTP_KEX_TIMEOUT) == qsc_socket_exception_success;
+}
+
+/*! \brief Restore the caller's socket timeouts after a successful handshake.
+ * \param sock: Borrowed connected socket.
+ * \param rtimeout: Prior receive timeout in milliseconds.
+ * \param stimeout: Prior send timeout in milliseconds.
+ * \return True on success, false if the socket can no longer be used safely.
+ */
+static bool kex_timeout_end(const qsc_socket* sock, int32_t rtimeout, int32_t stimeout)
+{
+	return qstp_set_network_timeout(sock, rtimeout) == qstp_error_none &&
+		qsc_socket_set_option(sock, qsc_socket_protocol_socket, qsc_socket_option_send_time_out, stimeout) == qsc_socket_exception_success;
+}
+
+/*! \brief Erase and free a handshake record buffer.
+ * \param buffer: Owned buffer or NULL.
+ * \param length: Allocated byte count.
+ */
+static void kex_buffer_dispose(uint8_t* buffer, size_t length)
+{
+	if (buffer != NULL)
+	{
+		qsc_memutils_secure_erase(buffer, length);
+		qsc_memutils_alloc_free(buffer);
+	}
+}
+
 qstp_errors qstp_kex_client_key_exchange(qstp_kex_client_state* kcs, qstp_connection_state* cns)
 {
-	QSTP_ASSERT(kcs != NULL);
-	QSTP_ASSERT(cns != NULL);
+	return qstp_kex_client_key_exchange_transport(kcs, cns, NULL);
+}
 
+qstp_errors qstp_kex_client_key_exchange_transport(qstp_kex_client_state* kcs, qstp_connection_state* cns, const qstp_transport* transport)
+{
 	qstp_network_packet reqt = { 0 };
 	qstp_network_packet resp = { 0 };
 	uint8_t* brqt;
 	uint8_t* brsp;
-	const size_t lrqt = KEX_EXCHANGE_REQUEST_PACKET_SIZE;
-	const size_t lrsp = KEX_CONNECT_RESPONSE_PACKET_SIZE;
-	size_t rlen;
-	size_t slen;
+	const size_t lrqt = KEX_EXCHANGE_REQUEST_PACKET_SIZE > KEX_CONNECT_REQUEST_PACKET_SIZE ? KEX_EXCHANGE_REQUEST_PACKET_SIZE : KEX_CONNECT_REQUEST_PACKET_SIZE;
+	const size_t lrsp = KEX_CONNECT_RESPONSE_PACKET_SIZE > KEX_EXCHANGE_RESPONSE_PACKET_SIZE ? KEX_CONNECT_RESPONSE_PACKET_SIZE : KEX_EXCHANGE_RESPONSE_PACKET_SIZE;
+	int32_t rtimeout = 0;
+	int32_t stimeout = 0;
 	qstp_errors qerr;
 
-	qerr = qstp_error_invalid_input;
+	if (kcs == NULL || cns == NULL)
+	{
+		return qstp_error_invalid_input;
+	}
 
-	if (kcs != NULL && cns != NULL)
+	brqt = NULL;
+	brsp = NULL;
+	qerr = qstp_error_connection_failure;
+
+	if (transport != NULL || kex_timeout_begin(&cns->target, &rtimeout, &stimeout) == true)
 	{
 		brqt = qsc_memutils_malloc(lrqt);
+		brsp = qsc_memutils_malloc(lrsp);
+		qerr = qstp_error_memory_allocation;
 
-		qstp_set_network_timeout(&cns->target, QSTP_KEX_TIMEOUT);
-
-		if (brqt != NULL)
+		if (brqt != NULL && brsp != NULL)
 		{
-			/* create the connection request packet */
 			qsc_memutils_clear(brqt, lrqt);
+			qsc_memutils_clear(brsp, lrsp);
 			reqt.pmessage = brqt + QSTP_PACKET_HEADER_SIZE;
-
 			qerr = kex_client_connect_request(kcs, cns, &reqt);
-			qstp_packet_header_serialize(&reqt, brqt);
 
 			if (qerr == qstp_error_none)
 			{
-				/* send the connection request */
-				slen = qsc_socket_send(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
-
-				if (slen == KEX_CONNECT_REQUEST_PACKET_SIZE)
-				{
-					cns->txseq += 1;
-					brsp = qsc_memutils_malloc(lrsp);
-
-					if (brsp != NULL)
-					{
-						qsc_memutils_clear(brsp, lrsp);
-
-						/* blocking receive waits for server */
-						rlen = qsc_socket_receive(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
-
-						if (rlen == KEX_CONNECT_RESPONSE_PACKET_SIZE)
-						{
-							qstp_packet_header_deserialize(brsp, &resp);
-							resp.pmessage = brsp + QSTP_PACKET_HEADER_SIZE;
-
-							qerr = qstp_header_validate(cns, &resp, qstp_flag_connect_response, cns->rxseq, KEX_CONNECT_RESPONSE_MESSAGE_SIZE);
-
-							if (qerr == qstp_error_none)
-							{
-								/* clear the request packet */
-								qsc_memutils_clear(brqt, lrqt);
-
-								/* create the exstart request packet */
-								qerr = kex_client_exchange_request(kcs, cns, &resp, &reqt);
-								qstp_packet_header_serialize(&reqt, brqt);
-									
-								if (qerr == qstp_error_none)
-								{
-									slen = qsc_socket_send(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
-
-									if (slen == KEX_EXCHANGE_REQUEST_PACKET_SIZE)
-									{
-										cns->txseq += 1U;
-										qsc_memutils_clear(brsp, lrsp);
-
-										rlen = qsc_socket_receive(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
-
-										if (rlen == KEX_EXCHANGE_RESPONSE_PACKET_SIZE)
-										{
-											qstp_packet_header_deserialize(brsp, &resp);
-											qerr = qstp_header_validate(cns, &resp, qstp_flag_exchange_response, cns->rxseq, KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE);
-
-											if (qerr == qstp_error_none)
-											{
-												/* verify the exchange  */
-												qerr = kex_client_establish_verify(kcs, cns, &resp);
-											}
-											else
-											{
-												qerr = qstp_error_packet_unsequenced;
-											}
-										}
-										else
-										{
-											qerr = qstp_error_receive_failure;
-										}
-									}
-									else
-									{
-										qerr = qstp_error_transmit_failure;
-									}
-								}
-							}
-							else
-							{
-								qerr = qstp_error_packet_unsequenced;
-							}
-						}
-						else
-						{
-							qerr = qstp_error_receive_failure;
-						}
-
-						qsc_memutils_secure_erase(brsp, lrsp);
-						qsc_memutils_alloc_free(brsp);
-					}
-					else
-					{
-						qerr = qstp_error_memory_allocation;
-					}
-				}
-				else
-				{
-					qerr = qstp_error_transmit_failure;
-				}
+				qerr = kex_send_record(cns, &reqt, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, transport);
 			}
 
-			qsc_memutils_secure_erase(brqt, lrqt);
-			qsc_memutils_alloc_free(brqt);
-		}
-		else
-		{
-			qerr = qstp_error_memory_allocation;
-		}
-
-		kex_client_reset(kcs);
-
-		if (qerr != qstp_error_none)
-		{
-			if (cns->target.connection_status == qsc_socket_state_connected)
+			if (qerr == qstp_error_none)
 			{
-				kex_send_network_error(&cns->target, qerr);
-				(void)qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
-				(void)qsc_socket_close_socket(&cns->target);
+				qerr = kex_receive_record(cns, &resp, brsp, KEX_CONNECT_RESPONSE_MESSAGE_SIZE, qstp_flag_connect_response, transport);
 			}
 
-			qstp_connection_state_dispose(cns);
+			if (qerr == qstp_error_none)
+			{
+				qsc_memutils_clear(brqt, lrqt);
+				qerr = kex_client_exchange_request(kcs, cns, &resp, &reqt);
+			}
+
+			if (qerr == qstp_error_none)
+			{
+				qerr = kex_send_record(cns, &reqt, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, transport);
+			}
+
+			if (qerr == qstp_error_none)
+			{
+				qsc_memutils_clear(brsp, lrsp);
+				qerr = kex_receive_record(cns, &resp, brsp, KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE, qstp_flag_exchange_response, transport);
+			}
+
+			if (qerr == qstp_error_none)
+			{
+				qerr = kex_client_establish_verify(kcs, cns, &resp);
+			}
 		}
 
-		qstp_set_network_timeout(&cns->target, 0);
+		if (qerr != qstp_error_none && transport == NULL)
+		{
+			kex_send_network_error(&cns->target, qerr);
+		}
+		else if (qerr == qstp_error_none && transport == NULL && kex_timeout_end(&cns->target, rtimeout, stimeout) == false)
+		{
+			qerr = qstp_error_connection_failure;
+		}
 	}
-	
+
+	kex_buffer_dispose(brqt, lrqt);
+	kex_buffer_dispose(brsp, lrsp);
+	kex_client_reset(kcs);
+
+	if (qerr != qstp_error_none)
+	{
+		cns->exflag = qstp_flag_none;
+	}
+
 	return qerr;
 }
 
 qstp_errors qstp_kex_server_key_exchange(qstp_kex_server_state* kss, qstp_connection_state* cns)
 {
-	QSTP_ASSERT(kss != NULL);
-	QSTP_ASSERT(cns != NULL);
+	return qstp_kex_server_key_exchange_transport(kss, cns, NULL);
+}
 
+/*! \brief Execute the common server handshake while retaining legacy I/O policy when requested.
+ * \param kss: Borrowed exclusively owned server handshake state, reset on return.
+ * \param cns: Borrowed exclusively owned connection state.
+ * \param transport: Borrowed exact I/O hooks, or NULL for blocking I/O.
+ * \param running: Optional atomic legacy listener running flag.
+ * \return Core status; failure requires connection disposal.
+ */
+static qstp_errors kex_server_exchange(qstp_kex_server_state* kss, qstp_connection_state* cns, const qstp_transport* transport, volatile bool* running)
+{
 	qstp_network_packet reqt = { 0 };
 	qstp_network_packet resp = { 0 };
 	uint8_t* brqt;
 	uint8_t* brsp;
-	const size_t lrqt = KEX_EXCHANGE_REQUEST_PACKET_SIZE;
-	const size_t lrsp = KEX_CONNECT_RESPONSE_PACKET_SIZE;
-	size_t rlen;
-	size_t slen;
+	const size_t lrqt = KEX_EXCHANGE_REQUEST_PACKET_SIZE > KEX_CONNECT_REQUEST_PACKET_SIZE ? KEX_EXCHANGE_REQUEST_PACKET_SIZE : KEX_CONNECT_REQUEST_PACKET_SIZE;
+	const size_t lrsp = KEX_CONNECT_RESPONSE_PACKET_SIZE > KEX_EXCHANGE_RESPONSE_PACKET_SIZE ? KEX_CONNECT_RESPONSE_PACKET_SIZE : KEX_EXCHANGE_RESPONSE_PACKET_SIZE;
+	int32_t rtimeout = 0;
+	int32_t stimeout = 0;
 	qstp_errors qerr;
+	bool legacy;
 
-	qerr = qstp_error_invalid_input;
-
-	if (kss != NULL && cns != NULL)
+	if (kss == NULL || cns == NULL)
 	{
-		cns->exflag = qstp_flag_none;
+		return qstp_error_invalid_input;
+	}
+
+	cns->exflag = qstp_flag_none;
+	brqt = NULL;
+	brsp = NULL;
+	qerr = qstp_error_connection_failure;
+	legacy = transport == NULL || running != NULL;
+
+	if ((running == NULL || qsc_async_atomic_bool_load(running) == true) &&
+		(legacy == false || kex_timeout_begin(&cns->target, &rtimeout, &stimeout) == true))
+	{
 		brqt = qsc_memutils_malloc(lrqt);
+		qerr = qstp_error_memory_allocation;
 
 		if (brqt != NULL)
 		{
 			qsc_memutils_clear(brqt, lrqt);
-			qstp_set_network_timeout(&cns->target, QSTP_KEX_TIMEOUT);
+			qerr = kex_receive_record(cns, &reqt, brqt, KEX_CONNECT_REQUEST_MESSAGE_SIZE, qstp_flag_connect_request, transport);
 
-			/* blocking receive waits for client */
-			rlen = qsc_socket_receive(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
-
-			if (rlen == KEX_CONNECT_REQUEST_PACKET_SIZE)
+			if (qerr == qstp_error_none)
 			{
-				/* convert client request to packet */
-				qstp_packet_header_deserialize(brqt, &reqt);
-				reqt.pmessage = brqt + QSTP_PACKET_HEADER_SIZE;
+				brsp = qsc_memutils_malloc(lrsp);
+				qerr = qstp_error_memory_allocation;
 
-				qerr = qstp_header_validate(cns, &reqt, qstp_flag_connect_request, cns->rxseq, KEX_CONNECT_REQUEST_MESSAGE_SIZE);
-
-				if (qerr == qstp_error_none)
+				if (brsp != NULL)
 				{
-					brsp = qsc_memutils_malloc(lrsp);
-
-					if (brsp != NULL)
-					{
-						qsc_memutils_clear(brsp, lrsp);
-						resp.pmessage = brsp + QSTP_PACKET_HEADER_SIZE;
-
-						/* create the connection request packet */
-						qerr = kex_server_connect_response(kss, cns, &reqt, &resp);
-
-						if (qerr == qstp_error_none)
-						{
-							qstp_packet_header_serialize(&resp, brsp);
-							slen = qsc_socket_send(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
-
-							if (slen == KEX_CONNECT_RESPONSE_PACKET_SIZE)
-							{
-								cns->txseq += 1U;
-								qsc_memutils_clear(brqt, lrqt);
-
-								rlen = qsc_socket_receive(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
-
-								if (rlen == KEX_EXCHANGE_REQUEST_PACKET_SIZE)
-								{
-									qstp_packet_header_deserialize(brqt, &reqt);
-									qerr = qstp_header_validate(cns, &reqt, qstp_flag_exchange_request, cns->rxseq, KEX_EXCHANGE_REQUEST_MESSAGE_SIZE);
-
-									if (qerr == qstp_error_none)
-									{
-										qsc_memutils_clear(brsp, lrsp);
-
-										/* create the exchange response packet */
-										qerr = kex_server_exchange_response(kss, cns, &reqt, &resp);
-
-										if (qerr == qstp_error_none)
-										{
-											qstp_packet_header_serialize(&resp, brsp);
-											slen = qsc_socket_send(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
-		
-											if (slen == KEX_EXCHANGE_RESPONSE_PACKET_SIZE)
-											{
-												cns->txseq += 1U;
-											}
-											else
-											{
-												qerr = qstp_error_transmit_failure;
-											}
-										}
-									}
-								}
-								else
-								{
-									qerr = qstp_error_receive_failure;
-								}
-							}
-							else
-							{
-								qerr = qstp_error_transmit_failure;
-							}
-						}
-
-						qsc_memutils_secure_erase(brsp, lrsp);
-						qsc_memutils_alloc_free(brsp);
-					}
-					else
-					{
-						qerr = qstp_error_memory_allocation;
-					}
-				}
-				else
-				{
-					qerr = qstp_error_packet_unsequenced;
+					qsc_memutils_clear(brsp, lrsp);
+					resp.pmessage = brsp + QSTP_PACKET_HEADER_SIZE;
+					qerr = kex_server_connect_response(kss, cns, &reqt, &resp);
 				}
 			}
-			else
+
+			if (qerr == qstp_error_none)
 			{
-				qerr = qstp_error_receive_failure;
+				qerr = kex_send_record(cns, &resp, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, transport);
 			}
 
-			qsc_memutils_secure_erase(brqt, lrqt);
-			qsc_memutils_alloc_free(brqt);
-			qstp_set_network_timeout(&cns->target, 0);
-		}
-		else
-		{
-			qerr = qstp_error_memory_allocation;
-		}
-
-		kex_server_reset(kss);
-
-		if (qerr != qstp_error_none)
-		{
-			if (cns->target.connection_status == qsc_socket_state_connected)
+			if (qerr == qstp_error_none)
 			{
-				kex_send_network_error(&cns->target, qerr);
-				(void)qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
-				(void)qsc_socket_close_socket(&cns->target);
+				qsc_memutils_clear(brqt, lrqt);
+				qerr = kex_receive_record(cns, &reqt, brqt, KEX_EXCHANGE_REQUEST_MESSAGE_SIZE, qstp_flag_exchange_request, transport);
 			}
 
-			qstp_connection_state_dispose(cns);
+			if (qerr == qstp_error_none)
+			{
+				qsc_memutils_clear(brsp, lrsp);
+				qerr = kex_server_exchange_response(kss, cns, &reqt, &resp);
+			}
+
+			if (qerr == qstp_error_none)
+			{
+				qerr = kex_send_record(cns, &resp, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, transport);
+			}
+		}
+
+		if (qerr != qstp_error_none && legacy == true &&
+			(running == NULL || qsc_async_atomic_bool_load(running) == true))
+		{
+			kex_send_network_error(&cns->target, qerr);
+		}
+		else if (qerr == qstp_error_none && legacy == true && kex_timeout_end(&cns->target, rtimeout, stimeout) == false)
+		{
+			qerr = qstp_error_connection_failure;
 		}
 	}
 
+	kex_buffer_dispose(brqt, lrqt);
+	kex_buffer_dispose(brsp, lrsp);
+	kex_server_reset(kss);
+
+	if (qerr != qstp_error_none)
+	{
+		cns->exflag = qstp_flag_none;
+	}
+
 	return qerr;
+}
+
+qstp_errors qstp_kex_server_key_exchange_transport(qstp_kex_server_state* kss, qstp_connection_state* cns, const qstp_transport* transport)
+{
+	return kex_server_exchange(kss, cns, transport, NULL);
+}
+
+qstp_errors qstp_kex_server_key_exchange_interruptible(qstp_kex_server_state* kss, qstp_connection_state* cns, const qstp_transport* transport, volatile bool* running)
+{
+	if (transport == NULL || transport->receive == NULL || transport->send == NULL || running == NULL)
+	{
+		return qstp_error_invalid_input;
+	}
+
+	return kex_server_exchange(kss, cns, transport, running);
 }
