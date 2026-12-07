@@ -27,6 +27,14 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v5
 
+    - name: Checkout matching QSC dependency
+      uses: actions/checkout@v5
+      with:
+        repository: QRCS-CORP/QSC
+        ref: 9f152147ba5cec62b443753dad9df3e1886da880
+        path: qsc-dependency
+        persist-credentials: false
+
     - name: Initialize CodeQL
       uses: github/codeql-action/init@v4
       with:
@@ -39,9 +47,9 @@ jobs:
         arch: x64
 
     - name: Configure build
-      run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DQSC_SOURCE_DIR=${{ github.workspace }}/qsc-dependency"
 
-    - name: Build QSTP Library, Client, Server, and Root
+    - name: Build QSTP native test project
       run: cmake --build build
 
     - name: Perform CodeQL Analysis
