@@ -406,8 +406,7 @@ static bool pki_policy_verify(const qstp_pki_policy* policy, qsc_x509_verify_sta
 			options.purpose = QSC_X509_VERIFY_PURPOSE_GENERIC;
 			options.rejectunsupportedcriticalextensions = true;
 			options.revocation = policy->revocation;
-			res = anchor && qsc_x509_chain_verify_ex(policy->chain, policy->store, &now,
-				qsc_x509_qsc_signature_verify, state, &options) == QSC_X509_VERIFY_STATUS_SUCCESS;
+			res = anchor && qsc_x509_chain_verify_ex(policy->chain, policy->store, &now, qsc_x509_qsc_signature_verify, state, &options) == QSC_X509_VERIFY_STATUS_SUCCESS;
 		}
 		else
 		{

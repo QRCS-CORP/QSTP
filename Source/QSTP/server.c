@@ -1,54 +1,3 @@
-/* 2025-2026 Quantum Resistant Cryptographic Solutions Corporation
- * All Rights Reserved.
- *
- * NOTICE:
- * This software and all accompanying materials are the exclusive property of
- * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
- * and technical concepts contained herein are proprietary to QRCS and are
- * protected under applicable Canadian, U.S., and international copyright,
- * patent, and trade secret laws.
- *
- * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
- * - This software includes implementations of cryptographic primitives and
- *   algorithms that are standardized or in the public domain, such as AES
- *   and SHA-3, which are not proprietary to QRCS.
- * - This software also includes cryptographic primitives, constructions, and
- *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
- *   related components, which are proprietary to QRCS.
- * - All source code, implementations, protocol compositions, optimizations,
- *   parameter selections, and engineering work contained in this software are
- *   original works of QRCS and are protected under this license.
- *
- * LICENSE AND USE RESTRICTIONS:
- * - This software is licensed under the Quantum Resistant Cryptographic Solutions
- *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
- * - Permission is granted solely for non-commercial evaluation, academic research,
- *   cryptographic analysis, interoperability testing, and feasibility assessment.
- * - Commercial use, production deployment, commercial redistribution, or
- *   integration into products or services is strictly prohibited without a
- *   separate written license agreement executed with QRCS.
- * - Licensing and authorized distribution are solely at the discretion of QRCS.
- *
- * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
- * Portions of this software may include experimental, novel, or evolving
- * cryptographic designs. Use of this software is entirely at the user's risk.
- *
- * DISCLAIMER:
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
- * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
- * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
- * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
- *
- * FULL LICENSE:
- * This software is subject to the Quantum Resistant Cryptographic Solutions
- * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
- * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
- *
- * Written by: John G. Underhill
- * Contact: contact@qrcscorp.ca
- */
-
 #include "server.h"
 #include "client.h"
 #include "connections.h"
@@ -206,8 +155,7 @@ static uint32_t server_admission_budget(void* context)
  * \param progress: Receives actual bytes read, including on failure.
  * \return Socket status, including local listener cancellation.
  */
-static qsc_socket_exceptions server_receive_exact(void* context, const qsc_socket* sock,
-	uint8_t* output, size_t length, size_t* progress)
+static qsc_socket_exceptions server_receive_exact(void* context, const qsc_socket* sock, uint8_t* output, size_t length, size_t* progress)
 {
 	server_receiver_state* state;
 
@@ -226,8 +174,7 @@ static qsc_socket_exceptions server_receive_exact(void* context, const qsc_socke
  * \note The listener requests socket shutdown for pending blocking sends;
  * the remaining total handshake budget bounds each socket write.
  */
-static qsc_socket_exceptions server_send_exact(void* context, const qsc_socket* sock,
-	const uint8_t* input, size_t length, size_t* progress)
+static qsc_socket_exceptions server_send_exact(void* context, const qsc_socket* sock, const uint8_t* input, size_t length, size_t* progress)
 {
 	server_receiver_state* state;
 	uint64_t elapsed;
@@ -461,13 +408,9 @@ static void server_receive_loop(void* prcv)
  * \param ready_context: Borrowed caller context.
  * \return Listener-level status. Individual failed handshakes are logged.
  */
-static qstp_errors server_start(const qstp_server_signature_key* kset,
-	qsc_socket* source,
-	qstp_server_admission_callback admission_callback,
-	qstp_server_admission_budget_callback budget_callback,
-	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
-	void (*disconnect_callback)(qstp_connection_state*),
-	qstp_server_ready_callback ready_callback, void* ready_context)
+static qstp_errors server_start(const qstp_server_signature_key* kset, qsc_socket* source, qstp_server_admission_callback admission_callback,
+	qstp_server_admission_budget_callback budget_callback, void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*), qstp_server_ready_callback ready_callback, void* ready_context)
 {
 	server_worker_registry registry;
 	qsc_thread threads[QSTP_CONNECTIONS_MAX] = { 0 };
@@ -685,13 +628,6 @@ void qstp_server_certificate_print(const qstp_server_certificate* cert)
 	}
 }
 
-/*! \brief Generate a native server key, returning a precise local status.
- * \param kset: Caller-owned output; cleared on failure.
- * \param issuer: Borrowed QSTP_CERTIFICATE_ISSUER_SIZE-byte issuer field.
- * \param exp: Validity in days.
- * \return QSTP status; no partial private key survives failure.
- * \note Synchronous; the caller must exclusively own the output and inputs must not overlap it.
- */
 qstp_errors qstp_server_key_generate_ex(qstp_server_signature_key* kset, const char issuer[QSTP_CERTIFICATE_ISSUER_SIZE], uint32_t exp)
 {
 	uint64_t ctime;
@@ -769,39 +705,23 @@ void qstp_server_resume(void)
 	qsc_async_atomic_bool_store(&m_server_pause, false);
 }
 
-qstp_errors qstp_server_start_ipv4(qsc_socket* source,
-	const qsc_ipinfo_ipv4_address* address,
-	uint16_t port,
-	const qstp_server_signature_key* kset,
-	qstp_server_admission_callback admission_callback,
-	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
-	void (*disconnect_callback)(qstp_connection_state*))
+qstp_errors qstp_server_start_ipv4(qsc_socket* source, const qsc_ipinfo_ipv4_address* address, uint16_t port, const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback, void (*receive_callback)(qstp_connection_state*, const char*, size_t), void (*disconnect_callback)(qstp_connection_state*))
 {
 	return qstp_server_start_ipv4_ex(source, address, port, kset,
 		admission_callback, receive_callback, disconnect_callback, NULL, NULL);
 }
 
-qstp_errors qstp_server_start_ipv4_ex(qsc_socket* source,
-	const qsc_ipinfo_ipv4_address* address,
-	uint16_t port,
-	const qstp_server_signature_key* kset,
-	qstp_server_admission_callback admission_callback,
-	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
-	void (*disconnect_callback)(qstp_connection_state*),
-	qstp_server_ready_callback ready_callback, void* ready_context)
+qstp_errors qstp_server_start_ipv4_ex(qsc_socket* source, const qsc_ipinfo_ipv4_address* address, uint16_t port, const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback, void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*), qstp_server_ready_callback ready_callback, void* ready_context)
 {
 	return qstp_server_start_ipv4_guarded(source, address, port, kset, admission_callback, NULL, receive_callback, disconnect_callback, ready_callback, ready_context);
 }
 
-qstp_errors qstp_server_start_ipv4_guarded(qsc_socket* source,
-	const qsc_ipinfo_ipv4_address* address,
-	uint16_t port,
-	const qstp_server_signature_key* kset,
-	qstp_server_admission_callback admission_callback,
-	qstp_server_admission_budget_callback budget_callback,
-	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
-	void (*disconnect_callback)(qstp_connection_state*),
-	qstp_server_ready_callback ready_callback, void* ready_context)
+qstp_errors qstp_server_start_ipv4_guarded(qsc_socket* source, const qsc_ipinfo_ipv4_address* address, uint16_t port, const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback, qstp_server_admission_budget_callback budget_callback, void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*), qstp_server_ready_callback ready_callback, void* ready_context)
 {
 	QSTP_ASSERT(source != NULL);
 	QSTP_ASSERT(address != NULL);
@@ -913,41 +833,23 @@ qstp_errors qstp_server_start_ipv4_guarded(qsc_socket* source,
 	return qerr;
 }
 
-qstp_errors qstp_server_start_ipv6(qsc_socket* source,
-	const qsc_ipinfo_ipv6_address* address,
-	uint16_t port,
-	const qstp_server_signature_key* kset,
-	qstp_server_admission_callback admission_callback,
-	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
-	void (*disconnect_callback)(qstp_connection_state*))
+qstp_errors qstp_server_start_ipv6(qsc_socket* source, const qsc_ipinfo_ipv6_address* address, uint16_t port, const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback, void (*receive_callback)(qstp_connection_state*, const char*, size_t), void (*disconnect_callback)(qstp_connection_state*))
 {
 	return qstp_server_start_ipv6_ex(source, address, port, kset,
 		admission_callback, receive_callback, disconnect_callback, NULL, NULL);
 }
 
-qstp_errors qstp_server_start_ipv6_ex(qsc_socket* source,
-	const qsc_ipinfo_ipv6_address* address,
-	uint16_t port,
-	const qstp_server_signature_key* kset,
-	qstp_server_admission_callback admission_callback,
-	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
-	void (*disconnect_callback)(qstp_connection_state*),
-	qstp_server_ready_callback ready_callback,
-	void* ready_context)
+qstp_errors qstp_server_start_ipv6_ex(qsc_socket* source, const qsc_ipinfo_ipv6_address* address, uint16_t port, const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback, void (*receive_callback)(qstp_connection_state*, const char*, size_t), void (*disconnect_callback)(qstp_connection_state*),
+	qstp_server_ready_callback ready_callback, void* ready_context)
 {
 	return qstp_server_start_ipv6_guarded(source, address, port, kset, admission_callback, NULL, receive_callback, disconnect_callback, ready_callback, ready_context);
 }
 
-qstp_errors qstp_server_start_ipv6_guarded(qsc_socket* source,
-	const qsc_ipinfo_ipv6_address* address,
-	uint16_t port,
-	const qstp_server_signature_key* kset,
-	qstp_server_admission_callback admission_callback,
-	qstp_server_admission_budget_callback budget_callback,
-	void (*receive_callback)(qstp_connection_state*, const char*, size_t),
-	void (*disconnect_callback)(qstp_connection_state*),
-	qstp_server_ready_callback ready_callback,
-	void* ready_context)
+qstp_errors qstp_server_start_ipv6_guarded(qsc_socket* source, const qsc_ipinfo_ipv6_address* address, uint16_t port, const qstp_server_signature_key* kset,
+	qstp_server_admission_callback admission_callback, qstp_server_admission_budget_callback budget_callback, void (*receive_callback)(qstp_connection_state*, const char*, size_t),
+	void (*disconnect_callback)(qstp_connection_state*), qstp_server_ready_callback ready_callback, void* ready_context)
 {
 	QSTP_ASSERT(source != NULL);
 	QSTP_ASSERT(address != NULL);

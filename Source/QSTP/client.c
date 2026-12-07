@@ -1,54 +1,3 @@
-/* 2025-2026 Quantum Resistant Cryptographic Solutions Corporation
- * All Rights Reserved.
- *
- * NOTICE:
- * This software and all accompanying materials are the exclusive property of
- * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
- * and technical concepts contained herein are proprietary to QRCS and are
- * protected under applicable Canadian, U.S., and international copyright,
- * patent, and trade secret laws.
- *
- * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
- * - This software includes implementations of cryptographic primitives and
- *   algorithms that are standardized or in the public domain, such as AES
- *   and SHA-3, which are not proprietary to QRCS.
- * - This software also includes cryptographic primitives, constructions, and
- *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
- *   related components, which are proprietary to QRCS.
- * - All source code, implementations, protocol compositions, optimizations,
- *   parameter selections, and engineering work contained in this software are
- *   original works of QRCS and are protected under this license.
- *
- * LICENSE AND USE RESTRICTIONS:
- * - This software is licensed under the Quantum Resistant Cryptographic Solutions
- *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
- * - Permission is granted solely for non-commercial evaluation, academic research,
- *   cryptographic analysis, interoperability testing, and feasibility assessment.
- * - Commercial use, production deployment, commercial redistribution, or
- *   integration into products or services is strictly prohibited without a
- *   separate written license agreement executed with QRCS.
- * - Licensing and authorized distribution are solely at the discretion of QRCS.
- *
- * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
- * Portions of this software may include experimental, novel, or evolving
- * cryptographic designs. Use of this software is entirely at the user's risk.
- *
- * DISCLAIMER:
- * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
- * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
- * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
- * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
- *
- * FULL LICENSE:
- * This software is subject to the Quantum Resistant Cryptographic Solutions
- * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
- * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
- *
- * Written by: John G. Underhill
- * Contact: contact@qrcscorp.ca 
- */
-
 #include "client.h"
 #include "qstp.h"
 #include "kex.h"
@@ -170,7 +119,6 @@ bool qstp_receive_symmetric_ratchet_request(qstp_connection_state* cns, const qs
 	return res;
 }
 
-/** \cond */
 static void client_state_initialize(qstp_kex_client_state* kcs, qstp_connection_state* cns, const qstp_root_certificate* root, const qstp_server_certificate* cert)
 {
 	qstp_server_root_certificate_hash(kcs->schash, root, cert);
@@ -383,14 +331,8 @@ static qstp_errors client_run_callbacks(client_receiver_state* state, void (*sen
 	return err;
 }
 
-/** \endcond */
-
 /* Public Functions */
 
-/*! \brief Send an application-directed synchronous ratchet request.
- * \param cns: Active caller-owned connection; the application must quiesce traffic.
- * \return True on successful encryption, transmission and local ratchet update.
- */
 bool qstp_send_symmetric_ratchet_request(qstp_connection_state* cns)
 {
 	qsc_mutex guard;
@@ -406,6 +348,7 @@ bool qstp_send_symmetric_ratchet_request(qstp_connection_state* cns)
 	qsc_async_mutex_lock(guard);
 	res = qstp_send_symmetric_ratchet_request_transport(cns, NULL);
 	qsc_async_mutex_unlock(guard);
+
 	return res;
 }
 
@@ -472,11 +415,8 @@ bool qstp_send_symmetric_ratchet_request_transport(qstp_connection_state* cns, c
 	return res;
 }
 
-qstp_errors qstp_client_connect_ipv4(const qstp_root_certificate* root, 
-	const qstp_server_certificate* cert,
-	const qsc_ipinfo_ipv4_address* address, uint16_t port, 
-	void (*send_func)(qstp_connection_state*), 
-	void (*receive_callback)(qstp_connection_state*, const char*, size_t))
+qstp_errors qstp_client_connect_ipv4(const qstp_root_certificate* root, const qstp_server_certificate* cert, const qsc_ipinfo_ipv4_address* address, uint16_t port, 
+	void (*send_func)(qstp_connection_state*), void (*receive_callback)(qstp_connection_state*, const char*, size_t))
 {
 	QSTP_ASSERT(root != NULL);
 	QSTP_ASSERT(cert != NULL);
@@ -632,11 +572,8 @@ qstp_errors qstp_client_connect_ipv4(const qstp_root_certificate* root,
 	return qerr;
 }
 
-qstp_errors qstp_client_connect_ipv6(const qstp_root_certificate* root, 
-	const qstp_server_certificate* cert,
-	const qsc_ipinfo_ipv6_address* address, uint16_t port, 
-	void (*send_func)(qstp_connection_state*), 
-	void (*receive_callback)(qstp_connection_state*, const char*, size_t))
+qstp_errors qstp_client_connect_ipv6(const qstp_root_certificate* root, const qstp_server_certificate* cert, const qsc_ipinfo_ipv6_address* address, uint16_t port, 
+	void (*send_func)(qstp_connection_state*), void (*receive_callback)(qstp_connection_state*, const char*, size_t))
 {
 	QSTP_ASSERT(root != NULL);
 	QSTP_ASSERT(cert != NULL);
