@@ -10,8 +10,8 @@
 [![Security Policy](https://img.shields.io/badge/security-policy-blue)](https://github.com/QRCS-CORP/QSTP/security/policy)
 [![License: QRCS-PREL](https://img.shields.io/badge/License-QRCS--PREL-blue.svg)](License.txt)
 [![Language](https://img.shields.io/static/v1?label=Language&message=C&color=blue)](QSTP/qstp.h)
-[![GitHub release](https://img.shields.io/github/v/release/QRCS-CORP/QSTP)](https://github.com/QRCS-CORP/QSTP/releases)
-[![GitHub Last Commit](https://img.shields.io/github/last-commit/QRCS-CORP/QSTP.svg)](https://github.com/QRCS-CORP/QSTP/commits/main)
+[![GitHub release](https://img.shields.io/github/v/release/QRCS-CORP/QSTP?sort=date)](https://github.com/QRCS-CORP/QSTP/releases)
+[![GitHub Last Commit](https://img.shields.io/github/last-commit/QRCS-CORP/QSTP/main)](https://github.com/QRCS-CORP/QSTP/commits/main)
 [![Custom: Standard](https://img.shields.io/static/v1?label=Coding%20Standard&message=MISRA--aligned&color=blue)](https://qrcscorp.ca/technology/qstp.html)
 [![Custom: Target](https://img.shields.io/static/v1?label=Target%20Industry&message=Financial/Defense&color=brightgreen)](https://qrcscorp.ca/technology/qstp.html)
 
