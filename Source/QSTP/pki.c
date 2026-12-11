@@ -51,8 +51,8 @@
 
 #include "pki.h"
 #include "acp.h"
-#include "mldsa.h"
-#include "slhdsa.h"
+#include "dilithium.h"
+#include "sphincsplus.h"
 #include "x509spki.h"
 #include "x509key.h"
 #include "fileutils.h"
@@ -583,7 +583,7 @@ static bool pki_file_output_distinct(const char* output, const char* first, cons
 static bool pki_software_sign(qstp_pki_scheme scheme, const uint8_t* input, size_t inputlen, uint8_t* signature, size_t* signaturelen, void* context)
 {
 	const qsc_x509_private_key* key;
-	uint8_t signedmsg[QSC_MLDSA87_SIGNATURE_SIZE + QSTP_PKI_REQUEST_SIZE] = { 0U };
+	uint8_t signedmsg[QSC_DILITHIUM87_SIGNATURE_SIZE + QSTP_PKI_REQUEST_SIZE] = { 0U };
 	size_t capacity;
 	size_t len;
 	size_t siglen;
@@ -599,22 +599,22 @@ static bool pki_software_sign(qstp_pki_scheme scheme, const uint8_t* input, size
 	if (key != NULL && inputlen == QSTP_PKI_REQUEST_SIZE && key->algorithm.publickey == QSC_X509_PUBLIC_KEY_ALGORITHM_ML_DSA)
 	{
 		if (scheme == qstp_pki_scheme_mldsa44 && key->algorithm.pqcparameter == QSC_X509_PQC_PARAMETER_SET_ML_DSA_44 &&
-			key->privatekeylen == QSC_MLDSA44_PRIVATEKEY_SIZE && capacity >= QSC_MLDSA44_SIGNATURE_SIZE)
+			key->privatekeylen == QSC_DILITHIUM44_PRIVATEKEY_SIZE && capacity >= QSC_DILITHIUM44_SIGNATURE_SIZE)
 		{
-			siglen = QSC_MLDSA44_SIGNATURE_SIZE;
-			res = qsc_mldsa44_sign(signedmsg, &len, input, inputlen, key->privatekey, qsc_acp_generate);
+			siglen = QSC_DILITHIUM44_SIGNATURE_SIZE;
+			res = qsc_dilithium44_sign(signedmsg, &len, input, inputlen, key->privatekey, qsc_acp_generate);
 		}
 		else if (scheme == qstp_pki_scheme_mldsa65 && key->algorithm.pqcparameter == QSC_X509_PQC_PARAMETER_SET_ML_DSA_65 &&
-			key->privatekeylen == QSC_MLDSA65_PRIVATEKEY_SIZE && capacity >= QSC_MLDSA65_SIGNATURE_SIZE)
+			key->privatekeylen == QSC_DILITHIUM65_PRIVATEKEY_SIZE && capacity >= QSC_DILITHIUM65_SIGNATURE_SIZE)
 		{
-			siglen = QSC_MLDSA65_SIGNATURE_SIZE;
-			res = qsc_mldsa65_sign(signedmsg, &len, input, inputlen, key->privatekey, qsc_acp_generate);
+			siglen = QSC_DILITHIUM65_SIGNATURE_SIZE;
+			res = qsc_dilithium65_sign(signedmsg, &len, input, inputlen, key->privatekey, qsc_acp_generate);
 		}
 		else if (scheme == qstp_pki_scheme_mldsa87 && key->algorithm.pqcparameter == QSC_X509_PQC_PARAMETER_SET_ML_DSA_87 &&
-			key->privatekeylen == QSC_MLDSA87_PRIVATEKEY_SIZE && capacity >= QSC_MLDSA87_SIGNATURE_SIZE)
+			key->privatekeylen == QSC_DILITHIUM87_PRIVATEKEY_SIZE && capacity >= QSC_DILITHIUM87_SIGNATURE_SIZE)
 		{
-			siglen = QSC_MLDSA87_SIGNATURE_SIZE;
-			res = qsc_mldsa87_sign(signedmsg, &len, input, inputlen, key->privatekey, qsc_acp_generate);
+			siglen = QSC_DILITHIUM87_SIGNATURE_SIZE;
+			res = qsc_dilithium87_sign(signedmsg, &len, input, inputlen, key->privatekey, qsc_acp_generate);
 		}
 
 		res = res && len == siglen + inputlen;
@@ -635,32 +635,32 @@ static bool pki_software_sign(qstp_pki_scheme scheme, const uint8_t* input, size
 			{
 				case qstp_pki_scheme_slhdsa_shake128s:
 				{
-					res = qsc_slhdsa_shake128s_sign(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
+					res = qsc_sphincsplus_shake128s_sign_detached(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
 					break;
 				}
 				case qstp_pki_scheme_slhdsa_shake128f:
 				{
-					res = qsc_slhdsa_shake128f_sign(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
+					res = qsc_sphincsplus_shake128f_sign_detached(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
 					break;
 				}
 				case qstp_pki_scheme_slhdsa_shake192s:
 				{
-					res = qsc_slhdsa_shake192s_sign(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
+					res = qsc_sphincsplus_shake192s_sign_detached(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
 					break;
 				}
 				case qstp_pki_scheme_slhdsa_shake192f:
 				{
-					res = qsc_slhdsa_shake192f_sign(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
+					res = qsc_sphincsplus_shake192f_sign_detached(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
 					break;
 				}
 				case qstp_pki_scheme_slhdsa_shake256s:
 				{
-					res = qsc_slhdsa_shake256s_sign(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
+					res = qsc_sphincsplus_shake256s_sign_detached(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
 					break;
 				}
 				case qstp_pki_scheme_slhdsa_shake256f:
 				{
-					res = qsc_slhdsa_shake256f_sign(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
+					res = qsc_sphincsplus_shake256f_sign_detached(signature, &len, input, inputlen, NULL, 0U, key->privatekey, qsc_acp_generate);
 					break;
 				}
 				default:

@@ -1,0 +1,16 @@
+Recorded GitHub CTest output excerpts (not new executions).
+
+windows-latest | job 146995047385
+2026-12-07T21:34:13.0191181Z 1/1 Test #1: qstp_native_smoke ................   Passed    4.23 sec
+2026-12-07T21:34:13.0270071Z 100% tests passed out of 1
+2026-12-07T21:34:13.0270337Z Total Test time (real) =   4.26 sec
+
+macos-latest | job 146995047802
+2026-12-07T21:34:05.6882530Z 1/1 Test #1: qstp_native_smoke ................   Passed    4.22 sec
+2026-12-07T21:34:05.6894790Z 100% tests passed out of 1
+2026-12-07T21:34:05.6896490Z Total Test time (real) =   4.22 sec
+
+ubuntu-latest | job 146995048109
+2026-12-07T21:34:47.2612895Z 1/1 Test #1: qstp_native_smoke ................   Passed    3.84 sec
+2026-12-07T21:34:47.2677048Z 100% tests passed out of 1
+2026-12-07T21:34:47.2677483Z Total Test time (real) =   3.88 sec

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "edition": "public",
+  "publication_status": "interim",
+  "ci": {
+    "commit": "be9cc0e6e8755f67ad5c9f7bea970f02169bee91",
+    "qsc_commit": "9f152147ba5cec62b443753dad9df3e1886da880",
+    "runs": [
+      47924206046,
+      47924206212
+    ],
+    "scope": "native smoke without external PKI fixtures; CodeQL workflow completion"
+  },
+  "historical": {
+    "baseline": "AP08B overlays + QSC(7)",
+    "raw_archives_available": false,
+    "current_commit_mapping": "OPEN"
+  },
+  "release_approval": false
+}
