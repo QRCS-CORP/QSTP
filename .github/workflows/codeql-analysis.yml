@@ -31,7 +31,7 @@ jobs:
       uses: actions/checkout@v5
       with:
         repository: QRCS-CORP/QSC
-        ref: 9f152147ba5cec62b443753dad9df3e1886da880
+        ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
         path: qsc-dependency
         persist-credentials: false
 
