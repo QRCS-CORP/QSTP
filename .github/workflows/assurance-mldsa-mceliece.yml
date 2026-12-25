@@ -41,7 +41,19 @@ jobs:
           sed 's/^#define QSTP_CONFIG_DILITHIUM_KYBER$/#define QSTP_CONFIG_DILITHIUM_MCELIECE/' \
             "$header" > "profile/$header"
           grep -Fxq '#define QSTP_CONFIG_DILITHIUM_MCELIECE' "profile/$header"
-          sha256sum "$header" "profile/$header" > evidence/headers.sha256
+          transport=Source/Tests/transport_test.c
+          if [[ "$MODE" == asan-ubsan-lsan ]]; then
+            sed -i 's/^#define QSTP_KEX_TIMEOUT 30000$/#define QSTP_KEX_TIMEOUT 180000/' "profile/$header"
+            sed -i 's/^#define TEST_LEGACY_TIMEOUT_MS 180000U$/#define TEST_LEGACY_TIMEOUT_MS 1200000U/' "profile/$transport"
+            grep -Fxq '#define QSTP_KEX_TIMEOUT 180000' "profile/$header"
+            grep -Fxq '#define TEST_LEGACY_TIMEOUT_MS 1200000U' "profile/$transport"
+          else
+            grep -Fxq '#define QSTP_KEX_TIMEOUT 30000' "profile/$header"
+            cmp "$transport" "profile/$transport"
+          fi
+          sha256sum "$header" "profile/$header" "$transport" "profile/$transport" > evidence/headers.sha256
+          grep -hE '^#define (QSTP_KEX_TIMEOUT|TEST_LEGACY_TIMEOUT_MS|TEST_WAIT_MS) ' \
+            "profile/$header" "profile/$transport" | tee evidence/deadlines.txt
           case "$KEM" in
             S3N4608T96) level=3 ;;
             S5N6688T128|S6N6960T119|S7N8192T128) level=5 ;;
@@ -87,6 +99,8 @@ jobs:
             fi
           }
           require_result "$expected"
+          require_result "[PASS] 01.04.006"
+          require_result "[PASS] 01.04.007"
           require_result "3/3 selected suites passed"
           require_result "[PASS] 99.01.999"
           echo "Verified $expected ($MODE), native suites only" | tee evidence/result.txt
