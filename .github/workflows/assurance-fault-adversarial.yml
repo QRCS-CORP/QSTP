@@ -1,0 +1,89 @@
+name: QSTP assurance - fault injection and adversarial regression
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: fault-injection
+            compiler: gcc
+          - profile: adversarial-native
+            compiler: clang
+    env:
+      PROFILE: ${{ matrix.profile }}
+      CC: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: qsc-dependency
+          persist-credentials: false
+      - name: Build native qualification profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          {
+            echo "$PROFILE $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT"
+            git rev-parse HEAD
+            git -C qsc-dependency rev-parse HEAD
+            uname -a
+            "$CC" --version
+            cmake --version
+          } > evidence/environment.txt
+          if [[ "$PROFILE" == fault-injection ]]; then
+            flags="-O1 -g -DQSTP_TEST_FAULT_INJECTION"
+            link="-Wl,--wrap=qsc_acp_generate,--wrap=qsc_dilithium_sign,--wrap=qsc_fileutils_copy_stream_to_file"
+          else
+            flags="-O2 -g -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fsanitize=undefined,bounds -fno-sanitize-recover=all"
+            link="-fsanitize=undefined,bounds"
+          fi
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+            "-DCMAKE_C_FLAGS=$flags" "-DCMAKE_EXE_LINKER_FLAGS=$link" \
+            "-DQSC_SOURCE_DIR=$GITHUB_WORKSPACE/qsc-dependency" \
+            -DBUILD_TESTING=ON 2>&1 | tee evidence/configure.log
+          cmake --build build --target QSTPTest --verbose 2>&1 | tee evidence/build.log
+      - name: Run native suites and require named verdicts
+        shell: bash
+        run: |
+          set -euo pipefail
+          ctest --test-dir build -R '^qstp_native_smoke$' --no-tests=error \
+            --timeout 900 --verbose 2>&1 | tee evidence/native.log
+          python3 - <<'PY' 2>&1 | tee evidence/verdicts.txt
+          import os, re
+          from pathlib import Path
+          log = Path("evidence/native.log").read_text(errors="replace")
+          verdicts = re.findall(r"\[PASS\]\s+(\d{2}\.\d{2}\.\d{3})\b", log)
+          expected = {"99.01.999"}
+          if os.environ["PROFILE"] == "fault-injection":
+              expected.update(f"01.03.{n:03}" for n in range(20, 30))
+          else:
+              expected.update(f"01.04.{n:03}" for n in range(1, 8))
+              expected.update(f"02.01.{n:03}" for n in range(1, 21))
+          missing = sorted(expected.difference(verdicts))
+          if missing:
+              raise SystemExit(f"Missing PASS verdicts: {missing}")
+          print("Required verdicts verified:", *sorted(expected))
+          PY
+      - name: Preserve logs without test credentials
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qstp-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
