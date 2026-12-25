@@ -1,0 +1,76 @@
+name: QSTP assurance - sanitizers and coverage
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [asan-ubsan-lsan, coverage]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: qsc-dependency
+          persist-credentials: false
+      - name: Configure and build
+        shell: bash
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          {
+            git rev-parse HEAD
+            git -C qsc-dependency rev-parse HEAD
+            gcc --version
+            cmake --version
+            uname -a
+          } > evidence/environment.txt
+          if [[ "$PROFILE" == asan-ubsan-lsan ]]; then
+            flags="-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all"
+          else
+            flags="-O0 -g --coverage"
+          fi
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=gcc "-DCMAKE_C_FLAGS=$flags" "-DCMAKE_EXE_LINKER_FLAGS=$flags" "-DQSC_SOURCE_DIR=$GITHUB_WORKSPACE/qsc-dependency" -DBUILD_TESTING=ON 2>&1 | tee evidence/configure.log
+          cmake --build build --verbose 2>&1 | tee evidence/build.log
+      - name: Execute registered native tests
+        shell: bash
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          ctest --test-dir build -N | tee evidence/test-inventory.txt
+          ctest --test-dir build --no-tests=error --output-on-failure --timeout 600 2>&1 | tee evidence/ctest.log
+      - name: Collect protocol coverage
+        if: ${{ always() && matrix.profile == 'coverage' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y lcov
+          lcov --capture --directory build --output-file evidence/all.info --rc branch_coverage=1
+          lcov --extract evidence/all.info "$GITHUB_WORKSPACE/Source/QSTP/*" --output-file evidence/qstp.info --rc branch_coverage=1
+          lcov --summary evidence/qstp.info --rc branch_coverage=1 2>&1 | tee evidence/coverage-summary.txt
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qstp-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            evidence/
+            build/Testing/Temporary/
+          if-no-files-found: error
+          retention-days: 90
