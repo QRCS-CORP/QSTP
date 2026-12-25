@@ -1,0 +1,100 @@
+name: QSTP assurance - ML-DSA and McEliece profiles
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualification:
+    name: McEliece ${{ matrix.kem }} / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        kem: [S3N4608T96, S5N6688T128, S6N6960T119, S7N8192T128]
+        mode: [native, asan-ubsan-lsan]
+    env:
+      KEM: ${{ matrix.kem }}
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: qsc-dependency
+          persist-credentials: false
+      - name: Build matching QSC and QSTP profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          mkdir profile
+          git archive HEAD | tar -x -C profile
+          header=Source/QSTP/qstp.h
+          grep -Fxq '#define QSTP_CONFIG_DILITHIUM_KYBER' "$header"
+          sed 's/^#define QSTP_CONFIG_DILITHIUM_KYBER$/#define QSTP_CONFIG_DILITHIUM_MCELIECE/' \
+            "$header" > "profile/$header"
+          grep -Fxq '#define QSTP_CONFIG_DILITHIUM_MCELIECE' "profile/$header"
+          sha256sum "$header" "profile/$header" > evidence/headers.sha256
+          case "$KEM" in
+            S3N4608T96) level=3 ;;
+            S5N6688T128|S6N6960T119|S7N8192T128) level=5 ;;
+            *) exit 1 ;;
+          esac
+          echo "EXPECTED=dilithium-s${level}_mceliece-s${KEM:1:1}_rcs-256_sha3-256" >> "$GITHUB_ENV"
+          flags="-DQSC_TLS_SECURITY_CLASS_${level} -DQSC_MCELIECE_${KEM}"
+          if [[ "$MODE" == native ]]; then
+            flags="$flags -O2 -g"
+          else
+            flags="$flags -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all"
+          fi
+          {
+            echo "Run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            echo "$KEM $MODE $flags"
+            git rev-parse HEAD
+            git -C qsc-dependency rev-parse HEAD
+            uname -a
+            gcc-13 --version
+            cmake --version
+            ninja --version
+          } | tee evidence/environment.txt
+          cmake -S profile -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 \
+            -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=$flags" \
+            "-DQSC_SOURCE_DIR=$GITHUB_WORKSPACE/qsc-dependency" \
+            -DBUILD_TESTING=ON 2>&1 | tee evidence/configure.log
+          cmake --build build --target QSTPTest --verbose 2>&1 | tee evidence/build.log
+      - name: Verify protocol profile and all three native suites
+        shell: bash
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          ulimit -S -s 65536
+          expected="$EXPECTED"
+          ctest --test-dir build -R '^qstp_native_smoke$' --verbose \
+            --no-tests=error --timeout 1500 2>&1 | tee evidence/ctest.log
+          require_result() {
+            if ! grep -Fq -- "$1" evidence/ctest.log; then
+              echo "::error::Missing expected output $1"
+              exit 1
+            fi
+          }
+          require_result "$expected"
+          require_result "3/3 selected suites passed"
+          require_result "[PASS] 99.01.999"
+          echo "Verified $expected ($MODE), native suites only" | tee evidence/result.txt
+      - name: Retain build and qualification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qstp-mceliece-${{ matrix.kem }}-${{ matrix.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
