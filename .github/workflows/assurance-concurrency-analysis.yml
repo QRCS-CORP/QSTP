@@ -1,0 +1,114 @@
+name: QSTP assurance - concurrency and static analysis
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  thread-sanitizer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: qsc-dependency
+          persist-credentials: false
+      - name: Build instrumented native suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; git -C qsc-dependency rev-parse HEAD; gcc --version; uname -a; } > evidence/environment.txt
+          flags="-O1 -g -fno-omit-frame-pointer -fsanitize=thread"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=gcc "-DCMAKE_C_FLAGS=$flags" "-DCMAKE_EXE_LINKER_FLAGS=$flags" "-DQSC_SOURCE_DIR=$GITHUB_WORKSPACE/qsc-dependency" -DBUILD_TESTING=ON 2>&1 | tee evidence/configure.log
+          cmake --build build --verbose 2>&1 | tee evidence/build.log
+      - name: Run native concurrency qualification
+        shell: bash
+        env:
+          TSAN_OPTIONS: halt_on_error=1:exitcode=66
+        run: |
+          set -euo pipefail
+          ctest --test-dir build -N | tee evidence/test-inventory.txt
+          ctest --test-dir build --no-tests=error --output-on-failure --timeout 600 2>&1 | tee evidence/ctest.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qstp-tsan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            evidence/
+            build/Testing/Temporary/
+          if-no-files-found: error
+          retention-days: 90
+
+  clang-analyzer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: qsc-dependency
+          persist-credentials: false
+      - name: Install analyzer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 clang-tools-18
+      - name: Analyze production translation units
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; git -C qsc-dependency rev-parse HEAD; clang-18 --version; uname -a; } > evidence/environment.txt
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang-18 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON "-DQSC_SOURCE_DIR=$GITHUB_WORKSPACE/qsc-dependency" 2>&1 | tee evidence/configure.log
+          cp build/compile_commands.json evidence/
+          python3 - <<'PY' 2>&1 | tee evidence/analyzer.log
+          import json, pathlib, shlex, subprocess
+          root = pathlib.Path.cwd()
+          source = root / "Source" / "QSTP"
+          entries = json.loads((root / "build/compile_commands.json").read_text())
+          selected = []
+          for entry in entries:
+              path = pathlib.Path(entry["directory"], entry["file"]).resolve()
+              if path.is_relative_to(source) and path.suffix == ".c":
+                  selected.append((entry, path))
+          if not selected:
+              raise SystemExit("No production translation units selected")
+          failed = False
+          for entry, path in selected:
+              args = entry.get("arguments") or shlex.split(entry["command"])
+              filtered = []
+              i = 1
+              while i < len(args):
+                  arg = args[i]
+                  if arg in ("-o", "-MF", "-MT", "-MQ"):
+                      i += 2
+                      continue
+                  if arg not in ("-c", "-MD", "-MMD", "-MP"):
+                      filtered.append(arg)
+                  i += 1
+              print("Analyzing", path, flush=True)
+              result = subprocess.run(["clang-18", "--analyze", "-Xanalyzer", "-analyzer-output=text", "-Werror", *filtered], cwd=entry["directory"])
+              failed |= result.returncode != 0
+          print("Analyzed translation units:", len(selected), flush=True)
+          raise SystemExit(int(failed))
+          PY
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qstp-clang-analyzer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
