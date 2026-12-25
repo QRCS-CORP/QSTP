@@ -2,6 +2,12 @@ name: QSTP assurance - sanitizers and coverage
 
 on:
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Qualification profile
+        type: choice
+        options: [all, coverage, asan-ubsan-lsan]
+        default: coverage
 
 permissions:
   contents: read
@@ -13,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [asan-ubsan-lsan, coverage]
+        profile: ${{ fromJSON(inputs.profile == 'all' && '["asan-ubsan-lsan","coverage"]' || format('["{0}"]', inputs.profile)) }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -41,7 +47,7 @@ jobs:
           if [[ "$PROFILE" == asan-ubsan-lsan ]]; then
             flags="-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all"
           else
-            flags="-O0 -g --coverage"
+            flags="-O0 -g --coverage -fprofile-update=atomic"
           fi
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=gcc "-DCMAKE_C_FLAGS=$flags" "-DCMAKE_EXE_LINKER_FLAGS=$flags" "-DQSC_SOURCE_DIR=$GITHUB_WORKSPACE/qsc-dependency" -DBUILD_TESTING=ON 2>&1 | tee evidence/configure.log
           cmake --build build --verbose 2>&1 | tee evidence/build.log
