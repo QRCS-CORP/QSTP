@@ -95,7 +95,7 @@
       <Filter>Header Files</Filter>
     </ClInclude>
 
-    <None Include="QSTPTest-README.md">
+    <None Include="..\..\Assurance\Tests\README.md">
       <Filter>Standalone Diagnostics</Filter>
     </None>
   </ItemGroup>

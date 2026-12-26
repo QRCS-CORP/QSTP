@@ -166,7 +166,7 @@
   </ItemGroup>
   <ItemGroup>
 
-    <None Include="QSTPTest-README.md" />
+    <None Include="..\..\Assurance\Tests\README.md" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(QscSourceDir)\QSC.vcxproj" Condition="'$(Platform)'=='x64'">

@@ -25,6 +25,14 @@
       51724616902,
       51724616880
     ],
-    "disposition": "native_build_and_codeql_execution_verified"
+    "disposition": "engineering_review_closed_on_verified_evidence",
+    "campaign": "QPA-QSTP-02",
+    "closure_date": "2026-12-25",
+    "closure_parent": "de2ce09667c1b4a87b400d9efd9f1ef32eb5cb33",
+    "tested_commit": "24ce17aa851cebe7440c6af9d9c58a855c9234a1",
+    "native_jobs_passed": 3,
+    "native_ctest_targets_passed": 3,
+    "codeql_jobs_completed": 3,
+    "closure_scope": "Distribution and documentation only; executable qualification inputs unchanged; supplemental assurance remains separate."
   }
 }
