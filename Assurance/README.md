@@ -14,6 +14,10 @@ This directory records implementation qualification for the public Quantum Secur
 | [AP08B/AP08C summary](Results/AP08-REPORTED.csv) | Later QSC(7) public profile qualification | Historical stage reports; raw records pending recovery |
 | [Evidence manifest](MANIFEST.json) | Baselines and coverage | Machine-readable |
 
+## Integrated engineering qualification
+
+See the [engineering review](EngineeringReview.md) for the current native build, CodeQL execution and source reconciliation.
+
 ## Recorded results
 
 The public GitHub commit `be9cc0e6e8755f67ad5c9f7bea970f02169bee91` passed its native smoke test on Windows, macOS and Ubuntu (one CTest target each). The three CodeQL jobs completed successfully. This establishes workflow completion, not a finding-free security audit. The dependency checkout was pinned to `9f152147ba5cec62b443753dad9df3e1886da880`. Optional PKI fixtures were not configured by the Build workflow.

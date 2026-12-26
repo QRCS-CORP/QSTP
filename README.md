@@ -9,7 +9,7 @@
 [![Documentation](https://img.shields.io/badge/docs-QRCS%20publications-brightgreen)](https://qrcscorp.ca/documents/specification/qstp_specification.pdf)
 [![Security Policy](https://img.shields.io/badge/security-policy-blue)](https://github.com/QRCS-CORP/QSTP/security/policy)
 [![License: QRCS-PREL](https://img.shields.io/badge/License-QRCS--PREL-blue.svg)](License.txt)
-[![Language](https://img.shields.io/static/v1?label=Language&message=C&color=blue)](QSTP/qstp.h)
+[![Language](https://img.shields.io/static/v1?label=Language&message=C&color=blue)](Source/QSTP/qstp.h)
 [![GitHub release](https://img.shields.io/github/v/release/QRCS-CORP/QSTP?sort=date)](https://github.com/QRCS-CORP/QSTP/releases)
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/QRCS-CORP/QSTP/main)](https://github.com/QRCS-CORP/QSTP/commits/main)
 [![Custom: Standard](https://img.shields.io/static/v1?label=Coding%20Standard&message=MISRA--aligned&color=blue)](https://qrcscorp.ca/technology/qstp.html)
@@ -37,7 +37,7 @@
 | **Reference applications** | Standalone Root, Client and Server applications, secure echo, multi-client communication, request/response, binary file transfer, authenticated key ratcheting and certificate rollover examples. |
 | **Qualification and developer resources** | SDK API documentation, integration and operational guides, wrapper references, test suites, interoperability evidence, security/lifecycle tests and build/package instructions. |
 
-The standalone **Root, Client and Server example applications are no longer part of the public QSTP repository**. They and the SDK-specific API/ABI, wrappers, tools and sample projects are provided in the private **QSTP Enterprise** repository. The `QSTP/client.c`, `QSTP/root.c` and `QSTP/server.c` files in this public repository are **native library components**, not the removed standalone applications.
+The standalone **Root, Client and Server example applications are no longer part of the public QSTP repository**. They and the SDK-specific API/ABI, wrappers, tools and sample projects are provided in the private **QSTP Enterprise** repository. The `Source/QSTP/client.c`, `Source/QSTP/root.c` and `Source/QSTP/server.c` files in this public repository are **native library components**, not the removed standalone applications.
 
 For **commercial licensing, enterprise integration and QSTP Enterprise SDK information**, visit the [QSTP product and licensing page](https://qrcscorp.ca/technology/qstp.html) or contact [licensing@qrcscorp.ca](mailto:licensing@qrcscorp.ca).
 
@@ -110,7 +110,7 @@ The current public implementation uses **RCS (Rijndael Cryptographic Stream)** a
 
 RCS uses a 256-bit Rijndael-derived state and a modified key schedule, with authenticated transport processing through QSC. The precise algorithm strength and authentication configuration are determined by the paired build.
 
-AES-256-GCM was described as a transport alternative in earlier publications. It is **not an enabled QSTP transport option in this archive**: `QSTP/qstp.h` rejects configurations that omit `QSTP_USE_RCS_ENCRYPTION`. This distinction avoids advertising an unsupported mode.
+AES-256-GCM was described as a transport alternative in earlier publications. It is **not an enabled QSTP transport option in this archive**: `Source/QSTP/qstp.h` rejects configurations that omit `QSTP_USE_RCS_ENCRYPTION`. This distinction avoids advertising an unsupported mode.
 
 ### Hash and Key Derivation
 
@@ -269,7 +269,19 @@ The six optional fixture paths must identify **existing, disposable test credent
 
 ### macOS / Linux (Clang or GCC)
 
-The protocol core is written in portable C and uses platform services from QSC. Build with a compatible QSC library for the target operating system and ISA, and compile the matching QSTP library files. The supplied public archive contains Visual Studio projects; do not assume that older Eclipse/CMake projects and workflows targeting the removed standalone applications remain valid. Establish a clean build/test record on each supported target before advertising it as qualified.
+The repository-root CMake project builds the native public test runner on Linux, macOS and Windows. The hosted build uses the matching QSC revision `1a84e4d21b39bca680b08a7ce67c4ed185c7426b`.
+
+From the repository root (POSIX shell; adapt paths for a Windows developer prompt):
+
+```sh
+git clone https://github.com/QRCS-CORP/QSC.git qsc-dependency
+git -C qsc-dependency checkout 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_SOURCE_DIR="$PWD/qsc-dependency"
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+See the [engineering review](Assurance/EngineeringReview.md) and [assurance evidence](Assurance/README.md) for the tested scope.
 
 The following compiler flags are examples of **x86/x64 build-target capabilities**, not a requirement or guarantee for every QSTP build. Choose flags supported by the physical CPU and the corresponding QSC configuration.
 

@@ -16,5 +16,15 @@
     "raw_archives_available": false,
     "current_commit_mapping": "OPEN"
   },
-  "release_approval": false
+  "release_approval": false,
+  "engineering_review": {
+    "reviewed_commit": "99bc2d7cca3d795b75705dd3b78f11e15aa8f6b9",
+    "record": "EngineeringReview.md",
+    "qsc_commit": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "hosted_runs": [
+      51724616902,
+      51724616880
+    ],
+    "disposition": "native_build_and_codeql_execution_verified"
+  }
 }
