@@ -80,7 +80,11 @@
         160242755478,
         160242755810
       ],
-      "ap08b_log": "public-03-run.log"
+      "ap08b_log": "public-03-run.log",
+      "maintenance_job_ids": [
+        162246113872,
+        162246114124
+      ]
     },
     {
       "id": 4,
@@ -368,5 +372,10 @@
       "native_job_ids": [],
       "ap08b_log": "public-27-run.log"
     }
-  ]
+  ],
+  "maintenance": {
+    "source_commit": "8c5b8f22575f11c081829a22d08b344fec7ddaba",
+    "evidence": "campaign.json#/jobs",
+    "scope": "ID 03 only. The seven earlier observed labels retain their original job IDs and configurations. Selector values and protocol strings are unchanged."
+  }
 }

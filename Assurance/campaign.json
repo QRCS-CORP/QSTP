@@ -16,7 +16,7 @@
     "PA-04": "not_started",
     "PA-05": "blocked"
   },
-  "stage_note": "Profile inventory and compatibility mapping reconciled. Engineering items 04–06 remain open in the findings record. Existing job evidence, source inputs and approval boundaries are unchanged.",
+  "stage_note": "Six scoped engineering items reconciled. Broader source, design, analytical and execution readiness requirements remain open. The retained five-run comparison and the two-platform maintenance check have separate baselines.",
   "review_method": "Internal AI-assisted interface, source change and documentary review with a separate evidence cross-check. No independent auditor opinion.",
   "register_references": {
     "SOURCE": "SourceReview.md",
@@ -548,24 +548,32 @@
         "FILES"
       ],
       "reuse_decision": "inherited",
-      "change_impact": "Source continuity only within the recorded scope.",
+      "change_impact": "See maintenance and jobs for the targeted default-profile evidence. Other conclusions retain their recorded source boundaries.",
       "residual_gap": "This record covers the public CMake harness only.",
-      "analytical_disposition": "pending"
+      "analytical_disposition": "pending",
+      "maintenance_job_ids": [
+        162246113872,
+        162246114124,
+        162247302951
+      ]
     },
     {
       "property_id": "QSTP-SR-15",
       "requirement_id": "SR-15",
       "scope": "Coding-standard conformity and authorized license notices",
       "applicable": true,
-      "rationale": "The file inventory records notice presence and source contract observations.",
+      "rationale": "Baseline notices and diagnostic observations are preserved. The maintenance inventory verifies notices on 20 files and the four-unit check covers the recorded stores.",
       "evidence_ids": [
         "FILES",
         "SOURCE"
       ],
       "reuse_decision": "inspection",
-      "change_impact": "Source continuity only within the recorded scope.",
-      "residual_gap": "See QSTP-04 and QSTP-05. Full coding-standard signoff is open.",
-      "analytical_disposition": "pending"
+      "change_impact": "See maintenance and jobs for the targeted default-profile evidence. Other conclusions retain their recorded source boundaries.",
+      "residual_gap": "The scoped corrections do not complete full coding-standard review.",
+      "analytical_disposition": "pending",
+      "maintenance_job_ids": [
+        162247302951
+      ]
     },
     {
       "property_id": "QSTP-AT-01",
@@ -577,9 +585,14 @@
         "NATIVE"
       ],
       "reuse_decision": "inherited",
-      "change_impact": "Source continuity only within the recorded scope.",
+      "change_impact": "See maintenance and jobs for the targeted default-profile evidence. Other conclusions retain their recorded source boundaries.",
       "residual_gap": "Limited to observed profiles and named cases.",
-      "analytical_disposition": "pending"
+      "analytical_disposition": "pending",
+      "maintenance_job_ids": [
+        162246113872,
+        162246114124,
+        162247302951
+      ]
     },
     {
       "property_id": "QSTP-AT-02",
@@ -691,9 +704,14 @@
         "NATIVE"
       ],
       "reuse_decision": "inherited",
-      "change_impact": "Source continuity only within the recorded scope.",
+      "change_impact": "See maintenance and jobs for the targeted default-profile evidence. Other conclusions retain their recorded source boundaries.",
       "residual_gap": "Limited to the logged native transport cases.",
-      "analytical_disposition": "pending"
+      "analytical_disposition": "pending",
+      "maintenance_job_ids": [
+        162246113872,
+        162246114124,
+        162247302951
+      ]
     },
     {
       "property_id": "QSTP-AT-10",
@@ -747,9 +765,14 @@
         "NATIVE"
       ],
       "reuse_decision": "inherited",
-      "change_impact": "Source continuity only within the recorded scope.",
+      "change_impact": "See maintenance and jobs for the targeted default-profile evidence. Other conclusions retain their recorded source boundaries.",
       "residual_gap": "No current rollback or external provisioning disposition.",
-      "analytical_disposition": "pending"
+      "analytical_disposition": "pending",
+      "maintenance_job_ids": [
+        162246113872,
+        162246114124,
+        162247302951
+      ]
     },
     {
       "property_id": "QSTP-AT-14",
@@ -1083,9 +1106,137 @@
     }
   ],
   "property_rule": "An evidence reference establishes context or a scoped observation. Only a separate accepted disposition would close a requirement.",
-  "jobs": [],
-  "new_dispatches": 0,
-  "execution_policy": "Public QSTP only. No jobs scheduled by this publication.",
+  "jobs": [
+    {
+      "run_id": 52447766250,
+      "job_id": 162246113872,
+      "run_attempt": 1,
+      "head_sha": "8c5b8f22575f11c081829a22d08b344fec7ddaba",
+      "job_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52447766250/job/162246113872",
+      "name": "Native maintenance (ubuntu-24.04)",
+      "conclusion": "failure",
+      "started_at": "2026-12-29T04:19:21Z",
+      "completed_at": "2026-12-29T04:19:47Z",
+      "artifact_id": 18113308335,
+      "archive": "Results/PA02/18113308335.zip",
+      "size_in_bytes": 11008,
+      "digest": "sha256:16eb3c33310d779604f34c4937d2d03117506080ed854ae1e1e9156192099668",
+      "workflow": "https://github.com/QRCS-CORP/QSTP/blob/8c5b8f22575f11c081829a22d08b344fec7ddaba/.github/workflows/pa02-native.yml",
+      "property_ids": [
+        "QSTP-SR-14",
+        "QSTP-AT-01",
+        "QSTP-AT-09",
+        "QSTP-AT-13"
+      ],
+      "profile_id": 3,
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39 x86_64",
+      "compiler": "Clang 18.1.3",
+      "build_type": "Debug",
+      "timeout_minutes": 20,
+      "configure_count": 2,
+      "checkout_root_retained": true,
+      "ctest": "qstp_native_smoke",
+      "ctest_verdict": "passed",
+      "suite_ids": [
+        "01.03",
+        "01.04",
+        "02.01"
+      ],
+      "suite_pass": 3,
+      "leaf_pass": 48,
+      "posix_only_excluded": [],
+      "offline_pki": "skipped_no_fixtures",
+      "workflow_failure": "The original parser matched the literal [FAIL] inside an informational footer after successful CTest completion.",
+      "verified_by": 162247302951
+    },
+    {
+      "run_id": 52447766250,
+      "job_id": 162246114124,
+      "run_attempt": 1,
+      "head_sha": "8c5b8f22575f11c081829a22d08b344fec7ddaba",
+      "job_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52447766250/job/162246114124",
+      "name": "Native maintenance (windows-2022)",
+      "conclusion": "failure",
+      "started_at": "2026-12-29T04:19:21Z",
+      "completed_at": "2026-12-29T04:20:41Z",
+      "artifact_id": 18113747032,
+      "archive": "Results/PA02/18113747032.zip",
+      "size_in_bytes": 11523,
+      "digest": "sha256:376d68ffe4ec97fa97e8df37d119d89795e66abe72638822c260c5251877642e",
+      "workflow": "https://github.com/QRCS-CORP/QSTP/blob/8c5b8f22575f11c081829a22d08b344fec7ddaba/.github/workflows/pa02-native.yml",
+      "property_ids": [
+        "QSTP-SR-14",
+        "QSTP-AT-01",
+        "QSTP-AT-09",
+        "QSTP-AT-13"
+      ],
+      "profile_id": 3,
+      "platform": "Windows-2022Server-10.0.20348-SP0 AMD64",
+      "compiler": "MSVC 19.44.35230.0",
+      "build_type": "Release",
+      "timeout_minutes": 20,
+      "configure_count": 2,
+      "checkout_root_retained": true,
+      "ctest": "qstp_native_smoke",
+      "ctest_verdict": "passed",
+      "suite_ids": [
+        "01.03",
+        "01.04",
+        "02.01"
+      ],
+      "suite_pass": 3,
+      "leaf_pass": 46,
+      "posix_only_excluded": [
+        "01.03.008",
+        "01.03.009"
+      ],
+      "offline_pki": "skipped_no_fixtures",
+      "workflow_failure": "The original parser matched the literal [FAIL] inside an informational footer after successful CTest completion.",
+      "verified_by": 162247302951
+    },
+    {
+      "run_id": 52448127650,
+      "job_id": 162247302951,
+      "run_attempt": 1,
+      "head_sha": "e6eea20ccdb7d870b30fa7998c10fa5d0cd1695b",
+      "job_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52448127650/job/162247302951",
+      "name": "Verify both native logs and finish the four-unit Clang check",
+      "conclusion": "success",
+      "started_at": "2026-12-29T04:22:08Z",
+      "completed_at": "2026-12-29T04:22:37Z",
+      "artifact_id": 18115030134,
+      "archive": "Results/PA02/18115030134.zip",
+      "size_in_bytes": 5913,
+      "digest": "sha256:6eff60f2b53546279e2582dd711124c635e8119e02031afd27ba3f48b75a36cc",
+      "workflow": "https://github.com/QRCS-CORP/QSTP/blob/e6eea20ccdb7d870b30fa7998c10fa5d0cd1695b/.github/workflows/pa02-native.yml",
+      "property_ids": [
+        "QSTP-SR-14",
+        "QSTP-SR-15",
+        "QSTP-AT-01",
+        "QSTP-AT-09",
+        "QSTP-AT-13"
+      ],
+      "action": "Verify the two saved native logs and complete the outstanding diagnostic check without repeating native execution.",
+      "verified_job_ids": [
+        162246113872,
+        162246114124
+      ],
+      "timeout_minutes": 10,
+      "checker": "clang-analyzer-deadcode.DeadStores",
+      "tool": "clang-tidy 18.1.3",
+      "units": [
+        "kex.c",
+        "qstp.c",
+        "root.c",
+        "server.c"
+      ],
+      "dead_store_diagnostics": 0,
+      "compile_database_equal_to_job": 162246113872,
+      "verdict": "passed"
+    }
+  ],
+  "new_dispatches": 2,
+  "execution_policy": "Public QSTP only. One targeted run and one evidence verification run. No automatic rerun of completed product tests.",
   "recovered_run_ids": [
     51724099012,
     51724709643,
@@ -1113,7 +1264,7 @@
     },
     {
       "discipline": "Source review",
-      "basis": "Interface and change review completed. Full source security dispositions, notices and production logger evidence remain open."
+      "basis": "Wider source security dispositions and production logger evidence remain open. The six scoped engineering findings are reconciled."
     },
     {
       "discipline": "Native behavior",
@@ -1129,7 +1280,7 @@
     },
     {
       "discipline": "Static analysis",
-      "basis": "Clang diagnostics classified. CodeQL findings disposition remains open."
+      "basis": "Fifteen recorded dead stores addressed. Broader analysis and CodeQL disposition remain open."
     },
     {
       "discipline": "Coverage",
@@ -1161,7 +1312,7 @@
     },
     {
       "discipline": "Platforms and interoperation",
-      "basis": "Three native smoke platforms. Independent endpoint evidence for this public baseline remains open."
+      "basis": "Three earlier native smoke platforms. Maintenance verified on Ubuntu and Windows. Independent endpoint interoperability remains open."
     },
     {
       "discipline": "QSC inheritance",
@@ -1169,7 +1320,7 @@
     },
     {
       "discipline": "Findings and acceptance",
-      "basis": "Source decisions, outstanding analytical dispositions and owner acceptance remain open."
+      "basis": "Outstanding analytical dispositions and owner acceptance remain open."
     }
   ],
   "acceptance": {
@@ -1185,8 +1336,77 @@
     "QSTP-01": "inventory_reconciled",
     "QSTP-02": "compatibility_name_retained",
     "QSTP-03": "overview_corrected",
-    "QSTP-04": "open_source_and_notices",
-    "QSTP-05": "open_diagnostics_classified",
-    "QSTP-06": "guidance_corrected_cache_open"
+    "QSTP-04": "notices_documentation_and_prototype_corrected",
+    "QSTP-05": "corrected_verified_four_units",
+    "QSTP-06": "checkout_cache_corrected_verified_two_platforms"
+  },
+  "maintenance": {
+    "source_commit": "8c5b8f22575f11c081829a22d08b344fec7ddaba",
+    "verification_commit": "e6eea20ccdb7d870b30fa7998c10fa5d0cd1695b",
+    "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "baseline_reference": "baseline.public_commit",
+    "workflow_event": "push",
+    "rationale": "Verify QSTP-04 through QSTP-06 using the existing default native target, repeat CMake configuration without resupplying the path and check the four units affected by the retained diagnostics.",
+    "impact": "No algorithm, wire ID, profile string, public API, ABI, fixture, test or dependency changes. Seven notices, header guidance, a debug prototype, redundant assignments and the QSC source checkout cache were corrected.",
+    "reconciliation": "Apply the listed source replacements to the 20-file baseline inventory. The two native archives contain identical 33-entry Git input inventories. Original test records retain their own source and configuration.",
+    "changed_native_files": {
+      "Source/QSTP/client.c": {
+        "git_blob": "ade68bb61978be86eebf824c3cd0f1a04f314086",
+        "sha256": "29ea89a75fc3df24245cb3bd362cfdd4b51c004bf31a771223ab96b303304f69",
+        "lines": 775
+      },
+      "Source/QSTP/connections.c": {
+        "git_blob": "40253c7b9b208d2d11fa46dbc245a1918636ac3e",
+        "sha256": "40e12796e88b114cb33fc98f4e371b4db8833401da7c77603e6bc01c870a112d",
+        "lines": 346
+      },
+      "Source/QSTP/doxymain.h": {
+        "git_blob": "dc2e607374b65580db6bf8121c07769f5830be64",
+        "sha256": "1b468ecfa704f81d231e7a124bb5f383ed1721907bf5ca5e2ef9c9075b91ddad",
+        "lines": 115
+      },
+      "Source/QSTP/kex.c": {
+        "git_blob": "111f0d17f0e76051afbca73f03cdcd0e2b14b450",
+        "sha256": "2df0ff9ec5ff74e75607b7acce34c59a11cc902209cd54144a67943be8fe136d",
+        "lines": 1039
+      },
+      "Source/QSTP/logger.c": {
+        "git_blob": "c1b901b93828047b7a73354bdd724f05cda017da",
+        "sha256": "9e7cf14aa3a6084d2b527b3f8eb50f65640391a4e7c457102fe5a49416153c96",
+        "lines": 380
+      },
+      "Source/QSTP/qstp.c": {
+        "git_blob": "78a4884468f60d10eeaa13d284cd006fb75a03a1",
+        "sha256": "5bd03336782129ddf42a4eca1f7eba1e23fe6aedeb80f795cd6bfb8074b366e8",
+        "lines": 3807
+      },
+      "Source/QSTP/qstp.h": {
+        "git_blob": "92077ac6b0de0605542dfd2a895c3f003a158868",
+        "sha256": "ce1a71d958defe5d136d52198e04f0663ed97fb0cf8a65f4ad3a215688bf215c",
+        "lines": 1932
+      },
+      "Source/QSTP/root.c": {
+        "git_blob": "0fc804268e9b824d719045a1d3620f7b0baacc0e",
+        "sha256": "6e0bcf2ba532900d11658e9c0e4287c44f263804b96f403320543cebe73d2643",
+        "lines": 362
+      },
+      "Source/QSTP/root.h": {
+        "git_blob": "eabe23bb18fcf296cebb7536f76e22c14afb5d54",
+        "sha256": "ddf43772b05579ca407a2abc3706244c2154a8242f7419284543ab46e39163c6",
+        "lines": 192
+      },
+      "Source/QSTP/server.c": {
+        "git_blob": "aa84b3649d92377d5c99c3dfc7ae420aafb12ff0",
+        "sha256": "d50a431f059cc544d4c6ce3ab611bb27e604a70e54d8a13c1a0062b01adc6c5a",
+        "lines": 1008
+      }
+    },
+    "cmake_git_blob": "48fe3b45c44d1bc6820f8809eabc444bc47ce30f",
+    "native_files_with_notices": 20,
+    "native_invocations": 2,
+    "native_suite_pass_instances": 6,
+    "native_leaf_pass_instances": 94,
+    "native_distinct_leaf_ids": 48,
+    "scope_limit": "Default profile only. No current alternate, offline PKI, production logger, macOS, sanitizer, coverage or broad analysis rerun."
   }
 }

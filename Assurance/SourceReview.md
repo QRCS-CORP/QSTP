@@ -1,8 +1,8 @@
 # QSTP native source and design review
 
-**Review date** 28 December 2026 · [Public source](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8/Source/QSTP) · [File and function inventory](source-inventory.json)
+**Review date** 28 December 2026 · [Original comparison](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8/Source/QSTP) · [File and function inventory](source-inventory.json)
 
-The 20 public C and header blobs match the December 11 implementation. The comparison uses the public Git history, the CMake compilation list and the archived workflow inputs. Build flags and resulting binaries require separate comparison.
+The [maintenance source](https://github.com/QRCS-CORP/QSTP/tree/8c5b8f22575f11c081829a22d08b344fec7ddaba/Source/QSTP) changes ten of the 20 C and header files. The original comparison matched the December 11 implementation. See [maintenance verification](#maintenance-verification) for the current inputs. The comparison uses the public Git history, the CMake compilation list and the archived workflow inputs. Build flags and resulting binaries require separate comparison.
 
 The inventory covers eight implementations and twelve headers. A lexical cross-check found definitions for all 153 declared function names. The 222 definition names include internal helpers and conditional code. Public test sources call 58 implementation names directly, including code behind optional fixtures. That count is independent of the 58 distinct test verdicts in [hosted evidence](Results/README.md). Neither count measures runtime function coverage.
 
@@ -37,7 +37,7 @@ The [machine-readable inventory](profiles.json) maps each identifier to its exac
 
 | IDs | Build scope at the recorded QSC revision | Evidence and disposition |
 |---|---|---|
-| 01, 02, 03 | Standard Dilithium/Kyber builds. QSC classes 1, 3 and 5 select ML-DSA-44/ML-KEM-512, ML-DSA-65/ML-KEM-768 and ML-DSA-87/ML-KEM-1024 respectively. | Nine invocations across the three profiles. Class 5, ID 03, is the default. |
+| 01, 02, 03 | Standard Dilithium/Kyber builds. QSC classes 1, 3 and 5 select ML-DSA-44/ML-KEM-512, ML-DSA-65/ML-KEM-768 and ML-DSA-87/ML-KEM-1024 respectively. | Nine original invocations across the three profiles plus two maintenance invocations on ID 03. Class 5, ID 03, is the default. |
 | 06, 07, 08, 09 | Alternate Dilithium/McEliece builds. ML-DSA-65 pairs with 460896. ML-DSA-87 pairs with 6688128, 6960119 and 8192128. | Eight invocations in disposable builds. The workflow replaced the family selector, raised the stack limit and extended the sanitizer deadlines. These results apply to those configurations. |
 | 04 | Dilithium with the Kyber-1280 extension. | Historical AP08B record only. Keep the identifier and string intact. |
 | 0B–0E | SPHINCS+ with the four larger McEliece sets. | Defined in source. Build and runtime support remain unverified at this pin. |
@@ -53,11 +53,21 @@ The [active header](../Source/QSTP/qstp.h) defines the family. The [implementati
 | QSTP-01 | The source defines 14 nonzero identifiers. AP08B lists 17. | Inventory reconciled in [profiles.json](profiles.json). Three standard and four alternate builds have observed labels. Five source combinations are unverified at this pin and two are rejected. |
 | QSTP-02 | The C name for ID 0x04 ends in `rcs512_shake512`. | Retain the name for source compatibility. The label is `dilithium-s5_kyber-s6_rcs-256_sha3-256` and the RCS key is 32 bytes. No wire or API change. |
 | QSTP-03 | The former overview misstated enrollment, transcript inputs, encapsulation outputs and confirmation. | Corrected in the [overview](../README.md#key-exchange). See the [exchange clarification](#exchange-clarification). |
-| QSTP-04 | Seven C units lack full notices. [doxymain.h](../Source/QSTP/doxymain.h) conflicts with the distribution terms, profile inventory and capacity. The debug root signing test has an empty parameter list. | Open. Restore the project notices, reconcile the header text and make the declaration and definition explicit together. Preserve the [distribution license](../License.txt). |
-| QSTP-05 | Clang recorded 15 dead stores in four units. | Classified in the [diagnostic assessment](Results/README.md#diagnostics). Source treatment and verification remain open. The original report stands. |
-| QSTP-06 | The nested QSC project reuses the external checkout cache name. The Visual Studio solution expects a specific directory layout. | [Build guidance](#build-clarification) corrected. Cache persistence across configurations remains open. |
+| QSTP-04 | Seven C units lacked notices. The documentation header conflicted with the distribution and the debug signing helper used an empty parameter list. | Restored the project notice on all seven units. Corrected [doxymain.h](../Source/QSTP/doxymain.h), [profile guidance](../Source/QSTP/qstp.h) and both occurrences of the debug helper signature. The [license](../License.txt) is unchanged. |
+| QSTP-05 | Clang recorded 15 dead stores in four units. | Removed ten superseded initializations or made them conditional. Moved two offsets inside their external-root branches and removed three final cursor advances. The targeted Clang check reported zero dead stores. [Original observations](Results/README.md#diagnostics) remain available. |
+| QSTP-06 | The nested project reused the external checkout cache name. Visual Studio expects a specific directory layout. | Preserved the root separately and restored the cache path after adding QSC. Two consecutive configurations retained the root on both tested platforms. [Build guidance](#build-clarification) gives the solution layout. |
 
-The review preserves all public source, test, workflow, build, dependency and license inputs.
+## Maintenance verification
+
+[Native execution](https://github.com/QRCS-CORP/QSTP/actions/runs/52447766250) used [revision 8c5b8f2](https://github.com/QRCS-CORP/QSTP/tree/8c5b8f22575f11c081829a22d08b344fec7ddaba) with QSC `1a84e4d`. Both jobs configured twice, built QSTPTest and passed the three selected suites. The subsequent workflow check treated the literal `[FAIL]` in the informational footer as a verdict, leaving both GitHub jobs marked failed. [Hosted log verification and Clang execution](https://github.com/QRCS-CORP/QSTP/actions/runs/52448127650) verified both original archives against the exact expected verdict sets without repeating native execution. The corrected parser checks verdict lines, rejects duplicates and includes positive and negative controls.
+
+| Configuration | Verified outcome | Original archive |
+|---|---|---|
+| Ubuntu 24.04 x64, Clang 18 Debug | 48 named checks, 3 suites, checkout root retained | [18113308335.zip](Results/PA02/18113308335.zip) |
+| Windows Server 2022 x64, MSVC Release | 46 named checks, 3 suites, checkout root retained | [18113747032.zip](Results/PA02/18113747032.zip) |
+| Ubuntu 24.04, clang-tidy 18.1.3 | Both verdict lists verified. Four files processed with zero DeadStores diagnostics. The compilation database matches the Ubuntu build byte for byte. | [18115030134.zip](Results/PA02/18115030134.zip) |
+
+The 94 passing instances represent 48 distinct checks. Only POSIX builds select file-mode tests 01.03.008 and 01.03.009. Both executions used ID 03 and skipped offline PKI. The conditional root offsets were reviewed by inspection. The [register](campaign.json) records the changed input hashes, original GitHub conclusions, verification job, commands through the pinned workflows and archive digests. The [earlier inventory](source-inventory.json) and all earlier qualification artifacts remain intact.
 
 ## Exchange clarification
 
@@ -67,4 +77,4 @@ For the [reviewed public implementation](../Source/QSTP/kex.c), the server certi
 
 The checked-in [Visual Studio solution](../Source/QSTP.sln) resolves the dependency at `QSC/QSC/QSC.vcxproj` relative to the public repository root. The local projects are `Source/QSTP/QSTP.vcxproj` and `Source/Tests/QSTPTest.vcxproj`. The test project's `QscSourceDir` override applies to that project only. The Windows hosted build uses the root [CMake project](../CMakeLists.txt) and Ninja.
 
-Building the pinned QSC checkout requires CMake 3.21 or later. The parent project accepts 3.20 with a matching prebuilt library. For a QSC checkout under `qsc-dependency`, supply `-DQSC_SOURCE_DIR:PATH="$PWD/qsc-dependency"` on each configuration from the public repository root in a POSIX shell. For optional offline PKI qualification, [the runner](../Source/Tests/qstptest.c) requires six existing absolute paths in the [documented order](Tests/README.md#reproduction-inputs). A bare filename fails the path check.
+Building the pinned QSC checkout requires CMake 3.21 or later. The parent project accepts 3.20 with a matching prebuilt library. For a QSC checkout under `qsc-dependency`, supply `-DQSC_SOURCE_DIR:PATH="$PWD/qsc-dependency"` when configuring a new build or repairing a stale cache from the repository root in a POSIX shell. Subsequent configurations reuse the checkout path. For optional offline PKI qualification, [the runner](../Source/Tests/qstptest.c) requires six existing absolute paths in the [documented order](Tests/README.md#reproduction-inputs). A bare filename fails the path check.

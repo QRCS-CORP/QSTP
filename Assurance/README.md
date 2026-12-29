@@ -2,15 +2,15 @@
 
 **Public native implementation · 28 December 2026 · Verified results published · Full qualification open**
 
-The public QSTP harness passed its selected native suites in **17 of 17 invocations across seven profile labels**. The five assurance runs produced 18 original GitHub Actions archives, including a separate Clang analysis. All 18 match the GitHub artifact sizes and SHA-256 digests and passed ZIP integrity checks. The [results](Results/README.md) link those archives and distinguish native tests, static analysis and earlier platform qualification.
+The public QSTP harness originally passed its selected native suites in **17 of 17 invocations across seven profile labels**. The five assurance runs produced 18 original GitHub Actions archives, including a separate Clang analysis. All 18 match the GitHub artifact sizes and SHA-256 digests and passed ZIP integrity checks. The [results](Results/README.md) link those archives and distinguish native tests, static analysis and earlier platform qualification.
 
-The [public native directory](../Source/QSTP/) contains **eight C files and twelve headers**. All 20 public source files match the December 11 source revision by Git blob ID. Build flags and disposable test transformations are recorded separately.
+The [public native directory](../Source/QSTP/) contains **eight C files and twelve headers**. The [maintenance check](SourceReview.md#maintenance-verification) covers [revision 8c5b8f2](https://github.com/QRCS-CORP/QSTP/tree/8c5b8f22575f11c081829a22d08b344fec7ddaba) on Ubuntu and Windows. Both platforms passed their three selected suites, with 48 and 46 named results respectively. A follow-up job verified both original logs and completed the four-file Clang check. Build flags and disposable test transformations are recorded separately.
 
 | Record | Scope |
 |---|---|
 | [Source and design review](SourceReview.md) | Changes, correspondence with the design, profile selection, API and documentation findings |
 | [Cryptographic profiles](profiles.json) | Per-ID status, compiler selectors, exact protocol strings and job or archive references |
-| [File and function inventory](source-inventory.json) | Git object IDs, SHA-256 values, definitions, declarations and direct test calls |
+| [Original file and function inventory](source-inventory.json) | Git object IDs, SHA-256 values, definitions, declarations and direct test calls |
 | [Test inventory](Tests/README.md) | Case IDs, suite selection, fixture requirements and workflow sources |
 | [Hosted results](Results/README.md) · [Execution register](Results/hosted.json) | Platform, profile, flags, job IDs, counts, coverage, diagnostics and archive paths |
 | [Dependency mapping](dependencies.json) | Pinned QSC inputs, upstream component revisions and shared hosted capabilities |
@@ -20,7 +20,7 @@ The [public native directory](../Source/QSTP/) contains **eight C files and twel
 
 ## Scope and design
 
-The [reviewed revision](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8) uses [QSC 1a84e4d](https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08a7ce67c4ed185c7426b). Each hosted execution retains its own original revision. The public source comparison covers the native library and headers, the regression harness, build definitions and evidence-producing workflows. This review combines source and interface inspection, design correspondence, existing log analysis and artifact verification. No new product jobs were dispatched.
+The [original comparison revision](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8) uses [QSC 1a84e4d](https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08a7ce67c4ed185c7426b). Each hosted execution retains its own original revision. The public source comparison covers the native library and headers, the regression harness, build definitions and evidence-producing workflows. This review combines source and interface inspection, design correspondence, existing log analysis and artifact verification. The two maintenance invocations are counted separately from the earlier evidence.
 
 The trust model starts with a provisioned root and the expected server certificate. Server authentication depends on trusted enrollment, protected signing material, current credential policy, working entropy and compatible compiled profiles. The application controls client identity and authorization. Record processing depends on directional state, sequence numbers and local time. The design separates network handling from credential administration and host storage. Independent endpoint identity, endpoint compromise, service capacity and recovery each require their own evidence.
 
@@ -30,10 +30,10 @@ The [technical specification](https://qrcscorp.ca/documents/specification/qstp_s
 
 | Discipline | Verified observation | Acceptance boundary |
 |---|---|---|
-| Native behavior | 58 distinct checks produced 826 passing instances. Ten cases cover selected injected faults. | Offline PKI paths were skipped. The public smoke target substitutes the test logger. |
+| Native behavior | The original 58 distinct checks produced 826 passing instances. The maintenance run repeated 48 distinct checks across two platforms. Ten cases cover selected injected faults. | Offline PKI paths were skipped. The public smoke target substitutes the test logger. |
 | Instrumentation | Seven ASan/UBSan profiles with leak detection and one TSan invocation completed their selected suites. | Four McEliece sanitizer builds used longer deadlines in disposable copies. Scope follows the logged configuration. |
 | Coverage | 60.0% of lines, 37.9% of branches and 65.9% of functions across seven measured units. | Targets of 95% of lines and 90% of branches remain unmet. No alternative threshold or exclusion was applied. |
-| Static analysis | Clang completed seven units with 15 dead-store warnings. Two three-platform CodeQL runs uploaded results. | The Clang observations are classified in the results. CodeQL findings still require disposition. |
+| Static analysis | Clang completed seven units with 15 dead-store warnings. Two three-platform CodeQL runs uploaded results. | The maintenance check found no remaining dead stores in the four affected units. CodeQL findings still require disposition. |
 | Platforms | One native smoke target passed on each of Linux, macOS and Windows. | The public loopback record does not establish independent endpoint interoperation. |
 | Dependency evidence | Fifteen named QSC subjects were compared with their component source revisions. | Selected files match for 13 subjects. ML-KEM and ML-DSA have implementation differences. No dedicated McEliece subject was found in the reviewed catalogue. |
 | Formal evidence | The design manuscript and source correspondence are indexed for the applicable objectives. | No accepted current mechanized proof record with non-vacuity and implementation correspondence was recovered. |

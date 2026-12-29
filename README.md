@@ -39,7 +39,7 @@ Current QSTP technical publications are maintained by QRCS Corporation at `qrcsc
 
 ## Implementation assurance
 
-The [public assurance record](Assurance/README.md) links the reviewed source, [hosted results](Assurance/Results/README.md) and [qualification register](Assurance/campaign.json). Five public assurance runs produced 18 verified archives. Seventeen native invocations passed their selected suites across seven observed profile labels. The remaining job produced the Clang report. Full protocol qualification remains open. The [source review](Assurance/SourceReview.md) identifies the profile, coverage and documentation boundaries.
+The [public assurance record](Assurance/README.md) links the reviewed source, [hosted results](Assurance/Results/README.md) and [qualification register](Assurance/campaign.json). The original five public assurance runs produced 18 verified archives. [PA-02 maintenance](Assurance/SourceReview.md#maintenance-verification) adds default-profile native results for Ubuntu and Windows and a four-file diagnostic check. Seventeen native invocations passed their selected suites across seven observed profile labels. The remaining job produced the Clang report. Full protocol qualification remains open. The [source review](Assurance/SourceReview.md) identifies the profile, coverage and documentation boundaries.
 
 ## Overview
 
@@ -169,7 +169,7 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-Pass the same explicit `-DQSC_SOURCE_DIR:PATH="$PWD/qsc-dependency"` again when reconfiguring an existing build directory. The nested QSC project also uses `QSC_SOURCE_DIR`. The public CMake target links the test logger and seven native implementation units.
+Reconfigure with `cmake -S . -B build`. For an older build directory that cached the nested QSC source folder, supply `-DQSC_SOURCE_DIR:PATH="$PWD/qsc-dependency"` once to restore the checkout root. The public CMake target links the test logger and seven native implementation units.
 
 See the [engineering review](Assurance/EngineeringReview.md) and [assurance evidence](Assurance/README.md) for the tested scope.
 

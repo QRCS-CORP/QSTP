@@ -37,7 +37,7 @@
     "codeql_jobs_completed": 3,
     "closure_scope": "Distribution and documentation only; executable qualification inputs unchanged; supplemental assurance remains separate."
   },
-  "current_baseline": "dc32e5a6fbbfb70011f2aa42282f947871312be8",
+  "current_baseline": "8c5b8f22575f11c081829a22d08b344fec7ddaba",
   "register": "campaign.json",
   "source_inventory": "source-inventory.json",
   "source_review": "SourceReview.md",
@@ -46,5 +46,12 @@
   "platform_results": "Results/platform.json",
   "integrity": "SHA256SUMS.txt",
   "full_qualification": "blocked",
-  "profile_inventory": "profiles.json"
+  "profile_inventory": "profiles.json",
+  "source_inventory_baseline": "dc32e5a6fbbfb70011f2aa42282f947871312be8",
+  "maintenance": {
+    "input_changes": "campaign.json#/maintenance",
+    "job_evidence": "campaign.json#/jobs",
+    "verification_commit": "e6eea20ccdb7d870b30fa7998c10fa5d0cd1695b",
+    "inputs_match": "Source and CMakeLists.txt match the tested revision. The dedicated runners remain on the evidence branch."
+  }
 }

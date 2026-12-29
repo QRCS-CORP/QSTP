@@ -52,84 +52,60 @@
 #ifndef QSTP_DOXYMAIN_H
 #define QSTP_DOXYMAIN_H
 
-/**
+/*!
+ * \file doxymain.h
+ * \brief Main page for the native QSTP protocol documentation.
+ */
+
+/*!
  * \mainpage Quantum Secure Tunneling Protocol (QSTP)
  *
  * \section introduction Introduction
  *
- * QSTP is a next-generation cryptographic protocol designed to enable secure communication between clients and servers
- * through the establishment of an encrypted tunnel using a root trust anchor. Unlike traditional key exchange protocols
- * (e.g., TLS, PGP, SSH) that are components of larger systems, QSTP provides a complete specification that integrates a key
- * exchange function, robust authentication mechanisms, and an encrypted tunnel within a single protocol.
+ * QSTP authenticates a server to a client and protects application records in both directions.
+ * The application provides any required client authentication and access control.
  *
- * QSTP is engineered to meet the challenges posed by quantum computing threats. Instead of retrofitting existing
- * protocols with quantum-resistant algorithms, QSTP introduces an entirely new set of mechanisms designed from the
- * ground up for both security and performance in a post-quantum security context. Its design avoids the legacy issues of backwards
- * compatibility, complex versioning, and outdated APIs.
+ * \subsection crypto_primitives Cryptographic profiles
  *
- * \subsection crypto_primitives Cryptographic Primitives
+ * Both peers must use the same compiled profile. The checked-in family pairs Dilithium with Kyber.
+ * The pinned QSC default selects ML-DSA-87 and ML-KEM-1024 (ID 0x03). The protocol retains its
+ * original profile names. See qstp.h for the alternative families and their build constraints.
  *
- * QSTP employs state-of-the-art cryptographic algorithms:
+ * The record layer uses RCS-256 and authenticates the serialized header as associated data.
+ * Session derivation uses cSHAKE-256. The separate ratchet operation uses cSHAKE-512.
  *
- * - **Asymmetric Ciphers:** The protocol supports Kyber or McEliece as its key encapsulation mechanisms.
- * - **Digital Signatures:** It uses the asymmetric signature scheme Dilithium for signing.
- * - **Symmetric Cipher:** QSTP uses the Rijndael-based Cryptographic Stream (RCS) cipher, enhanced with an increased number
- *   of rounds, a cryptographically strong key schedule, and integrated AEAD authentication via post-quantum secure KMAC or QMAC.
+ * \section key_exchange QSTP key exchange
  *
- * \section key_exchange QSTP Key Exchange
+ * Provision the client with the trusted root and the expected server certificate. The client
+ * validates the enrolled pair before connecting. The root authority can remain offline during
+ * the exchange. Enrollment can also require a separate X.509 authorization proof for the root.
  *
- * The QSTP key exchange is a three-party, one-way trust model in which the client trusts the server based on certificate
- * authentication facilitated by a root domain security server. A single shared secret is securely exchanged between the
- * server and the client, which is then used to create an encrypted tunnel. Designed for efficiency, the QSTP exchange is
- * fast and lightweight, while providing 256-bit post-quantum security to protect against future quantum-based threats.
+ * - The client sends the server certificate serial number and compiled profile string.
+ *   Each peer hashes the concatenated root and server certificate digests with SHA3-256.
+ * - The server sends its ephemeral encapsulation key and a signed digest covering the response
+ *   header, initial transcript digest and ephemeral public key.
+ * - The client sends the encapsulation ciphertext. The shared secret stays local. Each peer
+ *   derives directional traffic keys using the shared secret and final transcript digest.
+ * - The server returns the 32-byte transcript digest for the client to compare with its own.
+ *   The first authenticated inbound record confirms possession of the corresponding traffic key.
  *
- * This protocol is versatile and can be used in a wide range of applications, such as:
+ * If a privileged operation requires peer key confirmation, wait for an authenticated application
+ * response before proceeding.
  *
- * - Client registration on networks
- * - Secure cloud storage
- * - Hub-and-spoke model communications
- * - Commodity trading
- * - Electronic currency exchange
+ * \section capacity Native listener capacity
  *
- * The QSTP server is built as a multi-threaded communications platform capable of generating a uniquely keyed encrypted
- * tunnel for each connected client. With a lightweight state footprint of less than 4 kilobytes per client, a single
- * server can handle potentially hundreds of thousands of simultaneous connections. The cipher encapsulation keys
- * used during each key exchange are ephemeral and unique, ensuring that every key exchange remains secure and independent
- * from previous exchanges.
+ * The native listener reserves up to \c QSTP_CONNECTIONS_MAX connection slots, currently 100.
+ * Memory use and achievable concurrency depend on the profile, worker stacks and host resources.
  *
- * The root domain security server (RDS) distributes a public signature verification certificate to every
- * client in its domain. This certificate is used to authenticate the QSTP application server's signed public certificate,
- * and the server's certificate is subsequently used to verify signed messages from the server to the client.
+ * \section library_dependencies Cryptographic dependencies
  *
- * A key aspect of QSTP is its robust certificate management. A root security server serves as the trust anchor by
- * signing certificates that authenticate application servers. This chain of trust is crucial for verifying
- * identities and securing the key exchange process.
- * 
- * \subsection version_changes New to version 1.4
- * 
- * Transcript hashing has been extended to the entire length of the exchange, and server and client require an 
- * identical transcript to validate the key exchange.
- * Added a self-signed root certificate field and fuctionality; the root certificate is now self-signed.
- * Added an optional external root certificate signing option; this replaces the self-signed option with
- * an option to provide either an external signer, that can chain the root certificate to an external signing authority.
- * SPHINCS+ parameter sets have been removed due to large signature sizes, they may be replaced by Falcon as an alternative 
- * signature scheme option when the FIPS specification of Falcon has finalized (estimates are late 2026-2027).
- *
- * \section conclusion Conclusion
- *
- * By integrating cutting-edge cryptographic primitives, an efficient key exchange mechanism, and robust certificate
- * management, QSTP provides flexible, high-performance, and quantum-resistant security for networked communications.
- * It represents a significant leap forward over legacy protocols, offering strong post-quantum security without the
- * complexity and limitations of older systems.
- *
- * \subsection library_dependencies Cryptographic Dependencies
- *
- * QSTP relies on the QSC cryptographic library: <a href="https://github.com/QRCS-CORP/QSC">The QSC Library</a>
+ * Build the native library and <a href="https://github.com/QRCS-CORP/QSC">QSC</a> with matching
+ * algorithm parameters, instruction sets and runtime options.
  *
  * \section license_sec License
  *
- * QRCS-PL private License. See license file for details.
- * All rights reserved by QRCS Corporation, copyrighted and patents pending.
+ * The public distribution uses the QRCS Public Research and Evaluation License (QRCS-PREL).
+ * Commercial use requires a separate written agreement with QRCS.
  *
  * \author QRCS Corporation - John G. Underhill
  * \version 1.4.0.0a
