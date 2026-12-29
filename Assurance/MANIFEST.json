@@ -53,5 +53,15 @@
     "job_evidence": "campaign.json#/jobs",
     "verification_commit": "e6eea20ccdb7d870b30fa7998c10fa5d0cd1695b",
     "inputs_match": "Source and CMakeLists.txt match the tested revision. The dedicated runners remain on the evidence branch."
+  },
+  "residual_execution_manifest": {
+    "record": "campaign.json#/residual_execution_manifest",
+    "property_record": "campaign.json#/properties",
+    "scope_status": "frozen",
+    "dispatch_allowed": false,
+    "source_revision": "71abc54064abb3c9cb0f358b2706dd446434d445",
+    "sha256": "74da6d42f8bd3bb20f4e331ac02b80650a1aac9cb06fcd75771badf77fee7119",
+    "properties_sha256": "ce903ba2ab9f6afc1251960200242587e3bd42af26559033567a1d847e9b8903",
+    "encoding": "Hash each referenced JSON value independently with UTF-8, recursive key sorting, literal non-ASCII characters, comma and colon separators, and no whitespace or trailing newline."
   }
 }

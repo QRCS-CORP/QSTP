@@ -361,7 +361,9 @@
       "role": "Four alternate profile builds.",
       "source_commit": null,
       "inheritance": "unresolved",
-      "basis": "No dedicated subject in the reviewed catalogue. Profile executions support integration behavior only."
+      "basis": "Classic-McEliece is explicitly deferred in the catalogue. Four native alternate builds have integration evidence only.",
+      "catalogue_pointer": "/unindexed_campaigns/0",
+      "upstream_disposition": "dedicated_campaign_deferred"
     }
   ],
   "shared_capabilities": {
@@ -474,8 +476,31 @@
         "source_runs": [
           51694721938
         ],
-        "scope": "Verified directly for all 18 QSTP archives."
+        "scope": "18 original and three maintenance ZIPs are retained. Each matches the hosted size and SHA-256 digest and passes the ZIP integrity check."
       }
     ]
+  },
+  "reconciliation": {
+    "component_revisions": 8,
+    "subject_path_pairs": 144,
+    "distinct_selected_paths": 140,
+    "matching_distinct_paths": 137,
+    "overlap": "SHA3, CSHAKE and KMAC each refer to sha3.c and sha3.h. Count those paths once.",
+    "qsccommon_h_blob": "1c44b7a18d42305be92c91e1afc4b27bdb2efa4a",
+    "qsccommon_h_matching_component_revisions": 8,
+    "maintenance_compilation_databases": [
+      18113308335,
+      18113747032
+    ],
+    "compared_to_catalogue_commit": "afa3f060f58397181ecb115b35e7ce38d414e0d4",
+    "qsc_translation_units_per_platform": 181,
+    "matching_units": 177,
+    "different_units": [
+      "aes.c",
+      "dilithiumbase.c",
+      "kyberbase.c",
+      "kyberbase_avx2.c"
+    ],
+    "boundary": "Compilation does not establish runtime use. Compare component evidence to its own source commitment. The catalogue comparison uses a different reference and adds aes.c. No additional QSC primitive runs are assigned."
   }
 }
