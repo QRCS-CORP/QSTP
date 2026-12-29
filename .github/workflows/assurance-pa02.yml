@@ -1,0 +1,65 @@
+name: QSTP isolated residual checks
+
+on:
+  push:
+    branches: [pa02-isolated-preflight-20261228]
+  workflow_dispatch:
+    inputs:
+      selection:
+        description: Released PA-03 selection
+        type: choice
+        required: true
+        options: [all, bounds, pki-ml, pki-slh]
+
+permissions:
+  contents: read
+
+jobs:
+  isolated:
+    if: github.repository == 'QRCS-CORP/QSTP' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        selection: ${{ fromJSON(github.event_name == 'push' && '["preflight"]' || inputs.selection == 'all' && '["bounds","pki-ml","pki-slh"]' || format('["{0}"]', inputs.selection)) }}
+    name: ${{ matrix.selection }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.selection == 'bounds' && 10 || matrix.selection == 'pki-slh' && 30 || 20 }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: qsc-dependency
+          persist-credentials: false
+      - if: matrix.selection != 'bounds'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: openssl/openssl
+          ref: 67b5686b4419b4cb8caa502711c41815f5279751
+          path: openssl-src
+          persist-credentials: false
+      - name: Check inputs and prepare the selected evidence
+        shell: bash
+        env:
+          SELECTION: ${{ matrix.selection }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -s 65536
+          python3 -B Assurance/Tests/PA02/run.py "$SELECTION"
+      - name: Retain only the five public records
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qstp-${{ matrix.selection }}-${{ github.run_id }}
+          if-no-files-found: error
+          retention-days: 90
+          path: |
+            evidence/${{ matrix.selection }}/inputs.json
+            evidence/${{ matrix.selection }}/build.log
+            evidence/${{ matrix.selection }}/verdicts.log
+            evidence/${{ matrix.selection }}/summary.json
+            evidence/${{ matrix.selection }}/SHA256SUMS.txt
