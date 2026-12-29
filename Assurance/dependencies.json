@@ -476,7 +476,7 @@
         "source_runs": [
           51694721938
         ],
-        "scope": "18 original and three maintenance ZIPs are retained. Each matches the hosted size and SHA-256 digest and passes the ZIP integrity check."
+        "scope": "18 original, three maintenance and one PA-02 preparation archive match their hosted sizes and SHA-256 digests and pass ZIP integrity checks. The preparation archive contains no product verdicts."
       }
     ]
   },
