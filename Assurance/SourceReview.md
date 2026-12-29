@@ -31,16 +31,31 @@ The [specification](https://qrcscorp.ca/documents/specification/qstp_specificati
 | Listener | [server.c](../Source/QSTP/server.c), [server.h](../Source/QSTP/server.h), [connections.c](../Source/QSTP/connections.c) and [connections.h](../Source/QSTP/connections.h) manage admission, reservations, worker shutdown and slot reuse. | The configured maximum is 100. Listener reuse has a named verdict. No throughput or simultaneous-user rating follows from the limit. |
 | Logging and portability | [logger.c](../Source/QSTP/logger.c), [logger.h](../Source/QSTP/logger.h) and [qstpcommon.h](../Source/QSTP/qstpcommon.h) cover file logging and platform definitions. | The CMake test target substitutes [test_logger.c](../Source/Tests/test_logger.c). Production file logging is outside the captured coverage and Clang translation-unit set. |
 
+## Profile inventory
+
+The [machine-readable inventory](profiles.json) maps each identifier to its exact protocol label, compiled selectors, [native jobs](Results/hosted.json) and [AP08B log](Results/historical.json) where available. The numeric IDs below are hexadecimal. Zero means no selection. A fixed build sends one profile string and requires a matching peer.
+
+| IDs | Build scope at the recorded QSC revision | Evidence and disposition |
+|---|---|---|
+| 01, 02, 03 | Standard Dilithium/Kyber builds. QSC classes 1, 3 and 5 select ML-DSA-44/ML-KEM-512, ML-DSA-65/ML-KEM-768 and ML-DSA-87/ML-KEM-1024 respectively. | Nine invocations across the three profiles. Class 5, ID 03, is the default. |
+| 06, 07, 08, 09 | Alternate Dilithium/McEliece builds. ML-DSA-65 pairs with 460896. ML-DSA-87 pairs with 6688128, 6960119 and 8192128. | Eight invocations in disposable builds. The workflow replaced the family selector, raised the stack limit and extended the sanitizer deadlines. These results apply to those configurations. |
+| 04 | Dilithium with the Kyber-1280 extension. | Historical AP08B record only. Keep the identifier and string intact. |
+| 0B–0E | SPHINCS+ with the four larger McEliece sets. | Defined in source. Build and runtime support remain unverified at this pin. |
+| 05, 0A | Both require McEliece 348864. | The [pinned QSC header](https://github.com/QRCS-CORP/QSC/blob/1a84e4d21b39bca680b08a7ce67c4ed185c7426b/Source/QSC/qsccommon.h#L1437-L1439) rejects the parameter macro. Exclude both from the build inventory and retain their IDs. |
+| 0F–1B | Historical AP08B IDs 15–27 in decimal. | Outside the active registry. The original 17 entries share IDs 01–04 with this source. Matching names alone confer no current execution credit. |
+
+The [active header](../Source/QSTP/qstp.h) defines the family. The [implementation](../Source/QSTP/qstp.c) holds the protocol strings. Apply the same QSC class compiler definition to all components. Adding another family definition alongside the checked-in one does not reproduce the alternate builds. The selectors `QSTP_KEM_PARAMETER_SET` and `QSTP_DSA_PARAMETER_SET` in [asymmetric.h](../Source/QSTP/asymmetric.h) are outside the active include graph. CPU options and offline trust credentials are independent of the protocol identifier.
+
 ## Findings and disposition
 
 | ID | Observation | Disposition |
 |---|---|---|
-| QSTP-01 | The [active header](../Source/QSTP/qstp.h) and parameter table define 14 nonzero identifiers. The 17-profile AP08 target shares IDs 1–4. IDs 5–14 describe McEliece combinations. The thirteen AP08 entries numbered 15–27 are outside this active table. [asymmetric.h](../Source/QSTP/asymmetric.h) is outside the active include graph. | Open profile decision. Treat the seven observed labels as the measured set. Do not infer support for the AP08 selector pairs from an accepted compiler definition or an archive name. |
-| QSTP-02 | The C identifier for configuration 0x04 says `rcs512_shake512`. Its parameter string in [qstp.c](../Source/QSTP/qstp.c) says `rcs-256_sha3-256`, and the configured symmetric key size is 32 bytes. | Open naming and compatibility decision. No claim of a 512-bit transport or of hosted execution for ID 4. Preserve the numeric interface until reconciled. |
-| QSTP-03 | The repository overview describes certificate presentation, a different initial transcript and explicit handshake key confirmation. The exchange diagram also conflates encapsulation outputs with wire contents. | The [exchange clarification](#exchange-clarification) records the implementation behavior. The repository overview remains to be aligned. |
-| QSTP-04 | Seven implementations lack the full source notice. Only `pki.c` carries it among the eight C units. [doxymain.h](../Source/QSTP/doxymain.h) contains conflicting license, profile and capacity descriptions. The debug-only root signing test uses an empty parameter list in the declaration and definition. | Source and license reconciliation remains open. The [repository license](../License.txt) governs the public distribution. |
-| QSTP-05 | Clang recorded 15 dead stores in four units. Nine are initial values superseded on the analyzed paths, including the conditional socket flag initialization. Five are serialization cursor updates. The remaining initialization is in the root signing test. | See the [diagnostic assessment](Results/README.md#diagnostics) for conditional paths and disposition. These observations are kept separate from product security verdicts. |
-| QSTP-06 | The nested QSC project shares the `QSC_SOURCE_DIR` name. The Visual Studio solution uses a different directory layout from a normal QSC checkout. | The [build clarification](#build-clarification) gives the literal paths and explicit CMake input. Incremental configure behavior remains a build-system item. |
+| QSTP-01 | The source defines 14 nonzero identifiers. AP08B lists 17. | Inventory reconciled in [profiles.json](profiles.json). Three standard and four alternate builds have observed labels. Five source combinations are unverified at this pin and two are rejected. |
+| QSTP-02 | The C name for ID 0x04 ends in `rcs512_shake512`. | Retain the name for source compatibility. The label is `dilithium-s5_kyber-s6_rcs-256_sha3-256` and the RCS key is 32 bytes. No wire or API change. |
+| QSTP-03 | The former overview misstated enrollment, transcript inputs, encapsulation outputs and confirmation. | Corrected in the [overview](../README.md#key-exchange). See the [exchange clarification](#exchange-clarification). |
+| QSTP-04 | Seven C units lack full notices. [doxymain.h](../Source/QSTP/doxymain.h) conflicts with the distribution terms, profile inventory and capacity. The debug root signing test has an empty parameter list. | Open. Restore the project notices, reconcile the header text and make the declaration and definition explicit together. Preserve the [distribution license](../License.txt). |
+| QSTP-05 | Clang recorded 15 dead stores in four units. | Classified in the [diagnostic assessment](Results/README.md#diagnostics). Source treatment and verification remain open. The original report stands. |
+| QSTP-06 | The nested QSC project reuses the external checkout cache name. The Visual Studio solution expects a specific directory layout. | [Build guidance](#build-clarification) corrected. Cache persistence across configurations remains open. |
 
 The review preserves all public source, test, workflow, build, dependency and license inputs.
 
@@ -52,4 +67,4 @@ For the [reviewed public implementation](../Source/QSTP/kex.c), the server certi
 
 The checked-in [Visual Studio solution](../Source/QSTP.sln) resolves the dependency at `QSC/QSC/QSC.vcxproj` relative to the public repository root. The local projects are `Source/QSTP/QSTP.vcxproj` and `Source/Tests/QSTPTest.vcxproj`. The test project's `QscSourceDir` override applies to that project only. The Windows hosted build uses the root [CMake project](../CMakeLists.txt) and Ninja.
 
-For a QSC checkout under `qsc-dependency`, supply `-DQSC_SOURCE_DIR:PATH="$PWD/qsc-dependency"` on each configuration from the public repository root in a POSIX shell. For optional offline PKI qualification, [the runner](../Source/Tests/qstptest.c) requires six existing absolute paths in the [documented order](Tests/README.md#reproduction-inputs). A bare filename fails the path check.
+Building the pinned QSC checkout requires CMake 3.21 or later. The parent project accepts 3.20 with a matching prebuilt library. For a QSC checkout under `qsc-dependency`, supply `-DQSC_SOURCE_DIR:PATH="$PWD/qsc-dependency"` on each configuration from the public repository root in a POSIX shell. For optional offline PKI qualification, [the runner](../Source/Tests/qstptest.c) requires six existing absolute paths in the [documented order](Tests/README.md#reproduction-inputs). A bare filename fails the path check.

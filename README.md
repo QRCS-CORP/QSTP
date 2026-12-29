@@ -19,27 +19,9 @@
 
 ---
 
-## Public Proof of Concept and QSTP Enterprise SDK
+## Public proof of concept
 
-**This repository is the public QSTP proof-of-concept implementation.** It contains the native protocol library, its headers, and one regression/qualification test project. It is published to facilitate cryptographic review, protocol evaluation, interoperability research and independent examination of the implementation. It is licensed under the [QRCS Public Research and Evaluation License (QRCS-PREL)](License.txt); the publication of source code does not grant commercial or production-use rights.
-
-**QSTP Enterprise (QSTPE)** is the separately licensed, private commercial software development kit, intended for software vendors, enterprise application developers, service operators and secure-appliance manufacturers integrating QSTP into their own products. It is built around the same QSTP native protocol core, with a stable integration boundary, language wrappers and complete deployment-oriented tooling. **QSTP Enterprise is the product name; QSTPE is the repository/project identifier.**
-
-### QSTP Enterprise SDK Capabilities
-
-| Component | Integration capability |
-|---|---|
-| **Native C SDK and ABI** | Versioned native ABI with opaque handles, defined ownership and lifecycle rules, consistent error/status mapping, supported-profile discovery, size/capability queries and shared/static library integration. |
-| **Language wrappers** | C++ RAII bindings, C#/.NET, Rust, Python, Java and Go interfaces, including native interoperability and language-specific qualification suites. |
-| **Session and transport control** | Client connection and server listener workflows, IPv4/IPv6 transport, binary authenticated send/receive, orderly closure, error handling, bounded framing, deadlines, cancellation and optional simultaneous full-duplex traffic. |
-| **Root and credential management** | Offline native root creation, server-identity generation and signing, public trust distribution, certificate validation, import/export and credential rollover workflows. |
-| **Enterprise PKI connector** | Optional externally authorized QSTP root signing with validated X.509 trust chains, dedicated signing credentials and offline request/proof workflows; independent self-signed QSTP roots remain supported. |
-| **Reference applications** | Standalone Root, Client and Server applications, secure echo, multi-client communication, request/response, binary file transfer, authenticated key ratcheting and certificate rollover examples. |
-| **Qualification and developer resources** | SDK API documentation, integration and operational guides, wrapper references, test suites, interoperability evidence, security/lifecycle tests and build/package instructions. |
-
-The standalone **Root, Client and Server example applications are no longer part of the public QSTP repository**. They and the SDK-specific API/ABI, wrappers, tools and sample projects are provided in the private **QSTP Enterprise** repository. The `Source/QSTP/client.c`, `Source/QSTP/root.c` and `Source/QSTP/server.c` files in this public repository are **native library components**, not the removed standalone applications.
-
-For **commercial licensing, enterprise integration and QSTP Enterprise SDK information**, visit the [QSTP product and licensing page](https://qrcscorp.ca/technology/qstp.html) or contact [licensing@qrcscorp.ca](mailto:licensing@qrcscorp.ca).
+This repository contains the native QSTP library and the QSTPTest regression harness for research and evaluation under [QRCS-PREL](License.txt). The client, root and server C files implement library roles. Build and run [QSTPTest](#compilation) to evaluate the protocol. See the [QSTP product and licensing page](https://qrcscorp.ca/technology/qstp.html) for commercial integration and support.
 
 ---
 
@@ -53,136 +35,56 @@ Current QSTP technical publications are maintained by QRCS Corporation at `qrcsc
 | [Formal Analysis](https://qrcscorp.ca/documents/analysis/qstp_formal.pdf) | Security assumptions, cryptographic reasoning and formal analysis material. |
 | [Executive Summary](https://qrcscorp.ca/documents/summary/qstp_summary.pdf) | Protocol overview, architecture, key properties and applications. |
 
-SDK API manuals, integration guides, provisioning guidance and example references are supplied with **QSTP Enterprise**.
-
 ---
+
+## Implementation assurance
+
+The [public assurance record](Assurance/README.md) links the reviewed source, [hosted results](Assurance/Results/README.md) and [qualification register](Assurance/campaign.json). Five public assurance runs produced 18 verified archives. Seventeen native invocations passed their selected suites across seven observed profile labels. The remaining job produced the Clang report. Full protocol qualification remains open. The [source review](Assurance/SourceReview.md) identifies the profile, coverage and documentation boundaries.
 
 ## Overview
 
-QSTP establishes an encrypted tunnel between a client and server using a three-party, root-anchored trust model. A **Root Domain Security Server (RDS)** acts as the certificate authority, issuing signed certificates to servers and distributing its public verification certificate to all clients in the domain. Clients validate the server certificate under a trusted root and authenticate its signed ephemeral key material as part of the connection establishment, providing server identity assurance before the protected channel is accepted. 
+The root domain security server issues the server certificate offline. The client receives the trusted root certificate and the expected server certificate during provisioning. It validates the enrolled pair before connecting. Operators can use a native self-signed QSTP root or require a separate X.509 authorization proof at enrollment. The root authority need not be online for a connection.
 
-The protocol can operate with a native self-signed QSTP root without external PKI infrastructure. An **optional externally authorized root** permits integration with a validated enterprise X.509 trust chain. Ordinary connection establishment does not depend on the root authority being online. All cryptographic parameters are selected at compile time for each compatible build, avoiding cipher-suite negotiation and classical-only fallback. Certificate trust, expiry and any external revocation policy remain deployment responsibilities. 
+QSTP authenticates the server to the client. Applications supply any required client identity checks and access control. Operators control trust distribution, credential replacement, revocation policy, clock synchronization and endpoint storage.
 
-### Key Properties
+### Key properties
 
-- **Post-quantum cryptography** — NIST-standardized algorithms and additional PQC candidates supplied by QSC, selected by the compiled profile
-- **Transcript binding** — session keys are derived from a running hash of the complete protocol transcript, cryptographically committing them to every exchanged message
-- **Forward secrecy** — ephemeral encapsulation keys are generated per-session and securely destroyed immediately after use
-- **Explicit key confirmation** — the server's final transcript hash is sent to the client; the session is not established unless both parties hold an identical transcript
-- **Minimal attack surface** — no algorithm negotiation, no fallback cipher paths, no protocol versioning surface
-- **MISRA-adjacent coding discipline** — portable C implementation maintained under the QRCS Universal Software Engineering and Coding Standard
-- **Bounded transport and error handling** — record-length validation, transport EOF handling, cancellation and connection deadlines
-- **Authenticated traffic-key updates** — controlled ratcheting and explicit session teardown
-- **Dual trust models** — independent QSTP root operation and optional enterprise PKI authorization
+- The peers use a fixed compiled profile. The handshake carries the profile identifier without negotiating a fallback.
+- The server signs a commitment to its ephemeral encapsulation key and the certificate-bound transcript.
+- The session KDF derives separate directional material. The final handshake response acknowledges the transcript. The first valid protected record in each direction confirms possession of that direction’s traffic key.
+- The record layer uses RCS, a sequence number, time checks and the serialized header as associated data. A separate authenticated ratchet operation updates traffic state.
+- The [formal analysis](https://qrcscorp.ca/documents/analysis/qstp_formal.pdf) describes the assumptions for forward secrecy, including ephemeral material erasure. The assurance record distinguishes these design arguments from measured implementation results.
 
 ---
 
-## Cryptographic Primitives
+## Compiled profiles
 
-QSTP combines post-quantum KEM and signature implementations supplied by QSC with NIST SHA-3-derived primitives and QRCS authenticated transport. Not every available scheme is a finalized NIST standard; the selection below describes compile-time configuration families, not interchangeable on-wire algorithms.
+The checked-in [configuration](Source/QSTP/qstp.h) selects one Dilithium/Kyber pairing. With the [pinned QSC source](https://github.com/QRCS-CORP/QSC/blob/1a84e4d21b39bca680b08a7ce67c4ed185c7426b/Source/QSC/qsccommon.h), the default is **0x03**. Build both peers with matching algorithm settings.
 
-### Key Encapsulation (KEM)
-
-| Algorithm | NIST Security Level | Standard |
-|---|---|---|
-| ML-KEM (Kyber) | 1 / 3 / 5 | NIST FIPS 203 |
-| Classic McEliece | Candidate parameter sets | NIST PQC submission (not a FIPS-standardized KEM) |
-
-Classic McEliece or Kyber / ML-KEM is used according to the compiled QSTP and QSC configuration. Encapsulation keys are ephemeral; a fresh key pair is generated for each session, and the ephemeral private key is disposed of after decapsulation. Profile and parameter-set compatibility are required at both endpoints.
-
-### Digital Signatures
-
-| Algorithm | NIST Security Level | Standard |
-|---|---|---|
-| ML-DSA (Dilithium) | 2 / 3 / 5 | NIST FIPS 204 |
-| SLH-DSA (SPHINCS+) | 1 / 3 / 5 | NIST FIPS 205 |
-
-Dilithium / ML-DSA or SPHINCS+ / SLH-DSA, as compiled, is used to authenticate the server's ephemeral public encapsulation key and sign native root/server credentials. Optional external-root authorization additionally validates the approved enterprise signing credentials and trust chain.
-
-### Symmetric AEAD Cipher
-
-The current public implementation uses **RCS (Rijndael Cryptographic Stream)** as its supported authenticated transport cipher. Transport-cipher selection is not negotiated at runtime.
-
-| Cipher | Construction | Authentication | Status |
+| ID | QSC compiler definition | Signature | Encapsulation |
 |---|---|---|---|
-| **RCS** (Rijndael Cryptographic Stream) | QRCS wide-block Rijndael-derived authenticated stream construction | KMAC/QMAC as configured | **Supported in this source revision** |
-| **AES-256-GCM** | AES-256 in Galois/Counter Mode | GHASH | **Disabled in this revision** pending per-record nonce/state handling |
+| 0x01 | `QSC_TLS_SECURITY_CLASS_1` | ML-DSA-44 | ML-KEM-512 |
+| 0x02 | `QSC_TLS_SECURITY_CLASS_3` | ML-DSA-65 | ML-KEM-768 |
+| 0x03 | `QSC_TLS_SECURITY_CLASS_5` (default) | ML-DSA-87 | ML-KEM-1024 |
 
-RCS uses a 256-bit Rijndael-derived state and a modified key schedule, with authenticated transport processing through QSC. The precise algorithm strength and authentication configuration are determined by the paired build.
+Set any explicit class consistently for QSC, the core and the harness. These are compiler definitions. The default CMake build needs no override. The protocol strings retain their Dilithium and Kyber names. The transport uses RCS-256, SHA3-256 for transcript hashing, cSHAKE-256 for session derivation and cSHAKE-512 for ratcheting.
 
-AES-256-GCM was described as a transport alternative in earlier publications. It is **not an enabled QSTP transport option in this archive**: `Source/QSTP/qstp.h` rejects configurations that omit `QSTP_USE_RCS_ENCRYPTION`. This distinction avoids advertising an unsupported mode.
-
-### Hash and Key Derivation
-
-| Primitive | Algorithm | Purpose |
-|---|---|---|
-| Hash | SHA3-256 (Keccak) | Certificate binding and transcript hashing |
-| KDF | cSHAKE-256 / cSHAKE-512 (by profile) | Session key derivation from shared secret and transcript |
+Four more profiles were exercised with McEliece in temporary build copies. See the [profile inventory](Assurance/SourceReview.md#profile-inventory) for their exact scope, the two identifiers rejected by the pinned dependency, the unverified alternatives and the historical AP08 records.
 
 ---
 
-## Key Exchange Protocol
+## Key exchange
 
-The QSTP handshake is a three-round authenticated key exchange between client and server, with the root domain security server participating offline through certificate issuance.
+The [client](Source/QSTP/client.c) and [server](Source/QSTP/server.c) use two request–response pairs. The following describes the inputs to [key exchange](Source/QSTP/kex.c) in the reviewed implementation.
 
-### Trust Model
-
-```
-Root Domain Security Server (RDS)
-        │
-        │  Signs server certificate (offline)
-        ▼
-    QSTP Server ──── presents signed certificate ────► Client
-                                                          │
-                                               Authenticates server using
-                                               root public certificate
-```
-
-The client holds a trusted root public verification certificate. It uses this to authenticate the server certificate, which in turn authenticates the ephemeral encapsulation key for the current session. The native QSTP handshake **authenticates the server to the client**; application-level client authentication and access control must be provided separately when required.
-
-### Exchange Sequence
-```
-Legend:
-  C        = Client
-  S        = Server
-  H        = SHA3-256
-  KEM      = Key Encapsulation Mechanism
-  SIG      = Dilithium or SPHINCS+ Signature
-  cSHAKE   = Customizable SHAKE-256 KDF
-  sch      = Running transcript hash
-  phdr     = Serialized packet header
-  pk_kem   = Ephemeral public encapsulation key
-
-Round 1  C → S :  serial || cfg
-                  sch₀ = H(cfg || serial || root_verkey)
-
-Round 2  S → C :  SIG(H(phdr || sch₀ || pk_kem)) || pk_kem
-                  sch₁ = H(sch₀ || H(phdr || sch₀ || pk_kem))
-
-Round 3  C → S :  KEM_Encaps(pk_kem) → ciphertext || secret
-                  sch₂ = H(sch₁ || ciphertext)
-                  session_keys = cSHAKE(secret, sch₂)
-
-Confirm  S → C :  sch₂
-                  C verifies sch₂ matches local transcript
-                  Session established only on exact match
-```
-
-Session keys are derived using `cSHAKE(shared_secret, transcript_hash)` under the selected configuration, binding traffic protection to the authenticated key exchange. The server transmits the final transcript hash as explicit key confirmation. The client rejects a mismatch before accepting the connection as established. The sequence above is a conceptual outline; the specification contains the normative packet and state-machine definitions.
-
-### Security Properties
-
-| Property | Mechanism |
+| Message | Wire content and local processing |
 |---|---|
-| Server authentication | Root-signed certificate verified before key exchange begins |
-| Forward secrecy | Ephemeral KEM keys generated per-session, destroyed after decapsulation |
-| Transcript integrity | SHA3-256 running hash commits every protocol message into derived keys |
-| Key confirmation | Server returns transcript hash; client verifies before accepting session |
-| Replay resistance | Per-session ephemeral keys with packet sequence number validation |
-| Downgrade resistance | No runtime algorithm negotiation; all parameters fixed at compile time |
-| Message protection | AEAD authentication, checked record lengths and sequence validation |
-| Root trust | Native QSTP root signing or explicitly authorized external-root verification |
-| Lifecycle control | Bounded connection admission, close, cancellation, deadline and worker cleanup |
+| Client connect request | The client sends the enrolled server serial and profile string. The initial transcript is SHA3-256 over the concatenated root and server certificate digests. |
+| Server connect response | The server sends the signed digest and ephemeral KEM public key. The digest covers the response header, initial transcript and public key. Both sides incorporate it into the transcript. |
+| Client exchange request | The client sends the KEM ciphertext. The shared secret stays local. Both sides incorporate the ciphertext into the transcript and derive keys with cSHAKE-256, the name `QSTP-1.4-SESSION` and the final transcript as customization. |
+| Server exchange response | The server returns the final 32-byte transcript digest. The client compares it with its local value before accepting the handshake. |
+
+When privileged work requires confirmation of the server’s traffic key, the application must first receive an authenticated application response. See the [technical specification](https://qrcscorp.ca/documents/specification/qstp_specification.pdf), sections 4.3 and 6.5.
 
 ---
 
@@ -203,9 +105,9 @@ QSTP is well-suited for controlled client/server environments requiring **server
 
 ## Performance and Scalability
 
-The QSTP server is a multithreaded native implementation designed to maintain a separately keyed encrypted connection for each admitted client. Ephemeral KEM key material is generated per exchange, and connection workers enforce transport and shutdown lifecycle requirements. The native connection registry uses a configurable capacity bound: `QSTP_CONNECTIONS_MAX` is **100** in this uploaded source revision. A higher value requires resource planning, matching qualification and deployment-specific benchmarking.
+The QSTP server is a multithreaded native implementation designed to maintain a separately keyed encrypted connection for each admitted client. Ephemeral KEM key material is generated per exchange, and connection workers enforce transport and shutdown lifecycle requirements. The native connection registry uses a configurable capacity bound: `QSTP_CONNECTIONS_MAX` is **100** in this revision. A higher value requires resource planning, matching qualification and deployment-specific benchmarking.
 
-Connection-state, certificate and packet memory requirements depend on the compiled cryptographic profile and supported platform. The current implementation includes bounded records, finite operation deadlines, cancellation and optional full-duplex operation. No particular concurrent-user count or throughput is guaranteed by source availability alone; use published qualification evidence and hardware-specific measurements when sizing a deployment.
+Connection-state, certificate and packet memory requirements depend on the compiled cryptographic profile and supported platform. The native library exposes bounded records, transport callbacks and connection controls. No particular concurrent-user count or throughput is guaranteed by source availability alone; use published qualification evidence and hardware-specific measurements when sizing a deployment.
 
 ---
 
@@ -219,39 +121,25 @@ QSTP uses the [QSC Cryptographic Library](https://github.com/QRCS-CORP/QSC), a p
 |---|---|
 | Windows | Visual Studio 2022 or newer, with the C/C++ toolchain |
 | Linux | GCC or Clang with compatible QSC library and headers |
-| macOS | Clang with compatible QSC library and headers; qualify this environment separately |
-| CMake | Only when using an updated QSTP core-only CMake project; obsolete application-target build scripts do not match this archive |
+| macOS | Clang with compatible QSC library and headers |
+| CMake | 3.21+ when building the pinned QSC source, 3.20+ with a compatible prebuilt QSC library. The hosted workflow uses Ninja. |
 | Dependency | [QSC Library](https://github.com/QRCS-CORP/QSC) built for the same cryptographic and ISA profile |
 
 ---
 
 ### Windows (MSVC)
 
-The public `QSTP.sln` now contains the **QSC dependency**, the **QSTP native library** and a **single QSTPTest project**. It no longer contains the standalone Root, Server and Client example projects, which are maintained in QSTP Enterprise.
+[Source/QSTP.sln](Source/QSTP.sln) contains QSC, the native library and QSTPTest. For the checked-in project references, the following paths are relative to the public repository root.
 
-> **Critical:** The `Enable Enhanced Instruction Set` property and applicable architecture and cryptographic settings must be compatible across QSC, QSTP and QSTPTest in both Debug and Release configurations. Mismatched intrinsics settings can produce incompatible ABI layouts and undefined behavior.
+| Component | Expected project file |
+|---|---|
+| Dependency | `QSC/QSC/QSC.vcxproj` |
+| Protocol | `Source/QSTP/QSTP.vcxproj` |
+| Regression harness | `Source/Tests/QSTPTest.vcxproj` |
 
-**Build order:**
-1. Build the matching **QSC** cryptographic library.
-2. Build the public **QSTP** library.
-3. Build and run **QSTPTest**.
+The solution resolves QSC through `..\QSC\QSC` from the solution directory. A separate QSC clone stores the project under `Source/QSC`. To use that layout directly, use the CMake instructions below. Setting the test project’s `QscSourceDir` alone leaves the other project references unchanged.
 
-**Include path configuration:**
-If source folders are not placed at their referenced locations, update the paths under `Configuration Properties → C/C++ → General → Additional Include Directories` and the corresponding project references.
-
-Expected sibling directory layout:
-
-```text
-Projects/
-├── QSC/
-│   └── QSC/QSC.vcxproj
-└── QSTP/
-    ├── QSTP.sln
-    ├── QSTP/QSTP.vcxproj
-    └── Tests/QSTPTest.vcxproj
-```
-
-The QSTP project includes `$(SolutionDir)..\QSC\QSC`; its project reference expects a matching QSC project at that location. The test project's source directory can be set with `QscSourceDir` where required. Use the configurations defined in the checked-in project files, and do not infer physical ARM64 qualification merely from the presence of an ARM64 configuration.
+Keep the compiler runtime, ISA and algorithm settings aligned across all three projects. Build the dependency, the protocol and then the tests. The hosted Windows record covers the CMake target. Physical ARM64 qualification is separate.
 
 #### Local Protocol Qualification (Visual Studio)
 
@@ -260,14 +148,14 @@ The repository's supported local entry point is the **QSTPTest** console executa
 ```text
 QSTPTest
 QSTPTest --pause
-QSTPTest signer.der anchor.der signer-key.der wrong-key.der root.qrr proof.qrp
+QSTPTest C:\fixtures\signer.der C:\fixtures\anchor.der C:\fixtures\signer-key.der C:\fixtures\wrong-key.der C:\fixtures\root.qrr C:\fixtures\proof.qrp
 ```
 
-The six optional fixture paths must identify **existing, disposable test credentials** and enable offline enterprise-PKI verification tests. The runner prints numbered `[PASS]` and `[FAIL]` results with a final summary. It creates isolated temporary test directories rather than project-local debug log files. The optional pause is intended for interactive console runs; unattended qualification should remain nonblocking.
+The six optional absolute fixture paths must identify **existing, disposable test credentials** and enable offline enterprise-PKI verification tests. The runner prints numbered `[PASS]` and `[FAIL]` results with a final summary. It creates isolated temporary test directories rather than project-local debug log files. The optional pause is intended for interactive console runs; unattended qualification should remain nonblocking.
 
 ---
 
-### macOS / Linux (Clang or GCC)
+### CMake on Linux, macOS and Windows
 
 The repository-root CMake project builds the native public test runner on Linux, macOS and Windows. The hosted build uses the matching QSC revision `1a84e4d21b39bca680b08a7ce67c4ed185c7426b`.
 
@@ -280,6 +168,8 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_SOURCE_DIR="$PWD/q
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+Pass the same explicit `-DQSC_SOURCE_DIR:PATH="$PWD/qsc-dependency"` again when reconfiguring an existing build directory. The nested QSC project also uses `QSC_SOURCE_DIR`. The public CMake target links the test logger and seven native implementation units.
 
 See the [engineering review](Assurance/EngineeringReview.md) and [assurance evidence](Assurance/README.md) for the tested scope.
 
@@ -332,7 +222,7 @@ The following compiler flags are examples of **x86/x64 build-target capabilities
 
 QSTP depends on the [QSC Cryptographic Library](https://github.com/QRCS-CORP/QSC) for all underlying cryptographic operations, including post-quantum primitives, symmetric ciphers, hash functions, and random number generation. It also uses QSC platform facilities for network transport, timing, memory and threading. The public QSTP protocol source is not a standalone substitute for the matching QSC library.
 
-A usable deployment or interoperability evaluation must identify the exact QSC revision, QSTP configuration and CPU instruction-set profile. The root/server/client *protocol roles* remain part of the core; standalone role applications and high-level integration tooling are supplied by QSTP Enterprise.
+A usable deployment or interoperability evaluation must identify the exact QSC revision, QSTP configuration and CPU instruction-set profile.
 
 ---
 
@@ -356,6 +246,6 @@ The public availability of this repository is intentional and is provided to sup
 
 Commercial use, production deployment, supported integration builds and incorporation into products or services require a separate written commercial license and, where applicable, a support agreement. This publication is not an assertion of FIPS 140-3 validation, government certification or independent product security certification.
 
-For QSTP Enterprise SDK capabilities, licensing and supported implementations, see [QSTP at QRCS Corporation](https://qrcscorp.ca/technology/qstp.html) or contact [licensing@qrcscorp.ca](mailto:licensing@qrcscorp.ca).
+For licensing and supported implementations, see [QSTP at QRCS Corporation](https://qrcscorp.ca/technology/qstp.html) or contact [licensing@qrcscorp.ca](mailto:licensing@qrcscorp.ca).
 
 *Quantum Resistant Cryptographic Solutions Corporation, 2026. All rights reserved.*

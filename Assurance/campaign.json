@@ -16,7 +16,7 @@
     "PA-04": "not_started",
     "PA-05": "blocked"
   },
-  "stage_note": "Public inventory and evidence recovery completed. The historical jobs predate this reconciliation. Publication of verified results does not advance the unresolved technical gates.",
+  "stage_note": "Profile inventory and compatibility mapping reconciled. Engineering items 04–06 remain open in the findings record. Existing job evidence, source inputs and approval boundaries are unchanged.",
   "review_method": "Internal AI-assisted interface, source change and documentary review with a separate evidence cross-check. No independent auditor opinion.",
   "register_references": {
     "SOURCE": "SourceReview.md",
@@ -26,7 +26,8 @@
     "PLATFORM": "Results/platform.json",
     "HISTORY": "Results/historical.json",
     "TESTS": "Tests/README.md",
-    "RESULTS": "Results/README.md"
+    "RESULTS": "Results/README.md",
+    "PROFILES": "profiles.json"
   },
   "design_inputs": {
     "DESIGN": {
@@ -183,15 +184,16 @@
       "requirement_id": "DR-01",
       "scope": "Primitive and parameter suitability; profile identifiers and algorithm agility",
       "applicable": true,
-      "rationale": "Seven observed labels are identifiable from logs.",
+      "rationale": "Three standard profiles and four alternate profiles have retained native job IDs. Other registry entries carry no current execution credit.",
       "evidence_ids": [
         "SOURCE",
         "NATIVE",
-        "HISTORY"
+        "HISTORY",
+        "PROFILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Source continuity only within the recorded scope.",
-      "residual_gap": "The active and historical profile sets differ. See QSTP-01 and QSTP-02.",
+      "residual_gap": "Parameter suitability and dependency acceptance remain open for the measured configurations.",
       "analytical_disposition": "pending"
     },
     {
@@ -291,11 +293,12 @@
       "rationale": "The profile is fixed and record state includes sequence and time checks.",
       "evidence_ids": [
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "PROFILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "Source continuity only within the recorded scope.",
-      "residual_gap": "No complete current replay or profile decision.",
+      "residual_gap": "Replay and cross-profile behavior still require assessment for the recorded configurations.",
       "analytical_disposition": "pending"
     },
     {
@@ -642,7 +645,8 @@
       "rationale": "01.03.007 covers canonical names and 02.01 covers credential fields.",
       "evidence_ids": [
         "NATIVE",
-        "HISTORY"
+        "HISTORY",
+        "PROFILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Source continuity only within the recorded scope.",
@@ -1024,7 +1028,8 @@
       "rationale": "A fixed profile is carried in the request.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "PROFILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "Source continuity only within the recorded scope.",
@@ -1104,7 +1109,7 @@
     },
     {
       "discipline": "Architecture and design",
-      "basis": "The current compiled profile scope and historical target require an explicit reconciliation."
+      "basis": "The profile mapping is complete. Parameter suitability and the outstanding design properties remain open."
     },
     {
       "discipline": "Source review",
@@ -1175,5 +1180,13 @@
     "full_qualification": "blocked",
     "publication": "verified_scoped_results",
     "risk_acceptance": false
+  },
+  "finding_dispositions": {
+    "QSTP-01": "inventory_reconciled",
+    "QSTP-02": "compatibility_name_retained",
+    "QSTP-03": "overview_corrected",
+    "QSTP-04": "open_source_and_notices",
+    "QSTP-05": "open_diagnostics_classified",
+    "QSTP-06": "guidance_corrected_cache_open"
   }
 }

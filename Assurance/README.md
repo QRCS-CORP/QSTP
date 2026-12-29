@@ -9,6 +9,7 @@ The [public native directory](../Source/QSTP/) contains **eight C files and twel
 | Record | Scope |
 |---|---|
 | [Source and design review](SourceReview.md) | Changes, correspondence with the design, profile selection, API and documentation findings |
+| [Cryptographic profiles](profiles.json) | Per-ID status, compiler selectors, exact protocol strings and job or archive references |
 | [File and function inventory](source-inventory.json) | Git object IDs, SHA-256 values, definitions, declarations and direct test calls |
 | [Test inventory](Tests/README.md) | Case IDs, suite selection, fixture requirements and workflow sources |
 | [Hosted results](Results/README.md) · [Execution register](Results/hosted.json) | Platform, profile, flags, job IDs, counts, coverage, diagnostics and archive paths |
@@ -41,9 +42,9 @@ The [technical specification](https://qrcscorp.ca/documents/specification/qstp_s
 
 The earlier engineering review remains closed within its recorded scope. **Full QRCS-PSAAS 1.1 acceptance is blocked.** The [register](campaign.json) preserves each outstanding disposition. No residual risk disposition has been granted.
 
-The [exchange clarification](SourceReview.md#exchange-clarification) and [build clarification](SourceReview.md#build-clarification) resolve discrepancies in the repository overview for this baseline.
+The [profile inventory](SourceReview.md#profile-inventory) identifies three standard builds, four alternate builds measured in temporary copies, five unverified alternatives and two identifiers rejected by the pinned QSC revision. The standard default is **0x03**. The earlier AP08B matrix shares four identifiers and retains thirteen historical entries outside the current table.
 
-The immediate decision concerns the intended wire profile set. The active registry, the seven observed labels and the earlier 17-profile target are different sets. The [source findings](SourceReview.md#findings-and-disposition) explain the discrepancies. The source security review, remaining lifecycle and fault evidence, coverage, analyzer dispositions, protocol-specific fuzzing, bounded verification, timing, binary analysis, formal evidence, interoperation and dependency decisions remain open. Shared tool controls carry no QSTP product credit.
+The [engineering dispositions](SourceReview.md#findings-and-disposition) record the compatibility decision for ID 0x04 and the corrected [exchange](../README.md#key-exchange) and [build instructions](../README.md#compilation). The source security review, remaining lifecycle and fault evidence, coverage, analyzer dispositions, protocol-specific fuzzing, bounded verification, timing, binary analysis, formal evidence, interoperation and dependency decisions remain open. Shared tool controls carry no QSTP product credit.
 
 The [historical log register](Results/historical.json) preserves the recovered AP08 and AP09 outcomes under their own baselines. The [verification procedure](Results/README.md#verification) checks the current publication without a new product run.
 

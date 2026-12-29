@@ -1,0 +1,372 @@
+{
+  "schema_version": 1,
+  "scope": "QSTP public native profile inventory. Observations apply to the recorded configurations only. No release authorization.",
+  "baseline": {
+    "public_commit": "dc32e5a6fbbfb70011f2aa42282f947871312be8",
+    "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b"
+  },
+  "evidence": {
+    "native_job_ids": "Results/hosted.json#runs",
+    "ap08b_log": "Results/historical.json#archives/AP08B/entries"
+  },
+  "sources": [
+    "Source/QSTP/qstp.h",
+    "Source/QSTP/qstp.c",
+    "https://github.com/QRCS-CORP/QSC/blob/1a84e4d21b39bca680b08a7ce67c4ed185c7426b/Source/QSC/qsccommon.h"
+  ],
+  "selection": "Single compile-time profile. Match both endpoints and QSC. Alternate observations used disposable source copies. Historical selector pairs do not configure this build.",
+  "sentinel_id": 0,
+  "default_id": 3,
+  "counts": {
+    "standard_observed": 3,
+    "source_only": 5,
+    "rejected_by_dependency": 2,
+    "alternate_observed": 4,
+    "historical_only": 13
+  },
+  "profiles": [
+    {
+      "id": 1,
+      "hex": "0x01",
+      "protocol": "dilithium-s1_kyber-s1_rcs-256_sha3-256",
+      "status": "standard_observed",
+      "c_identifier": "qstp_configuration_set_dilithium1_kyber1_rcs256_shake256",
+      "family": "QSTP_CONFIG_DILITHIUM_KYBER",
+      "qsc_parameters": [
+        "QSC_DILITHIUM_S1P44",
+        "QSC_KYBER_S1K2P512"
+      ],
+      "qsc_class": "QSC_TLS_SECURITY_CLASS_1",
+      "native_job_ids": [
+        160251895718,
+        160251895767
+      ],
+      "ap08b_log": "public-01-run.log"
+    },
+    {
+      "id": 2,
+      "hex": "0x02",
+      "protocol": "dilithium-s3_kyber-s3_rcs-256_sha3-256",
+      "status": "standard_observed",
+      "c_identifier": "qstp_configuration_set_dilithium3_kyber3_rcs256_shake256",
+      "family": "QSTP_CONFIG_DILITHIUM_KYBER",
+      "qsc_parameters": [
+        "QSC_DILITHIUM_S3P65",
+        "QSC_KYBER_S3K3P768"
+      ],
+      "qsc_class": "QSC_TLS_SECURITY_CLASS_3",
+      "native_job_ids": [
+        160251895443,
+        160251895649
+      ],
+      "ap08b_log": "public-02-run.log"
+    },
+    {
+      "id": 3,
+      "hex": "0x03",
+      "protocol": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+      "status": "standard_observed",
+      "c_identifier": "qstp_configuration_set_dilithium5_kyber5_rcs256_shake256",
+      "family": "QSTP_CONFIG_DILITHIUM_KYBER",
+      "qsc_parameters": [
+        "QSC_DILITHIUM_S5P87",
+        "QSC_KYBER_S5K4P1024"
+      ],
+      "qsc_class": "QSC_TLS_SECURITY_CLASS_5",
+      "native_job_ids": [
+        159897499552,
+        159897499843,
+        159899503915,
+        160242755478,
+        160242755810
+      ],
+      "ap08b_log": "public-03-run.log"
+    },
+    {
+      "id": 4,
+      "hex": "0x04",
+      "protocol": "dilithium-s5_kyber-s6_rcs-256_sha3-256",
+      "status": "source_only",
+      "c_identifier": "qstp_configuration_set_dilithium5_kyber6_rcs512_shake512",
+      "family": "QSTP_CONFIG_DILITHIUM_KYBER",
+      "qsc_parameters": [
+        "QSC_DILITHIUM_S5P87",
+        "QSC_KYBER_S6K5P1280"
+      ],
+      "note": "Legacy C spelling retained for compatibility. Kyber-1280 extension, RCS-256 with a 32-byte key and SHA3-256. The suffix is not a parameter specification.",
+      "native_job_ids": [],
+      "ap08b_log": "public-04-run.log"
+    },
+    {
+      "id": 5,
+      "hex": "0x05",
+      "protocol": "dilithium-s1_mceliece-s1_rcs-256_sha3-256",
+      "status": "rejected_by_dependency",
+      "c_identifier": "qstp_configuration_set_dilithium1_mceliece1_rcs256_shake256",
+      "family": "QSTP_CONFIG_DILITHIUM_MCELIECE",
+      "qsc_parameters": [
+        "QSC_DILITHIUM_S1P44",
+        "QSC_MCELIECE_S1N3488T64"
+      ],
+      "note": "The pinned QSC qsccommon.h explicitly rejects QSC_MCELIECE_S1N3488T64.",
+      "native_job_ids": [],
+      "ap08b_log": null
+    },
+    {
+      "id": 6,
+      "hex": "0x06",
+      "protocol": "dilithium-s3_mceliece-s3_rcs-256_sha3-256",
+      "status": "alternate_observed",
+      "c_identifier": "qstp_configuration_set_dilithium3_mceliece3_rcs256_shake256",
+      "family": "QSTP_CONFIG_DILITHIUM_MCELIECE",
+      "qsc_parameters": [
+        "QSC_DILITHIUM_S3P65",
+        "QSC_MCELIECE_S3N4608T96"
+      ],
+      "native_job_ids": [
+        160295898449,
+        160295898657
+      ],
+      "ap08b_log": null
+    },
+    {
+      "id": 7,
+      "hex": "0x07",
+      "protocol": "dilithium-s5_mceliece-s5_rcs-256_sha3-256",
+      "status": "alternate_observed",
+      "c_identifier": "qstp_configuration_set_dilithium5_mceliece5_rcs256_shake256",
+      "family": "QSTP_CONFIG_DILITHIUM_MCELIECE",
+      "qsc_parameters": [
+        "QSC_DILITHIUM_S5P87",
+        "QSC_MCELIECE_S5N6688T128"
+      ],
+      "native_job_ids": [
+        160295898505,
+        160295898580
+      ],
+      "ap08b_log": null
+    },
+    {
+      "id": 8,
+      "hex": "0x08",
+      "protocol": "dilithium-s5_mceliece-s6_rcs-256_sha3-256",
+      "status": "alternate_observed",
+      "c_identifier": "qstp_configuration_set_dilithium5_mceliece6_rcs256_shake256",
+      "family": "QSTP_CONFIG_DILITHIUM_MCELIECE",
+      "qsc_parameters": [
+        "QSC_DILITHIUM_S5P87",
+        "QSC_MCELIECE_S6N6960T119"
+      ],
+      "native_job_ids": [
+        160295898195,
+        160295898518
+      ],
+      "ap08b_log": null
+    },
+    {
+      "id": 9,
+      "hex": "0x09",
+      "protocol": "dilithium-s5_mceliece-s7_rcs-256_sha3-256",
+      "status": "alternate_observed",
+      "c_identifier": "qstp_configuration_set_dilithium5_mceliece7_rcs256_shake256",
+      "family": "QSTP_CONFIG_DILITHIUM_MCELIECE",
+      "qsc_parameters": [
+        "QSC_DILITHIUM_S5P87",
+        "QSC_MCELIECE_S7N8192T128"
+      ],
+      "native_job_ids": [
+        160295898425,
+        160295898492
+      ],
+      "ap08b_log": null
+    },
+    {
+      "id": 10,
+      "hex": "0x0A",
+      "protocol": "sphincs-s1_mceliece-s1_rcs-256_sha3-256",
+      "status": "rejected_by_dependency",
+      "c_identifier": "qstp_configuration_set_sphincsplus1s_mceliece1_rcs256_shake256",
+      "family": "QSTP_CONFIG_SPHINCS_MCELIECE",
+      "qsc_parameters": [
+        "QSC_MCELIECE_S1N3488T64",
+        "QSC_SPHINCSPLUS_S1S128SHAKERS"
+      ],
+      "note": "The pinned QSC qsccommon.h explicitly rejects QSC_MCELIECE_S1N3488T64.",
+      "native_job_ids": [],
+      "ap08b_log": null
+    },
+    {
+      "id": 11,
+      "hex": "0x0B",
+      "protocol": "sphincs-s3_mceliece-s3_rcs-256_sha3-256",
+      "status": "source_only",
+      "c_identifier": "qstp_configuration_set_sphincsplus3s_mceliece3_rcs256_shake256",
+      "family": "QSTP_CONFIG_SPHINCS_MCELIECE",
+      "qsc_parameters": [
+        "QSC_MCELIECE_S3N4608T96",
+        "QSC_SPHINCSPLUS_S3S192SHAKERS"
+      ],
+      "native_job_ids": [],
+      "ap08b_log": null
+    },
+    {
+      "id": 12,
+      "hex": "0x0C",
+      "protocol": "sphincs-s5_mceliece-s5_rcs-256_sha3-256",
+      "status": "source_only",
+      "c_identifier": "qstp_configuration_set_sphincsplus5s_mceliece5_rcs256_shake256",
+      "family": "QSTP_CONFIG_SPHINCS_MCELIECE",
+      "qsc_parameters": [
+        "QSC_MCELIECE_S5N6688T128",
+        "QSC_SPHINCSPLUS_S5S256SHAKERS"
+      ],
+      "native_job_ids": [],
+      "ap08b_log": null
+    },
+    {
+      "id": 13,
+      "hex": "0x0D",
+      "protocol": "sphincs-s5_mceliece-s6_rcs-256_sha3-256",
+      "status": "source_only",
+      "c_identifier": "qstp_configuration_set_sphincsplus5s_mceliece6_rcs256_shake256",
+      "family": "QSTP_CONFIG_SPHINCS_MCELIECE",
+      "qsc_parameters": [
+        "QSC_MCELIECE_S6N6960T119",
+        "QSC_SPHINCSPLUS_S5S256SHAKERS"
+      ],
+      "native_job_ids": [],
+      "ap08b_log": null
+    },
+    {
+      "id": 14,
+      "hex": "0x0E",
+      "protocol": "sphincs-s5_mceliece-s7_rcs-256_sha3-256",
+      "status": "source_only",
+      "c_identifier": "qstp_configuration_set_sphincsplus5s_mceliece7_rcs256_shake256",
+      "family": "QSTP_CONFIG_SPHINCS_MCELIECE",
+      "qsc_parameters": [
+        "QSC_MCELIECE_S7N8192T128",
+        "QSC_SPHINCSPLUS_S5S256SHAKERS"
+      ],
+      "native_job_ids": [],
+      "ap08b_log": null
+    },
+    {
+      "id": 15,
+      "hex": "0x0F",
+      "protocol": "dilithium-s3_hqc-s3_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-15-run.log"
+    },
+    {
+      "id": 16,
+      "hex": "0x10",
+      "protocol": "dilithium-s5_hqc-s5_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-16-run.log"
+    },
+    {
+      "id": 17,
+      "hex": "0x11",
+      "protocol": "dilithium-s3_frodo-s3_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-17-run.log"
+    },
+    {
+      "id": 18,
+      "hex": "0x12",
+      "protocol": "dilithium-s5_frodo-s5_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-18-run.log"
+    },
+    {
+      "id": 19,
+      "hex": "0x13",
+      "protocol": "slhdsa-128s_kyber-s1_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-19-run.log"
+    },
+    {
+      "id": 20,
+      "hex": "0x14",
+      "protocol": "slhdsa-192s_kyber-s3_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-20-run.log"
+    },
+    {
+      "id": 21,
+      "hex": "0x15",
+      "protocol": "slhdsa-256s_kyber-s5_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-21-run.log"
+    },
+    {
+      "id": 22,
+      "hex": "0x16",
+      "protocol": "slhdsa-128s_hqc-s1_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-22-run.log"
+    },
+    {
+      "id": 23,
+      "hex": "0x17",
+      "protocol": "slhdsa-192s_hqc-s3_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-23-run.log"
+    },
+    {
+      "id": 24,
+      "hex": "0x18",
+      "protocol": "slhdsa-256s_hqc-s5_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-24-run.log"
+    },
+    {
+      "id": 25,
+      "hex": "0x19",
+      "protocol": "slhdsa-128s_frodo-s1_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-25-run.log"
+    },
+    {
+      "id": 26,
+      "hex": "0x1A",
+      "protocol": "slhdsa-192s_frodo-s3_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-26-run.log"
+    },
+    {
+      "id": 27,
+      "hex": "0x1B",
+      "protocol": "slhdsa-256s_frodo-s5_rcs-256_sha3-256",
+      "status": "historical_only",
+      "c_identifier": null,
+      "native_job_ids": [],
+      "ap08b_log": "public-27-run.log"
+    }
+  ]
+}

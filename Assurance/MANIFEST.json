@@ -45,5 +45,6 @@
   "assurance_results": "Results/hosted.json",
   "platform_results": "Results/platform.json",
   "integrity": "SHA256SUMS.txt",
-  "full_qualification": "blocked"
+  "full_qualification": "blocked",
+  "profile_inventory": "profiles.json"
 }
