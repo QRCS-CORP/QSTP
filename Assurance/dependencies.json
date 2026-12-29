@@ -1,0 +1,481 @@
+{
+  "qsc_commit": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+  "catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/qualification-status.json",
+  "method": "Compare named .c and .h Git blobs in Source/QSC at the pin and at each component source_commit. The prefix subsets are indicative and do not establish transitive equivalence. Upstream result paths are relative to Assurance at the catalogue revision.",
+  "components": [
+    {
+      "subject": "SHA3",
+      "role": "Certificate and transcript hashes.",
+      "source_commit": "9f152147ba5cec62b443753dad9df3e1886da880",
+      "upstream_campaign": "QSA-01; Keccak family qualification",
+      "upstream_disposition": "accepted_within_qualified_scope",
+      "record": "Components/SHA3/Results/results.json",
+      "compared_files": [
+        "sha3.c",
+        "sha3.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "CSHAKE",
+      "role": "Session and ratchet derivation.",
+      "source_commit": "9f152147ba5cec62b443753dad9df3e1886da880",
+      "upstream_campaign": "QSA-01; Keccak family qualification",
+      "upstream_disposition": "accepted_within_qualified_scope",
+      "record": "Components/CSHAKE/Results/results.json",
+      "compared_files": [
+        "sha3.c",
+        "sha3.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "KMAC",
+      "role": "RCS authentication when selected by the QSC configuration.",
+      "source_commit": "9f152147ba5cec62b443753dad9df3e1886da880",
+      "upstream_campaign": "QSA-01; Keccak family qualification",
+      "upstream_disposition": "accepted_within_qualified_scope",
+      "record": "Components/KMAC/Results/results.json",
+      "compared_files": [
+        "sha3.c",
+        "sha3.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "RCS",
+      "role": "Record processing. Construction assumptions stay conditional.",
+      "source_commit": "6b9f223b84b0614557d4051892786a0fcdbaa914",
+      "upstream_campaign": "QSA-04",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/RCS/Results/results.json",
+      "compared_files": [
+        "rcs.c",
+        "rcs.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "Entropy",
+      "role": "Random material supplied through the QSC provider.",
+      "source_commit": "4889ff080750cbbe490b18253040201a38863736",
+      "upstream_campaign": "QSA-06A/B",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/Entropy/Results/results.json",
+      "compared_files": [
+        "acp.c",
+        "acp.h",
+        "cjp.c",
+        "cjp.h",
+        "csp.c",
+        "csp.h",
+        "rdp.c",
+        "rdp.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "QMAC",
+      "role": "Configuration-dependent RCS option. No separate qualification claim.",
+      "source_commit": "8d2ed568276a8009cf4bea8181640ee149c71a46",
+      "upstream_campaign": "QSA-05C",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/QMAC/Results/results.json",
+      "compared_files": [
+        "qmac.c",
+        "qmac.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "Utilities",
+      "role": "Memory, integer and string operations.",
+      "source_commit": "4889ff080750cbbe490b18253040201a38863736",
+      "upstream_campaign": "QSA-13A",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/Utilities/Results/results.json",
+      "compared_files": [
+        "intutils.c",
+        "intutils.h",
+        "memutils.c",
+        "memutils.h",
+        "stringutils.c",
+        "stringutils.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "SystemUtilities",
+      "role": "Credential storage, logging and clock services.",
+      "source_commit": "4889ff080750cbbe490b18253040201a38863736",
+      "upstream_campaign": "QSA-13B",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/SystemUtilities/Results/results.json",
+      "compared_files": [
+        "consoleutils.c",
+        "consoleutils.h",
+        "fileutils.c",
+        "fileutils.h",
+        "folderutils.c",
+        "folderutils.h",
+        "timerex.c",
+        "timerex.h",
+        "timestamp.c",
+        "timestamp.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "Threading",
+      "role": "Mutex, thread and lifecycle support.",
+      "source_commit": "4889ff080750cbbe490b18253040201a38863736",
+      "upstream_campaign": "QSA-14A",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/Threading/Results/results.json",
+      "compared_files": [
+        "async.c",
+        "async.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "Networking",
+      "role": "Socket, connection and addressing support.",
+      "source_commit": "4889ff080750cbbe490b18253040201a38863736",
+      "upstream_campaign": "QSA-14B",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/Networking/Results/results.json",
+      "compared_files": [
+        "ipinfo.c",
+        "ipinfo.h",
+        "netutils.c",
+        "netutils.h",
+        "socket.c",
+        "socket.h",
+        "socketbase.c",
+        "socketbase.h",
+        "socketclient.c",
+        "socketclient.h",
+        "socketflags.h",
+        "socketserver.c",
+        "socketserver.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "ML-KEM",
+      "role": "Compiled ML-KEM profiles, handshake encapsulation and decapsulation.",
+      "source_commit": "c7a37bcfe3c845ebdf039fd6ba23dde72f5b5aa7",
+      "upstream_campaign": "QSA-07A",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/ML-KEM/Results/results.json",
+      "compared_files": [
+        "kyber.c",
+        "kyber.h",
+        "kyber1024.c",
+        "kyber1024.h",
+        "kyber1280.c",
+        "kyber1280.h",
+        "kyber512.c",
+        "kyber512.h",
+        "kyber768.c",
+        "kyber768.h",
+        "kyber_parameter_impl.h",
+        "kyberbase.c",
+        "kyberbase.h",
+        "kyberbase_avx2.c",
+        "kyberbase_avx2.h"
+      ],
+      "changed_or_absent": {
+        "kyberbase.c": {
+          "pin": "bd7b3a8cecac3d034dc28659bdb856fc52c08c40",
+          "evidence": "899eb65ce301f4aec46cfc5fd3e4b29709741210"
+        },
+        "kyberbase_avx2.c": {
+          "pin": "697587253896728269804a04fd5f91d8edbc1206",
+          "evidence": "e944d4d3bdefe1fdc2b38ee07d890708439e1b70"
+        }
+      },
+      "inheritance": "unresolved",
+      "basis": "Differences need a property-specific impact decision."
+    },
+    {
+      "subject": "ML-DSA",
+      "role": "Native credentials and signed ephemeral parameters. Also used by optional PKI.",
+      "source_commit": "20bf169bd9d64af6b904e633bc97cb7674ca31fa",
+      "upstream_campaign": "QSA-08A",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/ML-DSA/Results/results.json",
+      "compared_files": [
+        "dilithium.c",
+        "dilithium.h",
+        "dilithium44.c",
+        "dilithium65.c",
+        "dilithium87.c",
+        "dilithium_parameter_impl.h",
+        "dilithiumbase.c",
+        "dilithiumbase.h",
+        "dilithiumbase_avx2.c",
+        "dilithiumbase_avx2.h"
+      ],
+      "changed_or_absent": {
+        "dilithiumbase.c": {
+          "pin": "4781f19009efd432d1225ebbdd67ac4e0fd89c1c",
+          "evidence": "be00588f439f3c6327fe54f8ba1219a35e1e85e7"
+        }
+      },
+      "inheritance": "unresolved",
+      "basis": "Differences need a property-specific impact decision."
+    },
+    {
+      "subject": "SLH-DSA",
+      "role": "Optional external signer and alternate profile family. No hosted PKI execution credit.",
+      "source_commit": "0b0971465700d73aa1bc27854e97826b07871cbf",
+      "upstream_campaign": "QSA-08B",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/SLH-DSA/Results/results.json",
+      "compared_files": [
+        "sphincsplus.c",
+        "sphincsplus.h",
+        "sphincsplus_shake128f.c",
+        "sphincsplus_shake128s.c",
+        "sphincsplus_shake192f.c",
+        "sphincsplus_shake192s.c",
+        "sphincsplus_shake256f.c",
+        "sphincsplus_shake256s.c",
+        "sphincsplus_shake512s.c",
+        "sphincsplusbase.c",
+        "sphincsplusbase.h",
+        "sphincsplusbase_avx2.c",
+        "sphincsplusbase_avx2.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "Encoding",
+      "role": "Text records and ASN.1 handling.",
+      "source_commit": "71c7cb2ebe36b2105839d98e6e4ec0b8aea847ef",
+      "upstream_campaign": "QSA-11A",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/Encoding/Results/results.json",
+      "compared_files": [
+        "asn1.c",
+        "asn1.h",
+        "encoding.c",
+        "encoding.h",
+        "oid.c",
+        "oid.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "X509",
+      "role": "Optional certificate chain and external root authorization.",
+      "source_commit": "71c7cb2ebe36b2105839d98e6e4ec0b8aea847ef",
+      "upstream_campaign": "QSA-11B",
+      "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "record": "Components/X509/Results/results.json",
+      "compared_files": [
+        "x509aia.c",
+        "x509aia.h",
+        "x509cert.c",
+        "x509cert.h",
+        "x509certwrite.c",
+        "x509certwrite.h",
+        "x509crl.c",
+        "x509crl.h",
+        "x509crlwrite.c",
+        "x509crlwrite.h",
+        "x509csr.c",
+        "x509csr.h",
+        "x509ext.c",
+        "x509ext.h",
+        "x509host.c",
+        "x509host.h",
+        "x509key.c",
+        "x509key.h",
+        "x509keywrite.c",
+        "x509keywrite.h",
+        "x509name.c",
+        "x509name.h",
+        "x509ocsp.c",
+        "x509ocsp.h",
+        "x509ocspinternal.h",
+        "x509pem.c",
+        "x509pem.h",
+        "x509pkcs12.c",
+        "x509pkcs12.h",
+        "x509pkcs12crypto.c",
+        "x509rev.c",
+        "x509rev.h",
+        "x509revext.c",
+        "x509revext.h",
+        "x509sig.c",
+        "x509sig.h",
+        "x509sigver.c",
+        "x509sigver.h",
+        "x509spki.c",
+        "x509spki.h",
+        "x509store.c",
+        "x509store.h",
+        "x509time.c",
+        "x509time.h",
+        "x509types.h",
+        "x509verify.c",
+        "x509verify.h",
+        "x509wrap.c",
+        "x509wrap.h",
+        "x509write.c",
+        "x509write.h"
+      ],
+      "changed_or_absent": {},
+      "inheritance": "partial",
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+    },
+    {
+      "subject": "Classic McEliece",
+      "role": "Four alternate profile builds.",
+      "source_commit": null,
+      "inheritance": "unresolved",
+      "basis": "No dedicated subject in the reviewed catalogue. Profile executions support integration behavior only."
+    }
+  ],
+  "shared_capabilities": {
+    "source": "https://github.com/QRCS-CORP/DKTP/blob/abeafa03f1b9fd91912205aaa23e1c16ab777806/Assurance/Toolchain/README.md",
+    "scope": "Infrastructure references only. Zero additional QSTP product jobs.",
+    "controls": [
+      {
+        "id": "H-01",
+        "capability": "Native build and CTest",
+        "source_runs": [
+          51510382485
+        ],
+        "scope": "Observed in QSTP for three hosted OS classes."
+      },
+      {
+        "id": "H-02",
+        "capability": "ASan, UBSan, LSan",
+        "source_runs": [
+          51516242439
+        ],
+        "scope": "Partial. Instrumented native jobs completed."
+      },
+      {
+        "id": "H-03",
+        "capability": "TSan",
+        "source_runs": [
+          51516242439,
+          52162003615
+        ],
+        "scope": "Partial. QSTP used GCC. The supplemental control used Clang."
+      },
+      {
+        "id": "H-04",
+        "capability": "Static analysis",
+        "source_runs": [
+          51516242439,
+          51527609273,
+          52162003615
+        ],
+        "scope": "Partial. Upload completion and a Clang report retained."
+      },
+      {
+        "id": "H-05",
+        "capability": "Coverage",
+        "source_runs": [
+          51516242439
+        ],
+        "scope": "Partial. LCOV counts retained for one configuration."
+      },
+      {
+        "id": "H-06",
+        "capability": "Fuzzing",
+        "source_runs": [
+          51516242439
+        ],
+        "scope": "Shared control reference only. QSTP product evidence pending."
+      },
+      {
+        "id": "H-07",
+        "capability": "CBMC",
+        "source_runs": [
+          51518957973,
+          52167139929
+        ],
+        "scope": "Shared control reference only. QSTP product evidence pending."
+      },
+      {
+        "id": "H-08",
+        "capability": "dudect",
+        "source_runs": [
+          51663611556,
+          52167139929
+        ],
+        "scope": "Shared control reference only. QSTP product evidence pending."
+      },
+      {
+        "id": "H-09",
+        "capability": "BINSEC",
+        "source_runs": [
+          51663611556
+        ],
+        "scope": "Unresolved. The shared record leaves backend selection unspecified."
+      },
+      {
+        "id": "H-10",
+        "capability": "Tamarin",
+        "source_runs": [
+          51522765023,
+          52162003615
+        ],
+        "scope": "The shared replacement tool pair applies to controls only."
+      },
+      {
+        "id": "H-11",
+        "capability": "ProVerif",
+        "source_runs": [],
+        "scope": "Unselected."
+      },
+      {
+        "id": "H-12",
+        "capability": "Hosted platform",
+        "source_runs": [
+          51510382485
+        ],
+        "scope": "Limited to recorded platforms and runner metadata."
+      },
+      {
+        "id": "H-13",
+        "capability": "Evidence pipeline",
+        "source_runs": [
+          51694721938
+        ],
+        "scope": "Verified directly for all 18 QSTP archives."
+      }
+    ]
+  }
+}

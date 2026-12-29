@@ -1,0 +1,934 @@
+{
+  "repository": "QRCS-CORP/QSTP",
+  "scope": "Five retained workflow_dispatch runs. Each job links to one artifact via its upload ID and digest in the GitHub job log. All 18 ZIP sizes and SHA-256 digests matched GitHub metadata, all ZIP member CRCs passed, and each environment recorded the corresponding run commit and QSC pin.",
+  "comparison_commit": "dc32e5a6fbbfb70011f2aa42282f947871312be8",
+  "inputs": "CMakeLists.txt and the compiled source and test inputs match the comparison commit before profile selection. The removed fault_test.c was absent from these build commands. The public harness substitutes test_logger.c for logger.c. McEliece jobs used disposable profile copies as recorded below.",
+  "qsc_commit": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+  "runner": {
+    "image": "ubuntu-24.04",
+    "version": "20261129.29.1",
+    "architecture": "x86_64"
+  },
+  "counts": {
+    "workflow_runs": 5,
+    "successful_jobs": 18,
+    "native_smoke_jobs": 17,
+    "analyzer_jobs": 1,
+    "distinct_protocol_labels": 7,
+    "unique_leaf_verdict_ids": 58,
+    "leaf_verdict_instances": 826,
+    "verified_artifacts": 18
+  },
+  "native_scope": {
+    "ctest": "qstp_native_smoke",
+    "ctest_passed_per_job": 1,
+    "selected_suites_passed_per_job": 3,
+    "skipped_per_job": [
+      "Offline PKI provisioning",
+      "Offline PKI authorization"
+    ],
+    "native": "48 leaf checks per job. 01.03.001–019, 01.03.030–031, 01.04.001–007 and 02.01.001–020.",
+    "native_plus_fault": "The 48 native checks plus 01.03.020–029 in the fault-injection job only.",
+    "aggregate_ids_excluded": [
+      "01.03.999",
+      "01.04.999",
+      "02.01.999",
+      "99.01.999"
+    ],
+    "sanitizer_options": {
+      "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
+      "TSAN_OPTIONS": "halt_on_error=1:exitcode=66"
+    }
+  },
+  "build_warnings": {
+    "socketbase": "15 instances in QSC socketbase.c at line 2507, unused result of read.",
+    "mceliece_define": "32 instances of QSC profile macro redefinition across eight McEliece builds."
+  },
+  "mceliece_profile_copies": {
+    "asan-ubsan-lsan": {
+      "deadlines_ms": {
+        "QSTP_KEX_TIMEOUT": 180000,
+        "TEST_WAIT_MS": 5000,
+        "TEST_LEGACY_TIMEOUT_MS": 1200000
+      },
+      "sha256": {
+        "Source/QSTP/qstp.h": "3aad35542d67b177a3271e76222ebf8f73f2bfcdd7d93ee3fecf9ac05ddd7ae7",
+        "profile/Source/QSTP/qstp.h": "b69e5f7f58bd6a1e940d123a364fe465326fd4f98126f6e292a1bcc8ccde01f6",
+        "Source/Tests/transport_test.c": "b5bf7e8606887d9adbea8f6436c4fb333b2ef6129dcffc91f3425801724cbfd3",
+        "profile/Source/Tests/transport_test.c": "a5b9d7a68714e4038fc0474bdff604b3bc17202819f92263e9d3365db41d128e"
+      }
+    },
+    "native": {
+      "deadlines_ms": {
+        "QSTP_KEX_TIMEOUT": 30000,
+        "TEST_WAIT_MS": 5000,
+        "TEST_LEGACY_TIMEOUT_MS": 180000
+      },
+      "sha256": {
+        "Source/QSTP/qstp.h": "3aad35542d67b177a3271e76222ebf8f73f2bfcdd7d93ee3fecf9ac05ddd7ae7",
+        "profile/Source/QSTP/qstp.h": "4f4a225e817d0efcafb2efa4b7d1ad5fb38d5411d0a9075df07ba86108d370aa",
+        "Source/Tests/transport_test.c": "b5bf7e8606887d9adbea8f6436c4fb333b2ef6129dcffc91f3425801724cbfd3",
+        "profile/Source/Tests/transport_test.c": "b5bf7e8606887d9adbea8f6436c4fb333b2ef6129dcffc91f3425801724cbfd3"
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": 51724099012,
+      "head_sha": "6ed803981cd246b203b8d3a0b754df66f8b8f471",
+      "conclusion": "success",
+      "created_at": "2026-12-25T04:24:25Z",
+      "event": "workflow_dispatch",
+      "path": ".github/workflows/assurance-native.yml",
+      "run_attempt": 1,
+      "run_number": 3,
+      "html_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724099012",
+      "jobs": [
+        {
+          "id": 159897499552,
+          "name": "qualification (asan-ubsan-lsan)",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724099012/job/159897499552",
+          "artifact_id": 17824323210,
+          "artifact_name": "qstp-asan-ubsan-lsan-51724099012-1",
+          "digest": "sha256:a92acb4035d1a717fb2d3843252e029178c14594f0b8c48804cdeeb90bd3cf85",
+          "size_in_bytes": 9733,
+          "expires_at": "2027-03-25T04:24:26Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "socketbase": 1
+          },
+          "flags": "-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all",
+          "protocol": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17824323210.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 159897499843,
+          "name": "qualification (coverage)",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724099012/job/159897499843",
+          "artifact_id": 17824276897,
+          "artifact_name": "qstp-coverage-51724099012-1",
+          "digest": "sha256:8a01274cfdffbfe65fef3ec2c133c2a3ad18f41561f1d37849e13968eb177596",
+          "size_in_bytes": 237374,
+          "expires_at": "2027-03-25T04:24:26Z",
+          "compiler": "GCC 13.3.0",
+          "flags": "-O0 -g --coverage -fprofile-update=atomic",
+          "protocol": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "coverage": {
+            "columns": [
+              "lines_hit",
+              "lines_found",
+              "branches_hit",
+              "branches_found",
+              "functions_hit",
+              "functions_found"
+            ],
+            "total": [
+              2043,
+              3406,
+              1083,
+              2858,
+              135,
+              205
+            ],
+            "files": {
+              "client.c": [
+                122,
+                325,
+                43,
+                190,
+                5,
+                10
+              ],
+              "connections.c": [
+                71,
+                121,
+                25,
+                72,
+                6,
+                11
+              ],
+              "kex.c": [
+                364,
+                408,
+                152,
+                280,
+                22,
+                24
+              ],
+              "pki.c": [
+                6,
+                433,
+                7,
+                439,
+                1,
+                24
+              ],
+              "qstp.c": [
+                1187,
+                1634,
+                717,
+                1511,
+                79,
+                105
+              ],
+              "root.c": [
+                36,
+                106,
+                20,
+                110,
+                4,
+                8
+              ],
+              "server.c": [
+                257,
+                379,
+                119,
+                256,
+                18,
+                23
+              ]
+            }
+          },
+          "archive": "Hosted/17824276897.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        }
+      ]
+    },
+    {
+      "id": 51724709643,
+      "head_sha": "24ce17aa851cebe7440c6af9d9c58a855c9234a1",
+      "conclusion": "success",
+      "created_at": "2026-12-25T04:29:25Z",
+      "event": "workflow_dispatch",
+      "path": ".github/workflows/assurance-concurrency-analysis.yml",
+      "run_attempt": 1,
+      "run_number": 1,
+      "html_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724709643",
+      "jobs": [
+        {
+          "id": 159899503915,
+          "name": "thread-sanitizer",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724709643/job/159899503915",
+          "artifact_id": 17825160715,
+          "artifact_name": "qstp-tsan-51724709643-1",
+          "digest": "sha256:6b0eeeea9efe87bbf84f48bf832e2ed271e1d930fa449893af174d9b142b5d9f",
+          "size_in_bytes": 9495,
+          "expires_at": "2027-03-25T04:29:26Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "socketbase": 1
+          },
+          "flags": "-O1 -g -fno-omit-frame-pointer -fsanitize=thread",
+          "protocol": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17825160715.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 159899504333,
+          "name": "clang-analyzer",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724709643/job/159899504333",
+          "artifact_id": 17824956400,
+          "artifact_name": "qstp-clang-analyzer-51724709643-1",
+          "digest": "sha256:58c7bbdacc858939380c517c3aa7c9779e6e21c367f763ada3f0a515b5d335e5",
+          "size_in_bytes": 5466,
+          "expires_at": "2027-03-25T04:29:26Z",
+          "compiler": "Clang 18.1.3",
+          "analyzer": {
+            "units": 7,
+            "warnings": 15,
+            "checker": "deadcode.DeadStores",
+            "lines": {
+              "kex.c": [
+                458,
+                459,
+                460
+              ],
+              "qstp.c": [
+                280,
+                281,
+                863,
+                1367,
+                2037,
+                2285,
+                2553,
+                2770,
+                3297
+              ],
+              "root.c": [
+                272
+              ],
+              "server.c": [
+                738,
+                866
+              ]
+            }
+          },
+          "archive": "Hosted/17824956400.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "static_analysis"
+        }
+      ]
+    },
+    {
+      "id": 51832000600,
+      "head_sha": "d080ddda72a177d0ed563147d3ca760a41b65fb7",
+      "conclusion": "success",
+      "created_at": "2026-12-25T18:50:55Z",
+      "event": "workflow_dispatch",
+      "path": ".github/workflows/assurance-fault-adversarial.yml",
+      "run_attempt": 1,
+      "run_number": 1,
+      "html_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51832000600",
+      "jobs": [
+        {
+          "id": 160242755478,
+          "name": "adversarial-native",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51832000600/job/160242755478",
+          "artifact_id": 17866677476,
+          "artifact_name": "qstp-adversarial-native-51832000600-1",
+          "digest": "sha256:7ee856dbb46a7bf24ef524e129f6f1f461351d1a1a12033396cbda9c47324909",
+          "size_in_bytes": 8968,
+          "expires_at": "2027-03-25T18:50:57Z",
+          "compiler": "Clang 18.1.3",
+          "flags": "-O2 -g -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fsanitize=undefined,bounds -fno-sanitize-recover=all",
+          "protocol": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17866677476.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160242755810,
+          "name": "fault-injection",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51832000600/job/160242755810",
+          "artifact_id": 17866072537,
+          "artifact_name": "qstp-fault-injection-51832000600-1",
+          "digest": "sha256:28686769c779fafbe909bfeda9c9fb9d8c431f54fe64fe5f5b0984926a4604d4",
+          "size_in_bytes": 9213,
+          "expires_at": "2027-03-25T18:50:57Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "socketbase": 1
+          },
+          "flags": "-O1 -g -DQSTP_TEST_FAULT_INJECTION",
+          "protocol": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "verdict_set": "native_plus_fault",
+          "archive": "Hosted/17866072537.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        }
+      ]
+    },
+    {
+      "id": 51834861910,
+      "head_sha": "d4ba5a35ba8e44f937b112200c270444971efb54",
+      "conclusion": "success",
+      "created_at": "2026-12-25T19:14:39Z",
+      "event": "workflow_dispatch",
+      "path": ".github/workflows/assurance-native-profiles.yml",
+      "run_attempt": 1,
+      "run_number": 1,
+      "html_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51834861910",
+      "jobs": [
+        {
+          "id": 160251895443,
+          "name": "Class 3 / asan-ubsan-lsan",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51834861910/job/160251895443",
+          "artifact_id": 17867571536,
+          "artifact_name": "qstp-class-3-asan-ubsan-lsan-51834861910-1",
+          "digest": "sha256:a8df84fca1ad85c440b619381f9da9c91e471107aea24250d2eee52988b5b873",
+          "size_in_bytes": 9359,
+          "expires_at": "2027-03-25T19:14:41Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_3 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all",
+          "protocol": "dilithium-s3_kyber-s3_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17867571536.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160251895649,
+          "name": "Class 3 / native",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51834861910/job/160251895649",
+          "artifact_id": 17868065863,
+          "artifact_name": "qstp-class-3-native-51834861910-1",
+          "digest": "sha256:fec91d03297f1011b6a5d2927c21073bf66729f57d51f3fad9c364f933f7f292",
+          "size_in_bytes": 9099,
+          "expires_at": "2027-03-25T19:14:41Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_3 -O2 -g",
+          "protocol": "dilithium-s3_kyber-s3_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17868065863.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160251895718,
+          "name": "Class 1 / asan-ubsan-lsan",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51834861910/job/160251895718",
+          "artifact_id": 17868051072,
+          "artifact_name": "qstp-class-1-asan-ubsan-lsan-51834861910-1",
+          "digest": "sha256:996f8ebbac7541122d68b06a861d49929fc1f86401b3a0abca85c43d396d28eb",
+          "size_in_bytes": 9337,
+          "expires_at": "2027-03-25T19:14:41Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_1 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all",
+          "protocol": "dilithium-s1_kyber-s1_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17868051072.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160251895767,
+          "name": "Class 1 / native",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51834861910/job/160251895767",
+          "artifact_id": 17867556589,
+          "artifact_name": "qstp-class-1-native-51834861910-1",
+          "digest": "sha256:2d015e1d7cf1f9cb78c54a850fc3ccbe8fb96db2d3f382dc19a2515d83f01268",
+          "size_in_bytes": 9081,
+          "expires_at": "2027-03-25T19:14:41Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_1 -O2 -g",
+          "protocol": "dilithium-s1_kyber-s1_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17867556589.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        }
+      ]
+    },
+    {
+      "id": 51848603603,
+      "head_sha": "99bc2d7cca3d795b75705dd3b78f11e15aa8f6b9",
+      "conclusion": "success",
+      "created_at": "2026-12-25T21:11:26Z",
+      "event": "workflow_dispatch",
+      "path": ".github/workflows/assurance-mldsa-mceliece.yml",
+      "run_attempt": 1,
+      "run_number": 2,
+      "html_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51848603603",
+      "jobs": [
+        {
+          "id": 160295898195,
+          "name": "McEliece S6N6960T119 / asan-ubsan-lsan",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51848603603/job/160295898195",
+          "artifact_id": 17872787349,
+          "artifact_name": "qstp-mceliece-S6N6960T119-asan-ubsan-lsan-51848603603-1",
+          "digest": "sha256:7820465f138414e17410fe20399767f054f3db859a9e4624e1d2430ee18c5a33",
+          "size_in_bytes": 10150,
+          "expires_at": "2027-03-25T21:11:28Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "mceliece_define": 4,
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_5 -DQSC_MCELIECE_S6N6960T119 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all",
+          "protocol": "dilithium-s5_mceliece-s6_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17872787349.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160295898425,
+          "name": "McEliece S7N8192T128 / asan-ubsan-lsan",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51848603603/job/160295898425",
+          "artifact_id": 17872493194,
+          "artifact_name": "qstp-mceliece-S7N8192T128-asan-ubsan-lsan-51848603603-1",
+          "digest": "sha256:d046b8b29876a704c0e5de6bff9e0ff345593b9d9f6f1bfd557f03af1e12a6ca",
+          "size_in_bytes": 10142,
+          "expires_at": "2027-03-25T21:11:28Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "mceliece_define": 4,
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_5 -DQSC_MCELIECE_S7N8192T128 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all",
+          "protocol": "dilithium-s5_mceliece-s7_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17872493194.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160295898449,
+          "name": "McEliece S3N4608T96 / native",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51848603603/job/160295898449",
+          "artifact_id": 17872821841,
+          "artifact_name": "qstp-mceliece-S3N4608T96-native-51848603603-1",
+          "digest": "sha256:3d7a8bfc4bd7d5a8edafb1b2f07aa68c5311f8a13932c6c16e0dc3329489573a",
+          "size_in_bytes": 9805,
+          "expires_at": "2027-03-25T21:11:28Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "mceliece_define": 4,
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_3 -DQSC_MCELIECE_S3N4608T96 -O2 -g",
+          "protocol": "dilithium-s3_mceliece-s3_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17872821841.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160295898492,
+          "name": "McEliece S7N8192T128 / native",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51848603603/job/160295898492",
+          "artifact_id": 17872811890,
+          "artifact_name": "qstp-mceliece-S7N8192T128-native-51848603603-1",
+          "digest": "sha256:9bba6bdf69af37adcd5abb5e18c76eda7dd527bacf845b111fb13c851fc75b93",
+          "size_in_bytes": 9777,
+          "expires_at": "2027-03-25T21:11:28Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "mceliece_define": 4,
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_5 -DQSC_MCELIECE_S7N8192T128 -O2 -g",
+          "protocol": "dilithium-s5_mceliece-s7_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17872811890.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160295898505,
+          "name": "McEliece S5N6688T128 / native",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51848603603/job/160295898505",
+          "artifact_id": 17872729569,
+          "artifact_name": "qstp-mceliece-S5N6688T128-native-51848603603-1",
+          "digest": "sha256:0fbcd0f2f684935ac8a5bdd4b9004777f23a8cb8d0ff6e8bba1aacf9b211a9ae",
+          "size_in_bytes": 9779,
+          "expires_at": "2027-03-25T21:11:28Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "mceliece_define": 4,
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_5 -DQSC_MCELIECE_S5N6688T128 -O2 -g",
+          "protocol": "dilithium-s5_mceliece-s5_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17872729569.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160295898518,
+          "name": "McEliece S6N6960T119 / native",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51848603603/job/160295898518",
+          "artifact_id": 17873137442,
+          "artifact_name": "qstp-mceliece-S6N6960T119-native-51848603603-1",
+          "digest": "sha256:c81975f389b7bf6fb6ed6f82daf6a9b7a9cef8140f05c8fbcbb440545c3ad49f",
+          "size_in_bytes": 9784,
+          "expires_at": "2027-03-25T21:11:28Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "mceliece_define": 4,
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_5 -DQSC_MCELIECE_S6N6960T119 -O2 -g",
+          "protocol": "dilithium-s5_mceliece-s6_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17873137442.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160295898580,
+          "name": "McEliece S5N6688T128 / asan-ubsan-lsan",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51848603603/job/160295898580",
+          "artifact_id": 17871829966,
+          "artifact_name": "qstp-mceliece-S5N6688T128-asan-ubsan-lsan-51848603603-1",
+          "digest": "sha256:a3424b76d992181bb8372ecfa680e8b7f277506ce9bc5300588e5595c8272bf4",
+          "size_in_bytes": 10146,
+          "expires_at": "2027-03-25T21:11:28Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "mceliece_define": 4,
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_5 -DQSC_MCELIECE_S5N6688T128 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all",
+          "protocol": "dilithium-s5_mceliece-s5_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17871829966.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        },
+        {
+          "id": 160295898657,
+          "name": "McEliece S3N4608T96 / asan-ubsan-lsan",
+          "conclusion": "success",
+          "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51848603603/job/160295898657",
+          "artifact_id": 17872533955,
+          "artifact_name": "qstp-mceliece-S3N4608T96-asan-ubsan-lsan-51848603603-1",
+          "digest": "sha256:d8a24291dac34574f8bdb4b574f856a7ad10c299e89b8f48b93fe4049c14481b",
+          "size_in_bytes": 10141,
+          "expires_at": "2027-03-25T21:11:28Z",
+          "compiler": "GCC 13.3.0",
+          "build_warnings": {
+            "mceliece_define": 4,
+            "socketbase": 1
+          },
+          "flags": "-DQSC_TLS_SECURITY_CLASS_3 -DQSC_MCELIECE_S3N4608T96 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all",
+          "protocol": "dilithium-s3_mceliece-s3_rcs-256_sha3-256",
+          "verdict_set": "native",
+          "archive": "Hosted/17872533955.zip",
+          "retention_status": "verified",
+          "execution_status": "pass",
+          "evidence_class": "product_execution"
+        }
+      ]
+    }
+  ],
+  "case_catalogue": {
+    "01.03.001": {
+      "description": "Checked root key generation.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.002": {
+      "description": "Checked root self-signature.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.003": {
+      "description": "Checked server key generation.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.004": {
+      "description": "Checked unsigned server extraction.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.005": {
+      "description": "Root UTC text preserves signed fields.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.006": {
+      "description": "Server UTC text round-trip.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.007": {
+      "description": "Exact canonical profile names.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.008": {
+      "description": "Root signing key creation and replacement permissions.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.009": {
+      "description": "Server signing key creation and replacement permissions.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.010": {
+      "description": "Invalid root duration clears output.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.011": {
+      "description": "Invalid server duration clears output.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.012": {
+      "description": "Null issuer clears generated root record.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.013": {
+      "description": "Null key clears extracted certificate.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.014": {
+      "description": "Legacy key generator clears unusable record.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.015": {
+      "description": "Public metadata mismatch status.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.016": {
+      "description": "Invalid issuance interval clears signature.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.017": {
+      "description": "Valid issuance clamps and verifies expiry.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.018": {
+      "description": "Missing certificate file reports read failure.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.019": {
+      "description": "New and legacy error strings available.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.020": {
+      "description": "Root serial RNG failure clears private record.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.021": {
+      "description": "Root keypair RNG failure clears private record.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.022": {
+      "description": "Server serial RNG failure clears private record.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.023": {
+      "description": "Server keypair RNG failure clears private record.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.024": {
+      "description": "Possession check RNG failure propagates.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.025": {
+      "description": "Root self-sign failure clears certificate.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.026": {
+      "description": "Possession signing failure propagates.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.027": {
+      "description": "Server signing failure clears signature and issuer serial.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.028": {
+      "description": "Failed file issuance preserves existing certificate.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.029": {
+      "description": "Certificate file-write failure propagates.",
+      "pass_instances": 1,
+      "set": "fault_only"
+    },
+    "01.03.030": {
+      "description": "Legacy wire error value unchanged.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.03.031": {
+      "description": "New local error maps to generic legacy wire code.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.04.001": {
+      "description": "Fragmented complete record.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.04.002": {
+      "description": "Oversized record header.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.04.003": {
+      "description": "Truncated header.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.04.004": {
+      "description": "Truncated body.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.04.005": {
+      "description": "Boundary transport EOF.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.04.006": {
+      "description": "Legacy close during incomplete payload.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "01.04.007": {
+      "description": "Legacy listener, callback, reuse and shutdown lifecycle.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.001": {
+      "description": "Root certificate matches its native private key.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.002": {
+      "description": "Unrelated root key record rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.003": {
+      "description": "Root matching public fields but unrelated private key rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.004": {
+      "description": "Root serial mismatch rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.005": {
+      "description": "Root issuer mismatch rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.006": {
+      "description": "Root expiry mismatch rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.007": {
+      "description": "Root public-key mismatch rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.008": {
+      "description": "Null root and null key rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.009": {
+      "description": "Server certificate matches its native private key.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.010": {
+      "description": "Root-shortened server certificate expiry accepted.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.011": {
+      "description": "Unrelated server key record rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.012": {
+      "description": "Server matching public fields but unrelated private key rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.013": {
+      "description": "Server serial mismatch rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.014": {
+      "description": "Server issuer mismatch rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.015": {
+      "description": "Server expiry beyond the key validity rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.016": {
+      "description": "Server public-key mismatch rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.017": {
+      "description": "Server version mismatch rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.018": {
+      "description": "Null server and null key rejected.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.019": {
+      "description": "Wrong root signing key returns zero and clears the invalid signature.",
+      "pass_instances": 17,
+      "set": "native"
+    },
+    "02.01.020": {
+      "description": "Wrong root signing key cannot replace a server certificate file.",
+      "pass_instances": 17,
+      "set": "native"
+    }
+  },
+  "archive_base": "Relative to hosted.json. Original Actions expirations refer only to the GitHub Actions copies.",
+  "evidence_kind": "Recovered execution. No redispatch."
+}

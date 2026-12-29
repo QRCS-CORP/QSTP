@@ -1,0 +1,1179 @@
+{
+  "schema_version": "1.1",
+  "campaign_id": "QSTP-PA",
+  "edition": "public",
+  "review_date": "2026-12-28",
+  "standard": "QRCS-PSAAS-1.1 with hosted controls and Amendment 01",
+  "baseline": {
+    "public_commit": "dc32e5a6fbbfb70011f2aa42282f947871312be8",
+    "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b"
+  },
+  "stage": "PA-02",
+  "stage_status": {
+    "PA-01": "complete",
+    "PA-02": "blocked",
+    "PA-03": "not_started",
+    "PA-04": "not_started",
+    "PA-05": "blocked"
+  },
+  "stage_note": "Public inventory and evidence recovery completed. The historical jobs predate this reconciliation. Publication of verified results does not advance the unresolved technical gates.",
+  "review_method": "Internal AI-assisted interface, source change and documentary review with a separate evidence cross-check. No independent auditor opinion.",
+  "register_references": {
+    "SOURCE": "SourceReview.md",
+    "FILES": "source-inventory.json",
+    "DEPENDENCY": "dependencies.json",
+    "NATIVE": "Results/hosted.json",
+    "PLATFORM": "Results/platform.json",
+    "HISTORY": "Results/historical.json",
+    "TESTS": "Tests/README.md",
+    "RESULTS": "Results/README.md"
+  },
+  "design_inputs": {
+    "DESIGN": {
+      "title": "Technical specification, AP08 review edition",
+      "review_input_format": "pdf",
+      "review_input_sha256": "d3b9f90331bfb26215903970a23ab32c4876ff594212165cea4a42566917292f",
+      "publication": "https://qrcscorp.ca/documents/specification/qstp_specification.pdf"
+    },
+    "PAPER": {
+      "title": "QSTP formal analysis, reviewed manuscript",
+      "review_input_format": "tex",
+      "review_input_sha256": "a90f7816ca8aa78d4c234ef6e95c5cc7758e9ca12b29c123d82d8017b6217d30",
+      "publication": "https://qrcscorp.ca/documents/analysis/qstp_formal.pdf"
+    }
+  },
+  "properties": [
+    {
+      "property_id": "QSTP-TM-01",
+      "requirement_id": "TM-01",
+      "scope": "Assets: long-term credentials, ephemeral secrets, session keys, plaintext, metadata and persistent state",
+      "applicable": true,
+      "rationale": "Native records, ephemeral material, traffic state and application data are distinct assets.",
+      "evidence_ids": [
+        "SOURCE",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Storage and operational custody remain deployment responsibilities.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-TM-02",
+      "requirement_id": "TM-02",
+      "scope": "Trust boundaries: peers, applications, transport, storage, provisioning, trust anchors and dependencies",
+      "applicable": true,
+      "rationale": "Enrollment, endpoint code, host services and QSC form separate trust boundaries.",
+      "evidence_ids": [
+        "SOURCE",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "External authorization depends on deployment policy.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-TM-03",
+      "requirement_id": "TM-03",
+      "scope": "Active network attacker: interception, modification, replay, reordering, injection and suppression",
+      "applicable": true,
+      "rationale": "Signed exchange inputs and sequenced transport are design controls. Framing checks were observed.",
+      "evidence_ids": [
+        "SOURCE",
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "The captured scenarios do not cover the whole network model.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-TM-04",
+      "requirement_id": "TM-04",
+      "scope": "Malicious or compromised peer, concurrent sessions and cross-role interactions",
+      "applicable": true,
+      "rationale": "Server authentication is unilateral. The listener manages concurrent workers.",
+      "evidence_ids": [
+        "SOURCE",
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Peer behavior and concurrent session isolation have partial evidence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-TM-05",
+      "requirement_id": "TM-05",
+      "scope": "Compromise events: long-term, ephemeral, session, directional and stored credential material",
+      "applicable": true,
+      "rationale": "The manuscript distinguishes long-term credential exposure and ephemeral or active state exposure.",
+      "evidence_ids": [
+        "PAPER"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Only the paper's conditional scope is recorded.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-TM-06",
+      "requirement_id": "TM-06",
+      "scope": "Entropy, endpoint integrity, trusted provisioning and cryptographic assumptions",
+      "applicable": true,
+      "rationale": "The design assumes trusted provisioning, endpoint integrity, entropy and primitive contracts.",
+      "evidence_ids": [
+        "PAPER",
+        "DEPENDENCY",
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "The observed entropy-failure cases do not qualify the underlying entropy source.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-TM-07",
+      "requirement_id": "TM-07",
+      "scope": "Resource exhaustion, computational asymmetry, malformed input and transport interruption",
+      "applicable": true,
+      "rationale": "The native listener has a configured limit and the harness exercises interrupted reads.",
+      "evidence_ids": [
+        "SOURCE",
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Resource and service-level guarantees remain unqualified.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-TM-08",
+      "requirement_id": "TM-08",
+      "scope": "Recovery, rollback, restart, state divergence, credential revocation and persistence where applicable",
+      "applicable": true,
+      "rationale": "Replacement and revocation policy are external operational decisions.",
+      "evidence_ids": [
+        "SOURCE",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No current end-to-end persistence or recovery disposition.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-TM-09",
+      "requirement_id": "TM-09",
+      "scope": "Explicit security objectives, excluded capabilities and operational prerequisites",
+      "applicable": true,
+      "rationale": "The design authenticates the server and protects application records under stated assumptions.",
+      "evidence_ids": [
+        "DESIGN",
+        "PAPER"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Client authorization belongs to the application. Full composition assurance is open.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-01",
+      "requirement_id": "DR-01",
+      "scope": "Primitive and parameter suitability; profile identifiers and algorithm agility",
+      "applicable": true,
+      "rationale": "Seven observed labels are identifiable from logs.",
+      "evidence_ids": [
+        "SOURCE",
+        "NATIVE",
+        "HISTORY"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "The active and historical profile sets differ. See QSTP-01 and QSTP-02.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-02",
+      "requirement_id": "DR-02",
+      "scope": "Key establishment, identity and role binding, key confirmation and agreement",
+      "applicable": true,
+      "rationale": "Pre-enrolled certificates bind the server identity. The handshake acknowledges the transcript.",
+      "evidence_ids": [
+        "DESIGN",
+        "SOURCE"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Directional confirmation depends on protected traffic.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-03",
+      "requirement_id": "DR-03",
+      "scope": "KDF inputs, domain separation, context binding and directional key separation",
+      "applicable": true,
+      "rationale": "The session name and transcript are distinct from the ratchet inputs.",
+      "evidence_ids": [
+        "SOURCE",
+        "PAPER"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No mechanized directional-separation result was recovered.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-04",
+      "requirement_id": "DR-04",
+      "scope": "Transcript completeness, canonical encoding, ordering and authentication",
+      "applicable": true,
+      "rationale": "Certificate digests, the signed commitment and the ciphertext form the transcript.",
+      "evidence_ids": [
+        "SOURCE",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Independent wire correspondence remains open.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-05",
+      "requirement_id": "DR-05",
+      "scope": "Nonce/counter uniqueness, initialization, exhaustion and restart behavior",
+      "applicable": true,
+      "rationale": "The record path tracks directional state and sequence values.",
+      "evidence_ids": [
+        "SOURCE"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted exhaustion and restart record.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-06",
+      "requirement_id": "DR-06",
+      "scope": "Credential validation, trust anchors, authorization boundaries and revocation",
+      "applicable": true,
+      "rationale": "Native matching and issuance checks appear in suites 01.03 and 02.01.",
+      "evidence_ids": [
+        "SOURCE",
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "External PKI was skipped.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-07",
+      "requirement_id": "DR-07",
+      "scope": "Ratchet transitions, compromise recovery, synchronization and erasure",
+      "applicable": true,
+      "rationale": "An explicit symmetric ratchet operation exists.",
+      "evidence_ids": [
+        "SOURCE",
+        "PAPER"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No dedicated current ratchet transition record.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-08",
+      "requirement_id": "DR-08",
+      "scope": "Freshness, replay protection, downgrade and cross-profile/session confusion",
+      "applicable": true,
+      "rationale": "The profile is fixed and record state includes sequence and time checks.",
+      "evidence_ids": [
+        "SOURCE",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No complete current replay or profile decision.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-09",
+      "requirement_id": "DR-09",
+      "scope": "Authentication-before-release, failure atomicity, fail-closed behavior and error leakage",
+      "applicable": true,
+      "rationale": "The delivery API and the native error suite describe status and output handling.",
+      "evidence_ids": [
+        "SOURCE",
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No complete state-publication disposition.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-10",
+      "requirement_id": "DR-10",
+      "scope": "Composition assumptions, security reductions and correspondence with current specification",
+      "applicable": true,
+      "rationale": "The manuscript supplies conditional arguments for named constructions.",
+      "evidence_ids": [
+        "SOURCE",
+        "PAPER",
+        "DEPENDENCY"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Configuration and source correspondence remain partial.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-DR-11",
+      "requirement_id": "DR-11",
+      "scope": "Denial-of-service exposure, amplification and resource bounds",
+      "applicable": true,
+      "rationale": "The source defines connection and record limits.",
+      "evidence_ids": [
+        "SOURCE",
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "The captures do not establish a resource envelope.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-01",
+      "requirement_id": "SR-01",
+      "scope": "Input validation, packet bounds, canonical parsing",
+      "applicable": true,
+      "rationale": "Transport checks 01.04.001–005 cover selected framing outcomes.",
+      "evidence_ids": [
+        "NATIVE",
+        "SOURCE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Other parsers and fixture paths remain outside this record.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-02",
+      "requirement_id": "SR-02",
+      "scope": "Integer overflow, conversions, shifts and size arithmetic",
+      "applicable": true,
+      "rationale": "Packet and credential layout constants were inventoried.",
+      "evidence_ids": [
+        "SOURCE",
+        "FILES"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No bounded arithmetic acceptance record.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-03",
+      "requirement_id": "SR-03",
+      "scope": "Allocation, ownership, aliasing and lifetime",
+      "applicable": true,
+      "rationale": "Callback state is borrowed and acquisition creates a release obligation.",
+      "evidence_ids": [
+        "SOURCE",
+        "FILES"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Dedicated retained-reference lifecycle evidence is missing.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-04",
+      "requirement_id": "SR-04",
+      "scope": "Secret initialization, copying, erasure and logging",
+      "applicable": true,
+      "rationale": "Selected clearing postconditions appear in the fault log.",
+      "evidence_ids": [
+        "SOURCE",
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Production file logging and full lifecycle evidence remain open.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-05",
+      "requirement_id": "SR-05",
+      "scope": "Entropy acquisition and failure propagation",
+      "applicable": true,
+      "rationale": "01.03.020–024 report injected generation failures.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Limited to the five recorded observations.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-06",
+      "requirement_id": "SR-06",
+      "scope": "Cryptographic API parameters, return values and domain separation",
+      "applicable": true,
+      "rationale": "The PKI API change and current integration inputs are mapped.",
+      "evidence_ids": [
+        "SOURCE",
+        "DEPENDENCY"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Transitive configuration equivalence remains partial.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-07",
+      "requirement_id": "SR-07",
+      "scope": "Authentication ordering and plaintext/state publication",
+      "applicable": true,
+      "rationale": "The record API checks the transform result before successful return.",
+      "evidence_ids": [
+        "SOURCE"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No exhaustive delivery or error-path evidence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-08",
+      "requirement_id": "SR-08",
+      "scope": "State transitions, counters, replay and failure atomicity",
+      "applicable": true,
+      "rationale": "Record and session counters appear in the source contract.",
+      "evidence_ids": [
+        "SOURCE",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Lifecycle and transition qualification remains partial.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-09",
+      "requirement_id": "SR-09",
+      "scope": "Cleanup, error propagation and cancellation",
+      "applicable": true,
+      "rationale": "The incomplete-payload close and listener reuse checks passed.",
+      "evidence_ids": [
+        "SOURCE",
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Full cancellation coverage is open.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-10",
+      "requirement_id": "SR-10",
+      "scope": "Concurrency, locks, races and deadlocks",
+      "applicable": true,
+      "rationale": "A TSan invocation completed the native suite.",
+      "evidence_ids": [
+        "NATIVE",
+        "SOURCE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "The test logger substituted for the production logger. Other concurrency paths are unqualified.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-11",
+      "requirement_id": "SR-11",
+      "scope": "Partial I/O, framing, disconnects and timeout semantics",
+      "applicable": true,
+      "rationale": "01.04.001–007 cover selected fragmentation, EOF and shutdown paths.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No general timeout or cross-platform equivalence claim.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-12",
+      "requirement_id": "SR-12",
+      "scope": "Secret-dependent branches, accesses and observable errors",
+      "applicable": true,
+      "rationale": "Dependency catalogue and infrastructure control references only.",
+      "evidence_ids": [
+        "DEPENDENCY"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No current protocol-level measurement or binary evidence accepted.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-13",
+      "requirement_id": "SR-13",
+      "scope": "Resource exhaustion and bounded work",
+      "applicable": true,
+      "rationale": "Listener slot allocation follows the configured capacity.",
+      "evidence_ids": [
+        "SOURCE"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "A resource stress disposition is missing.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-14",
+      "requirement_id": "SR-14",
+      "scope": "Platform behavior, ABI and portability",
+      "applicable": true,
+      "rationale": "Linux, Windows and macOS native smoke targets passed.",
+      "evidence_ids": [
+        "PLATFORM",
+        "FILES"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "This record covers the public CMake harness only.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-SR-15",
+      "requirement_id": "SR-15",
+      "scope": "Coding-standard conformity and authorized license notices",
+      "applicable": true,
+      "rationale": "The file inventory records notice presence and source contract observations.",
+      "evidence_ids": [
+        "FILES",
+        "SOURCE"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "See QSTP-04 and QSTP-05. Full coding-standard signoff is open.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-01",
+      "requirement_id": "AT-01",
+      "scope": "Valid lifecycle and boundary sizes",
+      "applicable": true,
+      "rationale": "The three selected suites completed and the lifecycle check passed.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Limited to observed profiles and named cases.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-02",
+      "requirement_id": "AT-02",
+      "scope": "Truncated, oversized, malformed and noncanonical records",
+      "applicable": true,
+      "rationale": "01.04.002–004 cover oversized and incomplete records.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No complete parser qualification.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-03",
+      "requirement_id": "AT-03",
+      "scope": "Invalid signatures, tags and credentials",
+      "applicable": true,
+      "rationale": "02.01 includes mismatched credential rejection outcomes.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No complete authenticated record or external proof disposition.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-04",
+      "requirement_id": "AT-04",
+      "scope": "Unexpected or out-of-order messages",
+      "applicable": true,
+      "rationale": "Message ordering is described in the exchange contract.",
+      "evidence_ids": [
+        "SOURCE"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No distinct current execution verdict mapped.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-05",
+      "requirement_id": "AT-05",
+      "scope": "Replay and duplicate records",
+      "applicable": true,
+      "rationale": "The record contract includes sequence checks.",
+      "evidence_ids": [
+        "SOURCE"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No distinct replay verdict mapped.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-06",
+      "requirement_id": "AT-06",
+      "scope": "Profile, identity and role mismatch",
+      "applicable": true,
+      "rationale": "01.03.007 covers canonical names and 02.01 covers credential fields.",
+      "evidence_ids": [
+        "NATIVE",
+        "HISTORY"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Cross-profile behavior and the historical selector family remain separate.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-07",
+      "requirement_id": "AT-07",
+      "scope": "Cross-session messages and independent sessions",
+      "applicable": true,
+      "rationale": "01.04.007 covers listener reuse.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No independent cross-session result.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-08",
+      "requirement_id": "AT-08",
+      "scope": "Ratchet interruption and synchronization",
+      "applicable": true,
+      "rationale": "A ratchet interface is present.",
+      "evidence_ids": [
+        "SOURCE"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No dedicated current synchronization evidence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-09",
+      "requirement_id": "AT-09",
+      "scope": "Partial I/O, fragmentation, EOF and disconnect",
+      "applicable": true,
+      "rationale": "01.04 covers fragmented reads, truncation, EOF and close.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Limited to the logged native transport cases.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-10",
+      "requirement_id": "AT-10",
+      "scope": "Allocation, entropy, thread and transport failures",
+      "applicable": true,
+      "rationale": "01.03.020–029 record ten injected fault cases.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Only entropy, signing and file outcomes are credited.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-11",
+      "requirement_id": "AT-11",
+      "scope": "Concurrent operations, cancellation and destruction",
+      "applicable": true,
+      "rationale": "The legacy lifecycle cases ran under TSan.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Dedicated concurrent lifecycle coverage remains partial.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-12",
+      "requirement_id": "AT-12",
+      "scope": "Resource exhaustion and repeated lifecycle",
+      "applicable": true,
+      "rationale": "Lifecycle reuse was observed.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "Capacity stress is outside the observed run.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-13",
+      "requirement_id": "AT-13",
+      "scope": "Credential import/export, persistence and rollback",
+      "applicable": true,
+      "rationale": "Native file replacement and credential correspondence cases passed.",
+      "evidence_ids": [
+        "NATIVE"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No current rollback or external provisioning disposition.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-14",
+      "requirement_id": "AT-14",
+      "scope": "Counter exhaustion and restart",
+      "applicable": true,
+      "rationale": "The optional fixture suite includes a sequence boundary check.",
+      "evidence_ids": [
+        "TESTS"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "The fixture suite was skipped.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-AT-15",
+      "requirement_id": "AT-15",
+      "scope": "Independent wire fixtures and peer interoperability",
+      "applicable": true,
+      "rationale": "The native harness uses the same implementation for loopback.",
+      "evidence_ids": [
+        "NATIVE",
+        "DESIGN"
+      ],
+      "reuse_decision": "inherited",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No current independent-process public record.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-01",
+      "requirement_id": "FP-01",
+      "scope": "Executability and non-vacuity",
+      "applicable": true,
+      "rationale": "Executability requires model evidence. A native transcript is a functional observation.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-02",
+      "requirement_id": "FP-02",
+      "scope": "Peer authentication",
+      "applicable": true,
+      "rationale": "The design authenticates the enrolled server to the client.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-03",
+      "requirement_id": "FP-03",
+      "scope": "Mutual authentication",
+      "applicable": false,
+      "rationale": "The base protocol supplies unilateral server authentication.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "not_applicable",
+      "change_impact": "Outside the stated design claim.",
+      "residual_gap": null,
+      "analytical_disposition": "not_applicable"
+    },
+    {
+      "property_id": "QSTP-FP-04",
+      "requirement_id": "FP-04",
+      "scope": "Session-key secrecy",
+      "applicable": true,
+      "rationale": "The manuscript describes secrecy under conditional assumptions.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-05",
+      "requirement_id": "FP-05",
+      "scope": "Key agreement and consistency",
+      "applicable": true,
+      "rationale": "The manuscript distinguishes transcript acknowledgement and directional key confirmation.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-06",
+      "requirement_id": "FP-06",
+      "scope": "Replay resistance",
+      "applicable": true,
+      "rationale": "The design describes in-connection replay handling.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-07",
+      "requirement_id": "FP-07",
+      "scope": "Impersonation resistance",
+      "applicable": true,
+      "rationale": "The specification assigns identity to enrolled server credentials.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-08",
+      "requirement_id": "FP-08",
+      "scope": "Active intermediary resistance",
+      "applicable": true,
+      "rationale": "The manuscript describes its active network model.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-09",
+      "requirement_id": "FP-09",
+      "scope": "Unknown key-share resistance",
+      "applicable": true,
+      "rationale": "Identity binding is a design objective.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-10",
+      "requirement_id": "FP-10",
+      "scope": "Key-compromise impersonation resistance",
+      "applicable": false,
+      "rationale": "The base client has no protocol-level long-term identity key for mutual key-compromise impersonation. Server compromise boundaries remain under FP-19.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "not_applicable",
+      "change_impact": "Outside the stated design claim.",
+      "residual_gap": null,
+      "analytical_disposition": "not_applicable"
+    },
+    {
+      "property_id": "QSTP-FP-11",
+      "requirement_id": "FP-11",
+      "scope": "Forward secrecy",
+      "applicable": true,
+      "rationale": "The paper conditions forward secrecy on ephemeral state handling.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-12",
+      "requirement_id": "FP-12",
+      "scope": "Post-compromise security",
+      "applicable": false,
+      "rationale": "Recovery during continuing endpoint compromise is outside the stated ratchet claim.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "not_applicable",
+      "change_impact": "Outside the stated design claim.",
+      "residual_gap": null,
+      "analytical_disposition": "not_applicable"
+    },
+    {
+      "property_id": "QSTP-FP-13",
+      "requirement_id": "FP-13",
+      "scope": "Transcript integrity",
+      "applicable": true,
+      "rationale": "The design describes transcript inputs.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-14",
+      "requirement_id": "FP-14",
+      "scope": "Directional key separation",
+      "applicable": true,
+      "rationale": "The KDF description assigns directional outputs.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-15",
+      "requirement_id": "FP-15",
+      "scope": "Ratchet security",
+      "applicable": true,
+      "rationale": "The paper describes epoch evolution and its assumptions.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-16",
+      "requirement_id": "FP-16",
+      "scope": "State synchronization and transition safety",
+      "applicable": true,
+      "rationale": "State synchronization is relevant to this stateful channel.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-17",
+      "requirement_id": "FP-17",
+      "scope": "Downgrade/profile confusion resistance",
+      "applicable": true,
+      "rationale": "A fixed profile is carried in the request.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-18",
+      "requirement_id": "FP-18",
+      "scope": "Cross-session isolation",
+      "applicable": true,
+      "rationale": "The native design creates per-connection state.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-19",
+      "requirement_id": "FP-19",
+      "scope": "Credential compromise boundaries",
+      "applicable": true,
+      "rationale": "The manuscript distinguishes credential and live session material.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    },
+    {
+      "property_id": "QSTP-FP-20",
+      "requirement_id": "FP-20",
+      "scope": "Key/nonce reuse prevention",
+      "applicable": true,
+      "rationale": "The design includes directional keys and record state.",
+      "evidence_ids": [
+        "PAPER",
+        "DESIGN"
+      ],
+      "reuse_decision": "inspection",
+      "change_impact": "Source continuity only within the recorded scope.",
+      "residual_gap": "No accepted machine-checked result with non-vacuity and source correspondence.",
+      "analytical_disposition": "pending"
+    }
+  ],
+  "property_rule": "An evidence reference establishes context or a scoped observation. Only a separate accepted disposition would close a requirement.",
+  "jobs": [],
+  "new_dispatches": 0,
+  "execution_policy": "Public QSTP only. No jobs scheduled by this publication.",
+  "recovered_run_ids": [
+    51724099012,
+    51724709643,
+    51832000600,
+    51834861910,
+    51848603603
+  ],
+  "finding_ids": [
+    "QSTP-01",
+    "QSTP-02",
+    "QSTP-03",
+    "QSTP-04",
+    "QSTP-05",
+    "QSTP-06"
+  ],
+  "findings_record": "SourceReview.md",
+  "blockers": [
+    {
+      "discipline": "Hosted capability",
+      "basis": "H-01 through H-13 references and verified archive retrieval. Exact analysis configurations remain open."
+    },
+    {
+      "discipline": "Architecture and design",
+      "basis": "The current compiled profile scope and historical target require an explicit reconciliation."
+    },
+    {
+      "discipline": "Source review",
+      "basis": "Interface and change review completed. Full source security dispositions, notices and production logger evidence remain open."
+    },
+    {
+      "discipline": "Native behavior",
+      "basis": "58 distinct observed checks. Offline PKI, the remaining lifecycle and state requirements lack complete current evidence."
+    },
+    {
+      "discipline": "Memory and UB",
+      "basis": "Seven sanitizer profile labels observed under the recorded limits. No complete production or fixture-path coverage."
+    },
+    {
+      "discipline": "Concurrency",
+      "basis": "One TSan native run. Dedicated session and production logging coverage remains open."
+    },
+    {
+      "discipline": "Static analysis",
+      "basis": "Clang diagnostics classified. CodeQL findings disposition remains open."
+    },
+    {
+      "discipline": "Coverage",
+      "basis": "2043/3406 lines and 1083/2858 branches. No approved adjustment to the 95% and 90% targets."
+    },
+    {
+      "discipline": "Fuzzing",
+      "basis": "No accepted protocol campaign budget and result record recovered."
+    },
+    {
+      "discipline": "Fault handling",
+      "basis": "Ten distinct fault outcomes. Remaining applicable failure paths lack a complete disposition."
+    },
+    {
+      "discipline": "Bounded verification",
+      "basis": "No accepted current protocol property record recovered."
+    },
+    {
+      "discipline": "Empirical timing",
+      "basis": "No accepted current protocol measurement record recovered."
+    },
+    {
+      "discipline": "Binary analysis",
+      "basis": "No accepted current protocol binary record recovered."
+    },
+    {
+      "discipline": "Formal protocol",
+      "basis": "Conditional manuscript available. No accepted mechanized protocol proof package recovered."
+    },
+    {
+      "discipline": "Platforms and interoperation",
+      "basis": "Three native smoke platforms. Independent endpoint evidence for this public baseline remains open."
+    },
+    {
+      "discipline": "QSC inheritance",
+      "basis": "Selected blob comparisons support partial reuse. ML-KEM, ML-DSA and McEliece require individual decisions."
+    },
+    {
+      "discipline": "Findings and acceptance",
+      "basis": "Source decisions, outstanding analytical dispositions and owner acceptance remain open."
+    }
+  ],
+  "acceptance": {
+    "disposition": "pending",
+    "authority": null,
+    "date": null,
+    "scope": "Public native implementation",
+    "full_qualification": "blocked",
+    "publication": "verified_scoped_results",
+    "risk_acceptance": false
+  }
+}

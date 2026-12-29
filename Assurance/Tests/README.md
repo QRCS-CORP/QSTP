@@ -1,16 +1,20 @@
-# Public native test inventory
+# Public test inventory
 
-The canonical test sources remain in [Source/Tests](../../Source/Tests/). Do not duplicate test implementations in Assurance.
+The [CMake project](../../CMakeLists.txt) builds one public runner. The [main entry point](../../Source/Tests/qstptest.c) executes three suites by default. A complete six-file fixture set enables external provisioning and the fourth suite. The [hosted execution register](../Results/hosted.json) lists individual check names and their observed counts.
 
-| Source | Purpose / entry point |
+| Source | Cases in the public execution record |
 |---|---|
-| `qstptest.c`, `qstptest.h` | Native qualification runner |
-| `error_test.c` | Error/status handling |
-| `transport_test.c` | Native transport regression |
-| `provisioning_test.c` | Certificate provisioning |
-| `pki_test.c` | External PKI qualification |
-| `test_logger.c` | Test logger implementation |
+| [error_test.c](../../Source/Tests/error_test.c) | 01.03.001–019 and 030–031 cover credentials, serialization, error reporting and legacy status mapping. Fault-enabled builds also select 01.03.020–029 for entropy, signing and file operations. |
+| [transport_test.c](../../Source/Tests/transport_test.c) | 01.04.001–007 cover fragmented records, size limits, partial headers and bodies, EOF, closure and listener reuse. |
+| [provisioning_test.c](../../Source/Tests/provisioning_test.c) | 02.01.001–020 cover native root and server key correspondence, field consistency and issuance. External provisioning was skipped. |
+| [pki_test.c](../../Source/Tests/pki_test.c) | 02.02 is fixture-dependent. No current hosted result is counted. |
+| [test_logger.c](../../Source/Tests/test_logger.c) | Test substitute for the file logger. |
+| [qstptest.h](../../Source/Tests/qstptest.h) | Shared declarations for the runner. |
 
-The root [CMakeLists.txt](../../CMakeLists.txt) registers `qstp_native_smoke`. It also supports optional ML-DSA and SLH-DSA fixture-backed targets. The inspected Build workflow invokes CTest without fixture arguments. See the [Build workflow](../../.github/workflows/build.yml) for the recorded configuration. Run on a matching QSC build and preserve the actual exit status and scope.
+The reports count each three-part ID once per invocation, excluding 01.03.999, 01.04.999, 02.01.999 and 99.01.999. The ten fault checks belong to a single instrumented invocation. Suites, cases, CTest targets and workflow jobs are distinct units.
 
-The public regression harness is independent of additional SDK test sources. See the [engineering review](../EngineeringReview.md) for current qualification and distribution reconciliation.
+## Reproduction inputs
+
+Use the recorded run revision, QSC pin and job flags from the [results](../Results/README.md). The five public workflow definitions cover [sanitizers and coverage](../../.github/workflows/assurance-native.yml), [thread instrumentation and Clang](../../.github/workflows/assurance-concurrency-analysis.yml), [fault and native regression](../../.github/workflows/assurance-fault-adversarial.yml), [classes 1 and 3](../../.github/workflows/assurance-native-profiles.yml) and [alternate McEliece profiles](../../.github/workflows/assurance-mldsa-mceliece.yml).
+
+The optional CMake fixture families each take six absolute paths in runner order. They identify a disposable signer certificate, trust anchor, matching signing key, nonmatching key, native root and corresponding authorization proof. Fixture material stays outside the publication. The default CI job supplies no fixture paths.

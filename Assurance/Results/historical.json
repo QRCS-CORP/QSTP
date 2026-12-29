@@ -1,0 +1,372 @@
+{
+  "scope": "Historical public test log members only. Original archives are retained separately. Their hashes identify provenance. No current execution credit.",
+  "archives": {
+    "AP08B": {
+      "name": "QSTP-AP08B-Qualification-Evidence.zip",
+      "sha256": "f07262f774615adee009f8ddf593be7ae24e09832e96758ab3aec686be5f7b2f",
+      "entries": [
+        {
+          "member": "public-01-run.log",
+          "sha256": "759cc625d405680b5d0fb6380cbc427123ae19b80db7c37fbab61ecef07a785b",
+          "profile": "dilithium-s1_kyber-s1_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-02-run.log",
+          "sha256": "fae1c239d8fedd843d823ad0fc719466682e116465e8cd0afc97f72b4bf6388c",
+          "profile": "dilithium-s3_kyber-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-03-run.log",
+          "sha256": "79ce53ec652f2bcc66fe34968a215f394c8d2c52ab7a8d033ace572f00be1839",
+          "profile": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-04-run.log",
+          "sha256": "bb6c353950fd8a1802e8c214ee3e7f8d29a2f313419a17c229eaf69bffbc5902",
+          "profile": "dilithium-s5_kyber-s6_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-15-run.log",
+          "sha256": "af970b57cfeb1c5bbdfe58f4bd50197bda7bb42c1bb1a708fc8dca0c3bf9a697",
+          "profile": "dilithium-s3_hqc-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-16-run.log",
+          "sha256": "30148624ffe9e57b7142b7a2d2e15765ca34aa550d68ed4f7d61d966f1bb88a1",
+          "profile": "dilithium-s5_hqc-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-17-run.log",
+          "sha256": "962fa33774828ded82ed900e46d2a4f253210d0bd110a3f2c144d8678ee4535b",
+          "profile": "dilithium-s3_frodo-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-18-run.log",
+          "sha256": "a119c2a0086cdc6803fd3c87f376e563c34b3ea9d5ba423bffe85cbab39155f6",
+          "profile": "dilithium-s5_frodo-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-19-run.log",
+          "sha256": "191cd1e8c929b5175aab4cbdb337ff7e0bd97df826cbce159aa0e26a8872e832",
+          "profile": "slhdsa-128s_kyber-s1_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-20-run.log",
+          "sha256": "d1a41e07ba565b2151c9d716965f2cb30cf97445fd8feae4629490dae7866d81",
+          "profile": "slhdsa-192s_kyber-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-21-run.log",
+          "sha256": "c4e670645b50975f87c4277df6046493d8524828011a2a33f695dc668e791f4b",
+          "profile": "slhdsa-256s_kyber-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-22-run.log",
+          "sha256": "cc764edf6da62bd095a510a8eb13a199bcebb4afa74ddc55a7cfe02e623cbef1",
+          "profile": "slhdsa-128s_hqc-s1_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-23-run.log",
+          "sha256": "c781548f317aa7f2ffca64e35f842a05047d9240533f4e881dea0d81f186007f",
+          "profile": "slhdsa-192s_hqc-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-24-run.log",
+          "sha256": "006f66fec3f0c14cf880c3fd0789a4200c0bdd43d4f9156e543ad0e59a208434",
+          "profile": "slhdsa-256s_hqc-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-25-run.log",
+          "sha256": "1cdac033a11782011fecf73e92c66d5495ef4f48eb304b0b7bf024cb518015c1",
+          "profile": "slhdsa-128s_frodo-s1_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-26-run.log",
+          "sha256": "440251b01c414c9068904c6db6a2fdfd8b1bbf18fc1228db878e6432c14a71fd",
+          "profile": "slhdsa-192s_frodo-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "public-27-run.log",
+          "sha256": "cde2259890268daac5139c312b6b0b66194cdb6acb6855a2a9576c823ec49ada",
+          "profile": "slhdsa-256s_frodo-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        }
+      ]
+    },
+    "AP08C": {
+      "name": "QSTP-AP08C-Qualification-Evidence.zip",
+      "sha256": "e315de82227608d115358a45820e7520b928ac75b04f4ce92c4ad4070fae5d58",
+      "entries": [
+        {
+          "member": "asan-public-01-run.log",
+          "sha256": "cc1b1796a3cb430f6da1613cf24b3b54c100e8cfacc0c9f892c43e198b6a58e2",
+          "profile": "dilithium-s1_kyber-s1_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-02-run.log",
+          "sha256": "39e6d21e5423129322abd1ed98acbde0d577763b4c73ffd6e7e469ab4282a723",
+          "profile": "dilithium-s3_kyber-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-03-run.log",
+          "sha256": "f68fe9c50c8359acb8c57044dba82d79fae2fef3ff98ae2e0a9de5d8ee1a31bf",
+          "profile": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-04-run.log",
+          "sha256": "adf98b582384805016d99bb583fdcf1027f861856456a58caf19c6f9b11e00ec",
+          "profile": "dilithium-s5_kyber-s6_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-15-run.log",
+          "sha256": "1f466d1f24c7b47aa42ea81de0538712e5b2fd623b0a7b20828746d64efb74bf",
+          "profile": "dilithium-s3_hqc-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-16-run.log",
+          "sha256": "5df343741db3779c39fbe3e3328b2e6a9b0f00b2382f90fdba9ad165a76312ff",
+          "profile": "dilithium-s5_hqc-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-17-run.log",
+          "sha256": "f7a9aed2780480a5a0fd73d4fc83a0c300392c7a0caf394e335f7222a9330a35",
+          "profile": "dilithium-s3_frodo-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-18-run.log",
+          "sha256": "b042bcfee875427272dd64f0d78f69685b27490390d22ee4f88a45ed54a1487c",
+          "profile": "dilithium-s5_frodo-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-19-run.log",
+          "sha256": "69c9169ffb53c4485767ed2156230720eaf9f29f7106df8d615f017d82b8a4db",
+          "profile": "slhdsa-128s_kyber-s1_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-20-run.log",
+          "sha256": "b391b76da19dab3ca180fd7cc3421a2f328c663ee0bdce412116b12c7e052cda",
+          "profile": "slhdsa-192s_kyber-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-21-run.log",
+          "sha256": "d52fb2cba631205d906da03adc7bed06f42105eed8ef2809cff5b1522d4ff93a",
+          "profile": "slhdsa-256s_kyber-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-22-run.log",
+          "sha256": "ed6b3e1a5d0cd6f68185128d9b8d7b1ce56dd7c46d986cc8ef043a0de8dd3ab1",
+          "profile": "slhdsa-128s_hqc-s1_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-23-run.log",
+          "sha256": "9bf67e78c204d94bb69e59228c5f4a32459f5aa9caca9fb556e6a46880fa0bde",
+          "profile": "slhdsa-192s_hqc-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-24-run.log",
+          "sha256": "db95532743902b82664503abfd48f24a2fe07e432108ac8961875419a473e2f5",
+          "profile": "slhdsa-256s_hqc-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-25-run.log",
+          "sha256": "48cda96d2dbbd802a7a0483484642c4533dc6eea8090f3439c4647a623f6127d",
+          "profile": "slhdsa-128s_frodo-s1_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-26-run.log",
+          "sha256": "6358a561191264bfe5bb45d972ec19ce999f4b321ac76508851f236012796734",
+          "profile": "slhdsa-192s_frodo-s3_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "asan-public-27-run.log",
+          "sha256": "127545fcdf26696db41e6045b0b15891243de270a6bcf8acf018510cf028750c",
+          "profile": "slhdsa-256s_frodo-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "gcc-avx2-03-run.log",
+          "sha256": "1e9008403a9bcd66c22141975a241cce01bc971c540d8d9a7e06def5481df107",
+          "profile": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "gcc-avx2-16-run.log",
+          "sha256": "bcf7ed7d22b4aea4b137a6c493fc54c22569114c333b49e822f64f5e95a864e8",
+          "profile": "dilithium-s5_hqc-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "gcc-avx2-18-run.log",
+          "sha256": "eac6e753abef4a7799f9c81f1a5666ed64a9ad92c6fb0d070c5e3ec21bd798e2",
+          "profile": "dilithium-s5_frodo-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "gcc-avx-03-run.log",
+          "sha256": "8b5ddd969b981eb877965dbf03bbe25ec6add0f744f200db462689d5213f8d87",
+          "profile": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "gcc-avx-16-run.log",
+          "sha256": "38ee5a1d1899d8a89fc757b3ebdd0bd30dde330ad560f0309cddbfaa2caedccf",
+          "profile": "dilithium-s5_hqc-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "gcc-avx-18-run.log",
+          "sha256": "1cd4e58636bcb7460fa2713c05fe712a91d06148085fbe9a52cf3a15121a53f5",
+          "profile": "dilithium-s5_frodo-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "gcc-avx512-03-run.log",
+          "sha256": "7e590ad221259bc6be2388b6be12ded728968477f7b326b401d0c003e70689b9",
+          "profile": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "gcc-avx512-16-run.log",
+          "sha256": "16ea9c3fc9f0db55cafc216c57122b35b2ffdf84fa9d05750b4d63d92e17a799",
+          "profile": "dilithium-s5_hqc-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "gcc-avx512-18-run.log",
+          "sha256": "0b2624dffbf0165ca6d8262a413c014fab552479dbd374c3935f5f019bb26ce5",
+          "profile": "dilithium-s5_frodo-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "clang-scalar-03-run.log",
+          "sha256": "81902d0f69077223c38e7f4f141c2a606999abbd09f7e40df22fd3e11f97a8c8",
+          "profile": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "clang-scalar-16-run.log",
+          "sha256": "cc3fc8c1f660f4c691732d53181a2a9bee780e71982e978dffbfd3956bd91aee",
+          "profile": "dilithium-s5_hqc-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        },
+        {
+          "member": "clang-scalar-18-run.log",
+          "sha256": "c996a3c263a2acb2cc87d2b487a6d3a947a4790aa7e7af05a0755972dcddc345",
+          "profile": "dilithium-s5_frodo-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        }
+      ]
+    },
+    "AP09": {
+      "name": "QSTP-AP09-Qualification-Evidence.zip",
+      "sha256": "1a5c165022fa2bc312487beb764af2a5d96bfc3219c5bba7511c3ea3e58ff2ca",
+      "entries": [
+        {
+          "member": "native-public/native-regression.log",
+          "sha256": "094cee2b53cda58641e0b48bd131cc1301c60360b0bf64e4c45956a969d98e74",
+          "profile": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+          "suites_passed": 3,
+          "exit": 0
+        }
+      ],
+      "source_comparison": {
+        "path": "source-baseline.json",
+        "qsc_archive_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
+        "shared_native_files": 20,
+        "different_from_current_public_bytes": [
+          "asymmetric.h",
+          "client.c",
+          "connections.c",
+          "doxymain.h",
+          "kex.c",
+          "logger.c",
+          "pki.c",
+          "qstp.c",
+          "qstp.h",
+          "root.c",
+          "root.h",
+          "server.c"
+        ],
+        "scope": "Raw byte comparison only. Changed text may include comments and line endings."
+      }
+    }
+  }
+}

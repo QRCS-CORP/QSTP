@@ -1,31 +1,50 @@
-# QSTP Implementation Assurance
+# QSTP implementation assurance
 
-QRCS Corporation | Public proof-of-concept edition
+**Public native implementation · 28 December 2026 · Verified results published · Full qualification open**
 
-This directory records implementation qualification for the public Quantum Secure Tunneling Protocol (QSTP) library and native regression tests. The design literature is maintained on the QRCS corporate website: [Technical Specification](https://qrcscorp.ca/documents/specification/qstp_specification.pdf), [Formal Analysis](https://qrcscorp.ca/documents/analysis/qstp_formal.pdf) and [Executive Summary](https://qrcscorp.ca/documents/summary/qstp_summary.pdf).
+The public QSTP harness passed its selected native suites in **17 of 17 invocations across seven profile labels**. The five assurance runs produced 18 original GitHub Actions archives, including a separate Clang analysis. All 18 match the GitHub artifact sizes and SHA-256 digests and passed ZIP integrity checks. The [results](Results/README.md) link those archives and distinguish native tests, static analysis and earlier platform qualification.
 
-## Integrated engineering qualification
+The [public native directory](../Source/QSTP/) contains **eight C files and twelve headers**. All 20 public source files match the December 11 source revision by Git blob ID. Build flags and disposable test transformations are recorded separately.
 
-QPA-QSTP-02 closed the engineering review on 25 December 2026. The verified native build passed on Linux, macOS and Windows; CodeQL completed on all three operating systems. The [engineering review](EngineeringReview.md) identifies the exact tested revisions, qualification scope and distribution cleanup. The separate protocol assurance campaign records its own analytical and profile results.
+| Record | Scope |
+|---|---|
+| [Source and design review](SourceReview.md) | Changes, correspondence with the design, profile selection, API and documentation findings |
+| [File and function inventory](source-inventory.json) | Git object IDs, SHA-256 values, definitions, declarations and direct test calls |
+| [Test inventory](Tests/README.md) | Case IDs, suite selection, fixture requirements and workflow sources |
+| [Hosted results](Results/README.md) · [Execution register](Results/hosted.json) | Platform, profile, flags, job IDs, counts, coverage, diagnostics and archive paths |
+| [Dependency mapping](dependencies.json) | Pinned QSC inputs, upstream component revisions and shared hosted capabilities |
+| [Engineering review](EngineeringReview.md) · [Platform records](Results/platform.json) | Existing Linux, macOS and Windows build and analysis evidence |
+| [Manifest](MANIFEST.json) · [Campaign register](campaign.json) | Baselines, all 70 QRCS-PSAAS property dispositions and acceptance gates |
+| [Integrity manifest](SHA256SUMS.txt) | SHA-256 digests of the retained package |
 
-## Evidence index
+## Scope and design
 
-| Record | Scope | Provenance |
+The [reviewed revision](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8) uses [QSC 1a84e4d](https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08a7ce67c4ed185c7426b). Each hosted execution retains its own original revision. The public source comparison covers the native library and headers, the regression harness, build definitions and evidence-producing workflows. This review combines source and interface inspection, design correspondence, existing log analysis and artifact verification. No new product jobs were dispatched.
+
+The trust model starts with a provisioned root and the expected server certificate. Server authentication depends on trusted enrollment, protected signing material, current credential policy, working entropy and compatible compiled profiles. The application controls client identity and authorization. Record processing depends on directional state, sequence numbers and local time. The design separates network handling from credential administration and host storage. Independent endpoint identity, endpoint compromise, service capacity and recovery each require their own evidence.
+
+The [technical specification](https://qrcscorp.ca/documents/specification/qstp_specification.pdf) and [formal analysis](https://qrcscorp.ca/documents/analysis/qstp_formal.pdf) describe the signed ephemeral exchange, transcript-bound session derivation and authenticated transport. The final digest acknowledges the transcript. The first authenticated inbound record confirms possession of the corresponding traffic key. The paper’s conditional arguments and their assumptions are recorded separately from executable proof results.
+
+## Evidence assessment
+
+| Discipline | Verified observation | Acceptance boundary |
 |---|---|---|
-| [Engineering review](EngineeringReview.md) | Current native build, CodeQL and engineering disposition | Verified workflow/job records and source reconciliation |
-| [Test inventory](Tests/README.md) | Public native regression project | Inspected repository tree and CMake |
-| [GitHub CI results](Results/CI-20261207.csv) | Earlier three-OS native smoke and CodeQL qualification | Verified workflow/job records |
-| [CTest log excerpts](Results/CI-20261207-CTEST.txt) | Earlier native test summaries | Verified GitHub job logs |
-| [AP08B/AP08C summary](Results/AP08-REPORTED.csv) | Historical profile qualification | Reported stage results; original source mapping remains open |
-| [Evidence manifest](MANIFEST.json) | Baselines and disposition | Machine-readable |
-| [SHA-256 inventory](SHA256SUMS.txt) | Retained record integrity | Content hashes |
+| Native behavior | 58 distinct checks produced 826 passing instances. Ten cases cover selected injected faults. | Offline PKI paths were skipped. The public smoke target substitutes the test logger. |
+| Instrumentation | Seven ASan/UBSan profiles with leak detection and one TSan invocation completed their selected suites. | Four McEliece sanitizer builds used longer deadlines in disposable copies. Scope follows the logged configuration. |
+| Coverage | 60.0% of lines, 37.9% of branches and 65.9% of functions across seven measured units. | Targets of 95% of lines and 90% of branches remain unmet. No alternative threshold or exclusion was applied. |
+| Static analysis | Clang completed seven units with 15 dead-store warnings. Two three-platform CodeQL runs uploaded results. | The Clang observations are classified in the results. CodeQL findings still require disposition. |
+| Platforms | One native smoke target passed on each of Linux, macOS and Windows. | The public loopback record does not establish independent endpoint interoperation. |
+| Dependency evidence | Fifteen named QSC subjects were compared with their component source revisions. | Selected files match for 13 subjects. ML-KEM and ML-DSA have implementation differences. No dedicated McEliece subject was found in the reviewed catalogue. |
+| Formal evidence | The design manuscript and source correspondence are indexed for the applicable objectives. | No accepted current mechanized proof record with non-vacuity and implementation correspondence was recovered. |
 
-## Historical records
+## Qualification decision
 
-The earlier GitHub qualification at `be9cc0e6e8755f67ad5c9f7bea970f02169bee91` used QSC revision `9f152147ba5cec62b443753dad9df3e1886da880`. The AP08B/AP08C reported profile and sanitizer results remain associated with their recorded archive baseline. They are not substituted for current-revision execution evidence.
+The earlier engineering review remains closed within its recorded scope. **Full QRCS-PSAAS 1.1 acceptance is blocked.** The [register](campaign.json) preserves each outstanding disposition. No residual risk disposition has been granted.
 
-## Evidence handling
+The [exchange clarification](SourceReview.md#exchange-clarification) and [build clarification](SourceReview.md#build-clarification) resolve discrepancies in the repository overview for this baseline.
 
-`VERIFIED_RECORD` identifies directly inspected execution evidence. `REPORTED` identifies a recorded historical result for which the original artifacts have not been recovered. `OPEN` identifies an outstanding obligation. Record the exact source and dependency revisions, compiler, platform, architecture, ISA, wire profile, test commands, exit status and relevant output. Keep overlapping cohorts separate and retain their original artifacts.
+The immediate decision concerns the intended wire profile set. The active registry, the seven observed labels and the earlier 17-profile target are different sets. The [source findings](SourceReview.md#findings-and-disposition) explain the discrepancies. The source security review, remaining lifecycle and fault evidence, coverage, analyzer dispositions, protocol-specific fuzzing, bounded verification, timing, binary analysis, formal evidence, interoperation and dependency decisions remain open. Shared tool controls carry no QSTP product credit.
 
-The public repository distribution is governed by [License.txt](../License.txt).
+The [historical log register](Results/historical.json) preserves the recovered AP08 and AP09 outcomes under their own baselines. The [verification procedure](Results/README.md#verification) checks the current publication without a new product run.
+
+[Public distribution license](../License.txt)

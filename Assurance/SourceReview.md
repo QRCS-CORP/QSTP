@@ -1,0 +1,55 @@
+# QSTP native source and design review
+
+**Review date** 28 December 2026 · [Public source](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8/Source/QSTP) · [File and function inventory](source-inventory.json)
+
+The 20 public C and header blobs match the December 11 implementation. The comparison uses the public Git history, the CMake compilation list and the archived workflow inputs. Build flags and resulting binaries require separate comparison.
+
+The inventory covers eight implementations and twelve headers. A lexical cross-check found definitions for all 153 declared function names. The 222 definition names include internal helpers and conditional code. Public test sources call 58 implementation names directly, including code behind optional fixtures. That count is independent of the 58 distinct test verdicts in [hosted evidence](Results/README.md). Neither count measures runtime function coverage.
+
+## Changes and evidence continuity
+
+| Source event | Effect on this review |
+|---|---|
+| [December 6 integration](https://github.com/QRCS-CORP/QSTP/commit/2ad921428772ea33609f69809d05f806182b2730) | Reorganized the public distribution around the library and regression harness. Added the PKI and transport interfaces, credential and lifecycle changes. Earlier application builds have different inputs. |
+| [December 6 cleanup](https://github.com/QRCS-CORP/QSTP/commit/6b562ea36f0f6dc5c50c6d84eef34a6c4645af54) | Changed native units and removed file notices from seven C implementations. Current notices and generated documentation require reconciliation. |
+| [December 11 source baseline](https://github.com/QRCS-CORP/QSTP/commit/6b4dffd6ba0bf3dccf8ce0d6b72cdb832dcf637e) | Adapted PKI software signing to QSC Dilithium and SPHINCS+ interfaces and added the alternate selector header. All 20 C and header blobs still match this revision. |
+| [Evidence and distribution changes](https://github.com/QRCS-CORP/QSTP/compare/92126543823e5b5753beb18335bf1cecff3ce340...dc32e5a6fbbfb70011f2aa42282f947871312be8) | The selected test inputs, native C and header files and CMake definition match the five manual run revisions before any disposable profile changes. The removed standalone fault file did not appear in their build commands. The ten public fault checks live in `error_test.c`. |
+
+## Implementation against the design
+
+The [specification](https://qrcscorp.ca/documents/specification/qstp_specification.pdf) was reviewed in its AP08 edition dated 10 December 2026. The [formal analysis](https://qrcscorp.ca/documents/analysis/qstp_formal.pdf) supplies a conditional design argument. The [campaign register](campaign.json) identifies the reviewed document snapshots, open claims and evidence assignments. These are conformance observations. The full source security review and independent analytical disposition remain open.
+
+| Area | Source contract | Observed evidence and limit |
+|---|---|---|
+| Provisioning | [root.c](../Source/QSTP/root.c), [root.h](../Source/QSTP/root.h) and [qstp.c](../Source/QSTP/qstp.c) create, issue, serialize and check native credentials. | Native credential checks cover identity fields, signing-key correspondence, file replacement and status propagation. External proof processing has its own entry points. |
+| Root policy | [pki.c](../Source/QSTP/pki.c) and [pki.h](../Source/QSTP/pki.h) separate native verification from detached external authorization, policy and signer-provider operations. | The native coverage capture reaches one of 24 PKI functions. No current offline fixture verdict was recovered. |
+| Client | [client.c](../Source/QSTP/client.c) and [client.h](../Source/QSTP/client.h) take a provisioned root and expected server certificate. Both address-family entry points validate the pair before connection. | The public listener lifecycle case exercises IPv4. IPv6 support is visible in source. The public case does not establish IPv6 execution. |
+| Establishment | [kex.c](../Source/QSTP/kex.c) and [kex.h](../Source/QSTP/kex.h) implement the connect and exchange pairs. The initial digest combines the root and server certificate digests. The signed commitment includes the response header, current digest and ephemeral public key. The ciphertext updates the transcript. | Both sides use cSHAKE-256 with the name `QSTP-1.4-SESSION` and final transcript as customization. The final response acknowledges that digest. Section 6.5 places directional key confirmation at the first authenticated inbound record. |
+| Record processing | [qstp.h](../Source/QSTP/qstp.h) and [qstp.c](../Source/QSTP/qstp.c) define a 21-byte header, exact next-sequence checks, timestamp policy, record limits and RCS processing with the header as associated data. | Fragmentation, oversized header, truncation, EOF and close have direct result IDs. These cases do not cover every state transition. |
+| Key update | [client.c](../Source/QSTP/client.c) implements a separate cSHAKE-512 ratchet using the protocol string and ratchet state. | The native suite has no distinct ratchet-transition result. The analysis conditions earlier-epoch protection on one-way state evolution and erasure. No recovery claim is made for continuing endpoint compromise. |
+| Ownership | [transport.h](../Source/QSTP/transport.h) defines synchronous borrowed hooks. The session registry in [qstp.c](../Source/QSTP/qstp.c) manages acquired references, operations, closure and detachment. | Callback state is borrowed. Worker use requires a retained reference and matching release. The native lifecycle and TSan records cover the selected scenario only. |
+| Listener | [server.c](../Source/QSTP/server.c), [server.h](../Source/QSTP/server.h), [connections.c](../Source/QSTP/connections.c) and [connections.h](../Source/QSTP/connections.h) manage admission, reservations, worker shutdown and slot reuse. | The configured maximum is 100. Listener reuse has a named verdict. No throughput or simultaneous-user rating follows from the limit. |
+| Logging and portability | [logger.c](../Source/QSTP/logger.c), [logger.h](../Source/QSTP/logger.h) and [qstpcommon.h](../Source/QSTP/qstpcommon.h) cover file logging and platform definitions. | The CMake test target substitutes [test_logger.c](../Source/Tests/test_logger.c). Production file logging is outside the captured coverage and Clang translation-unit set. |
+
+## Findings and disposition
+
+| ID | Observation | Disposition |
+|---|---|---|
+| QSTP-01 | The [active header](../Source/QSTP/qstp.h) and parameter table define 14 nonzero identifiers. The 17-profile AP08 target shares IDs 1–4. IDs 5–14 describe McEliece combinations. The thirteen AP08 entries numbered 15–27 are outside this active table. [asymmetric.h](../Source/QSTP/asymmetric.h) is outside the active include graph. | Open profile decision. Treat the seven observed labels as the measured set. Do not infer support for the AP08 selector pairs from an accepted compiler definition or an archive name. |
+| QSTP-02 | The C identifier for configuration 0x04 says `rcs512_shake512`. Its parameter string in [qstp.c](../Source/QSTP/qstp.c) says `rcs-256_sha3-256`, and the configured symmetric key size is 32 bytes. | Open naming and compatibility decision. No claim of a 512-bit transport or of hosted execution for ID 4. Preserve the numeric interface until reconciled. |
+| QSTP-03 | The repository overview describes certificate presentation, a different initial transcript and explicit handshake key confirmation. The exchange diagram also conflates encapsulation outputs with wire contents. | The [exchange clarification](#exchange-clarification) records the implementation behavior. The repository overview remains to be aligned. |
+| QSTP-04 | Seven implementations lack the full source notice. Only `pki.c` carries it among the eight C units. [doxymain.h](../Source/QSTP/doxymain.h) contains conflicting license, profile and capacity descriptions. The debug-only root signing test uses an empty parameter list in the declaration and definition. | Source and license reconciliation remains open. The [repository license](../License.txt) governs the public distribution. |
+| QSTP-05 | Clang recorded 15 dead stores in four units. Nine are initial values superseded on the analyzed paths, including the conditional socket flag initialization. Five are serialization cursor updates. The remaining initialization is in the root signing test. | See the [diagnostic assessment](Results/README.md#diagnostics) for conditional paths and disposition. These observations are kept separate from product security verdicts. |
+| QSTP-06 | The nested QSC project shares the `QSC_SOURCE_DIR` name. The Visual Studio solution uses a different directory layout from a normal QSC checkout. | The [build clarification](#build-clarification) gives the literal paths and explicit CMake input. Incremental configure behavior remains a build-system item. |
+
+The review preserves all public source, test, workflow, build, dependency and license inputs.
+
+## Exchange clarification
+
+For the [reviewed public implementation](../Source/QSTP/kex.c), the server certificate is provisioned in advance. The first digest combines the two certificate hashes. The client sends the KEM ciphertext while the shared secret remains local. Each endpoint uses the name `QSTP-1.4-SESSION` and final digest with cSHAKE-256 for session derivation. The separate ratchet uses cSHAKE-512. The final handshake message conveys the 32-byte transcript digest. When privileged work requires peer key confirmation, the application must first receive an authenticated application response.
+
+## Build clarification
+
+The checked-in [Visual Studio solution](../Source/QSTP.sln) resolves the dependency at `QSC/QSC/QSC.vcxproj` relative to the public repository root. The local projects are `Source/QSTP/QSTP.vcxproj` and `Source/Tests/QSTPTest.vcxproj`. The test project's `QscSourceDir` override applies to that project only. The Windows hosted build uses the root [CMake project](../CMakeLists.txt) and Ninja.
+
+For a QSC checkout under `qsc-dependency`, supply `-DQSC_SOURCE_DIR:PATH="$PWD/qsc-dependency"` on each configuration from the public repository root in a POSIX shell. For optional offline PKI qualification, [the runner](../Source/Tests/qstptest.c) requires six existing absolute paths in the [documented order](Tests/README.md#reproduction-inputs). A bare filename fails the path check.
