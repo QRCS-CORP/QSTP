@@ -181,11 +181,12 @@ QSTP_EXPORT_API qstp_errors qstp_root_sign_certificate_ex(const char* fpath, con
 
 #if defined(QSTP_DEBUG_MODE)
 /**
- * \brief Tests the root certificate signing functionality.
- *
- * \return Returns true on success; otherwise, returns false.
+ * \brief Generate and verify a temporary root certificate in a debug build.
+ * \return True if certificate verification succeeds, otherwise false.
+ * \remarks All test credentials are local to the call. Run this diagnostic serially.
+ * The external signing configuration prints the verified certificate to the console.
  */
-QSTP_EXPORT_API bool qstp_root_certificate_signing_test();
+QSTP_EXPORT_API bool qstp_root_certificate_signing_test(void);
 #endif
 
 #endif

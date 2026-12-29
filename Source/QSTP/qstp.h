@@ -64,32 +64,20 @@
  * This header file defines common parameters, macros, enumerations, type definitions, and function
  * prototypes used by the QSTP (Quantum Secure Tunneling Protocol) client and server implementations.
  *
- * QSTP is designed to provide a complete cryptographic protocol for secure tunneling by integrating
- * post-quantum key exchange, authenticated encryption, and certificate-based authentication.
- * The protocol utilizes various asymmetric cryptographic primitive sets (e.g., Kyber, McEliece, Dilithium, Falcon -in a future release)
- * which are configured in the QSC library's common.h file. For maximum security, the McEliece/Dilithium set is recommended;
- * for a balance of performance and security, the Dilithium/Kyber or Dilithium/McEliece sets are advised.
+ * \par Profile selection
+ * Select exactly one family below. Match the QSC parameter definitions in qsccommon.h across
+ * the dependency, native library and any application including this header. Both peers require
+ * the same compiled profile. The handshake does not negotiate an alternative.
  *
- * \par Recommended Parameter Sets:
- * - Kyber-S1, Dilithium-S1
- * - Kyber-S3, Dilithium-S3
- * - Kyber-S5, Dilithium-S5
- * - Kyber-S6, Dilithium-S5
- * - McEliece-S1, Dilithium-S1
- * - McEliece-S3, Dilithium-S3
- * - McEliece-S5, Dilithium-S5
- * - McEliece-S6, Dilithium-S5
- * - McEliece-S1, Sphincs-S1
- * - McEliece-S3, Sphincs-S3
- * - McEliece-S5, Sphincs-S5
- * - McEliece-S6, Sphincs-S5
- * - McEliece-S7, Sphincs-S5
+ * With the checked-in Dilithium/Kyber family, QSC security classes 1, 3 and 5 select IDs
+ * 0x01, 0x02 and 0x03 respectively. Class 5 is the default in QSC revision 1a84e4d.
+ * Alternate Dilithium/McEliece builds exercised IDs 0x06 through 0x09 in temporary source copies.
+ * The pinned QSC revision rejects McEliece 348864 (IDs 0x05 and 0x0A). The Kyber-1280 extension
+ * (0x04) and remaining SPHINCS+/McEliece combinations (0x0B through 0x0E) are unverified at this pin.
  *
- * \par Additional Notes:
- * When using the McEliece/SPHINCS+ or McEliece/Dilithium options in Visual Studio, it may be necessary to increase the maximum
- * stack size (e.g., to 200KB) to accommodate the larger key sizes.
- *
- * The parameter sets used by QSTP are selected in the QSC library (via libraries/common.h) at their library defaults.
+ * \par McEliece stack requirements
+ * For each thread performing key generation, allow for \c QSC_MCELIECE_KEYGEN_STACK_BYTES
+ * as specified in the matching QSC mceliece.h, plus the caller's stack use and platform overhead.
  */
 
 /* === MODIFIABLE SETTINGS START === */
@@ -161,21 +149,9 @@
 
 /* === MODIFIABLE SETTINGS END === */
 
-/* 
- * Valid parameter sets:
- *   McEliece-S1, Dilithium-S1(f,s)
- *   McEliece-S3, Dilithium-S3(f,s)
- *   McEliece-S5, Dilithium-S5(f,s)
- *   McEliece-S6, Dilithium-S5(f,s)
- *   Kyber-S1, Dilithium-S1
- *   Kyber-S3, Dilithium-S3
- *   Kyber-S5, Dilithium-S5
- *   Kyber-S6, Dilithium-S5
- */
-
 /*!
  * \def QSTP_PROTOCOL_SET_SIZE
- * \brief The size of the protocol configuration string.
+ * \brief The size in bytes of the fixed profile field, including space for the terminator.
  */
 #define QSTP_PROTOCOL_SET_SIZE 42U
 
@@ -185,30 +161,33 @@ extern const char QSTP_PROTOCOL_SET_STRING[QSTP_PROTOCOL_SET_SIZE];
 
 /*!
  * \enum qstp_configuration_sets
- * \brief The QSTP algorithm configuration sets.
+ * \brief Protocol identifiers indexed by the parameter string table.
+ * \details A registered name may refer to a profile unavailable in this build.
+ * The protocol strings use SHA3-256 for transcript hashing. The historical C suffixes
+ * are retained for source compatibility, including the 0x04 identifier for RCS-256.
  */
 QSTP_EXPORT_API typedef enum qstp_configuration_sets
 {
 	qstp_configuration_set_none = 0x00U,										/*!< No algorithm identifier is set */
-	qstp_configuration_set_dilithium1_kyber1_rcs256_shake256 = 0x01U,			/*!< The Dilithium-S1/Kyber-S1/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_dilithium3_kyber3_rcs256_shake256 = 0x02U,			/*!< The Dilithium-S3/Kyber-S3/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_dilithium5_kyber5_rcs256_shake256 = 0x03U,			/*!< The Dilithium-S5/Kyber-S5/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_dilithium5_kyber6_rcs512_shake512 = 0x04U,			/*!< The Dilithium-S5/Kyber-S6/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_dilithium1_mceliece1_rcs256_shake256 = 0x05U,		/*!< The Dilithium-S1/McEliece-S1/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_dilithium3_mceliece3_rcs256_shake256 = 0x06U,		/*!< The Dilithium-S3/McEliece-S3/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_dilithium5_mceliece5_rcs256_shake256 = 0x07U,		/*!< The Dilithium-S5/McEliece-S5a/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_dilithium5_mceliece6_rcs256_shake256 = 0x08U,		/*!< The Dilithium-S5/McEliece-S6/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_dilithium5_mceliece7_rcs256_shake256 = 0x09U,		/*!< The Dilithium-S5/McEliece-S7/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_sphincsplus1s_mceliece1_rcs256_shake256 = 0x0AU,		/*!< The SPHINCS+-S1S/McEliece-S1/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_sphincsplus3s_mceliece3_rcs256_shake256 = 0x0BU,		/*!< The SPHINCS+-S3S/McEliece-S3/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_sphincsplus5s_mceliece5_rcs256_shake256 = 0x0CU,		/*!< The SPHINCS+-S5S/McEliece-S5a/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_sphincsplus5s_mceliece6_rcs256_shake256 = 0x0DU,		/*!< The SPHINCS+-S5S/McEliece-S5b/RCS-256/SHAKE-256 algorithm set */
-	qstp_configuration_set_sphincsplus5s_mceliece7_rcs256_shake256 = 0x0EU,		/*!< The SPHINCS+-S5S/McEliece-S5c/RCS-256/SHAKE-256 algorithm set */
+	qstp_configuration_set_dilithium1_kyber1_rcs256_shake256 = 0x01U,			/*!< The Dilithium-S1/Kyber-S1/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_dilithium3_kyber3_rcs256_shake256 = 0x02U,			/*!< The Dilithium-S3/Kyber-S3/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_dilithium5_kyber5_rcs256_shake256 = 0x03U,			/*!< The Dilithium-S5/Kyber-S5/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_dilithium5_kyber6_rcs512_shake512 = 0x04U,			/*!< The Dilithium-S5/Kyber-S6/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_dilithium1_mceliece1_rcs256_shake256 = 0x05U,		/*!< The Dilithium-S1/McEliece-S1/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_dilithium3_mceliece3_rcs256_shake256 = 0x06U,		/*!< The Dilithium-S3/McEliece-S3/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_dilithium5_mceliece5_rcs256_shake256 = 0x07U,		/*!< The Dilithium-S5/McEliece-S5/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_dilithium5_mceliece6_rcs256_shake256 = 0x08U,		/*!< The Dilithium-S5/McEliece-S6/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_dilithium5_mceliece7_rcs256_shake256 = 0x09U,		/*!< The Dilithium-S5/McEliece-S7/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_sphincsplus1s_mceliece1_rcs256_shake256 = 0x0AU,		/*!< The SPHINCS+-S1S/McEliece-S1/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_sphincsplus3s_mceliece3_rcs256_shake256 = 0x0BU,		/*!< The SPHINCS+-S3S/McEliece-S3/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_sphincsplus5s_mceliece5_rcs256_shake256 = 0x0CU,		/*!< The SPHINCS+-S5S/McEliece-S5/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_sphincsplus5s_mceliece6_rcs256_shake256 = 0x0DU,		/*!< The SPHINCS+-S5S/McEliece-S6/RCS-256/SHA3-256 algorithm set */
+	qstp_configuration_set_sphincsplus5s_mceliece7_rcs256_shake256 = 0x0EU,		/*!< The SPHINCS+-S5S/McEliece-S7/RCS-256/SHA3-256 algorithm set */
 } qstp_configuration_sets;
 
 /*!
  * \enum qstp_signature_schemes
- * \brief The QSTP device designations.
+ * \brief The QSTP signature schemes.
  */
 typedef enum qstp_signature_schemes
 {
@@ -593,12 +572,9 @@ typedef enum qstp_signature_schemes
 
 /*!
  * \def QSTP_CONNECTIONS_MAX
- * \brief The maximum number of QSTP connections.
- * \details This is a modifiable constant: set to the desired number of maximum connections.
- *
- * \details Modifiable constant: calculated given approx 5k
- * (3480 connection state + 1500 mtu + overhead), per connection on 256GB of DRAM.
- * Can be scaled to a greater number provided the hardware can support it.
+ * \brief The maximum number of connection slots in the native listener.
+ * \details Size the listener for the target profile, worker stacks and host resources.
+ * Verify the intended workload on the target platform before raising this limit.
  */
 #define QSTP_CONNECTIONS_MAX 100U
 
@@ -809,6 +785,10 @@ typedef enum qstp_signature_schemes
 	QSTP_CERTIFICATE_VERSION_SIZE)
 
 /** \cond DOXYGEN_NO_DOCUMENT */
+/*!
+ * \def QSTP_PROTOCOL_SET_DEPTH
+ * \brief Number of registered strings, including the no-selection entry at index zero.
+ */
 #define QSTP_PROTOCOL_SET_DEPTH 15U
 
 /* protocol set strings */
@@ -1222,20 +1202,23 @@ static const char QSTP_ROOT_CERTIFICATE_AUTHORITY_ALGORITHM_PREFIX[QSTP_ROOT_CER
 /** \endcond DOXYGEN_NO_DOCUMENT */
 
 /*!
- * \brief Get the configuration enumerator from a string.
+ * \brief Look up an exact registered protocol name without changing the active profile.
  *
- * \param config: [const] The configuration string.
+ * \param config: [const] A non-null, null-terminated name borrowed for this call.
  *
- * \return The corresponding configuration set enumerator.
+ * \return The registered identifier, or qstp_configuration_set_none for an unknown name.
+ * \remarks The lookup reads a constant table and may be called concurrently.
  */
 QSTP_EXPORT_API qstp_configuration_sets qstp_configuration_from_string(const char* config);
 
 /*!
- * \brief Get the configuration string from the enumerator.
+ * \brief Look up the registered protocol name for a configuration identifier.
  *
- * \param cset: The configuration set enumerator.
+ * \param cset: The configuration identifier, including the no-selection value.
  *
- * \return [const] The configuration set string or NULL if not recognized.
+ * \return [const] A borrowed, immutable string with static storage duration, or NULL for an
+ * out-of-range identifier. The caller must not free the result.
+ * \remarks Concurrent lookups are permitted. A registered name does not establish build support.
  */
 QSTP_EXPORT_API const char* qstp_configuration_to_string(qstp_configuration_sets cset);
 

@@ -13,16 +13,18 @@ if(MSVC)
 endif()
 
 if(QSC_SOURCE_DIR)
-	get_filename_component(QSC_SOURCE_DIR "${QSC_SOURCE_DIR}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+	get_filename_component(QSTP_QSC_ROOT "${QSC_SOURCE_DIR}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 
-	if(NOT EXISTS "${QSC_SOURCE_DIR}/CMakeLists.txt" OR
-		NOT EXISTS "${QSC_SOURCE_DIR}/Source/QSC/qsccommon.h")
+	if(NOT EXISTS "${QSTP_QSC_ROOT}/CMakeLists.txt" OR
+		NOT EXISTS "${QSTP_QSC_ROOT}/Source/QSC/qsccommon.h")
 		message(FATAL_ERROR "QSC_SOURCE_DIR must point to the QSC repository root.")
 	endif()
 
-	add_subdirectory("${QSC_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/qsc-build" EXCLUDE_FROM_ALL)
+	add_subdirectory("${QSTP_QSC_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/qsc-build" EXCLUDE_FROM_ALL)
+	# The nested project(QSC) caches its Source directory under the same name.
+	set(QSC_SOURCE_DIR "${QSTP_QSC_ROOT}" CACHE PATH "Root of an external QSC source checkout" FORCE)
 	set(QSC_LINK_TARGET qsc::qsc)
-	set(QSC_INCLUDE_DIR "${QSC_SOURCE_DIR}/Source/QSC")
+	set(QSC_INCLUDE_DIR "${QSTP_QSC_ROOT}/Source/QSC")
 else()
 	if(NOT EXISTS "${QSC_INCLUDE_DIR}/qsccommon.h" OR NOT EXISTS "${QSC_LIBRARY}")
 		message(FATAL_ERROR "Provide QSC_SOURCE_DIR or both QSC_INCLUDE_DIR and QSC_LIBRARY for a matching QSC build.")
