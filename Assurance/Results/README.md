@@ -55,7 +55,7 @@ The 95% line and 90% branch targets remain unmet. This is one default-profile ob
 | qstp.c 2553, 2770 and 3297 | Three final cursor updates have no further consumer in the selected code. |
 | root.c 272 | The debug helper assigns its initial result again in each compile-time branch. |
 
-These are source-maintenance observations. No initializer was removed or warning suppressed. QSC build logs also record 15 unused-result warning instances in `socketbase.c` and 32 repeated macro-definition warning instances across the McEliece configurations. Those counts describe repeated compiler output. Dependency disposition stays with QSC.
+These locations describe the original revision. The [maintenance check](PA02/18115030134.zip) recorded zero remaining dead-store diagnostics in the four affected units after the source changes. QSC build logs also record 15 unused-result warning instances in `socketbase.c` and 32 repeated macro-definition warning instances across the McEliece configurations. Those counts describe repeated compiler output. Dependency disposition stays with QSC.
 
 ## Platform records
 
@@ -96,6 +96,33 @@ All seven test files match the current tests byte for byte. The [source comparis
 
 The [campaign register](../campaign.json) links each of 17 applicable FP rows to its checked statements, witnesses, source contracts and limitations. Sixteen rows use the key-exchange theory. FP-15 uses the state model. Four rows draw on both. The three original exclusions remain. Counts refer to distinct statements and obligations. No compiled-code equivalence, physical erasure, post-compromise recovery or new runtime coverage is asserted.
 
+## Receive and endpoint contracts
+
+[Run 52673744393](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393) used the [predeclared criteria](https://github.com/QRCS-CORP/QSTP/blob/61837e7e3baad1779aaa707c1323693a1bd6ae9d/Assurance/campaign.json) and [workflow](https://github.com/QRCS-CORP/QSTP/blob/61837e7e3baad1779aaa707c1323693a1bd6ae9d/.github/workflows/qstp-pa02-contracts.yml) on Ubuntu 24.04 x86-64. The native and original test trees match revision [3f1f2cb](https://github.com/QRCS-CORP/QSTP/tree/3f1f2cbe0c88e0c00e27ecb1c3abd589b7b62079). The endpoint build used profile 03 and QSC [1a84e4d](https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08a7ce67c4ed185c7426b). Neither job selected an earlier suite or frozen command.
+
+| Property | Verified observation | Limit |
+|---|---|---|
+| AT-04 | Three header assertions cover the four expected handshake positions. The data assertions require the next receive ordinal on success. | The caller supplies the expected position. No complete wire dispatch or runtime rejection verdict. |
+| AT-05 | A successful ordinary data ordinal exceeds every earlier ordinal in a continuous receive prefix. The maximum prefix permits no further success. | No live replay, state restoration or restart verdict. |
+| AT-07 | The two channels exchanged distinct markers with replies in reverse order. A continued after B retired. | One owner per endpoint. No worker stress or cross-delivery rejection verdict. |
+| AT-08 | A updated at ordinal four. B cancelled before transfer, with unchanged send ordinal three, cleared session flag and peer EOF. | No partial-progress, simultaneous update or recovery verdict. |
+| AT-15 | Independent logs match all six application records, including traffic after the update. Each endpoint authenticated the other’s close. | Same implementation. The independent layout check uses the observed timestamp. No full handshake vector or second implementation. |
+
+**[Bounded job 163010940833](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393/job/163010940833) failed during report processing.** CBMC 6.6.0 returned zero and wrote `VERIFICATION SUCCESSFUL` in the [original archive](PA02/18208369663.zip). Its terminal field is lowercase `success`. The workflow reader expected uppercase `SUCCESS`, the spelling used by each of the seven individual assertions. The [archive reader](../Tests/Contracts/verify.py) checks both spellings in their respective fields, seven distinct IDs, the exact names and empty standard error. The failed workflow conclusion remains part of the record. No solver rerun occurred.
+
+The [adapter](../Tests/Contracts/QSTP_Ordinal.c) includes the unmodified bodies of `qstp_header_validate` and `qstp_decrypt_packet` from the recorded source. The proof assumes valid objects, admitted time, a successful abstract transform and a continuous receive counter. It checks the seven specified postconditions in a 64-bit model with unwind bound 22 and unwinding assertions. Standard checks were disabled. The evidence covers those receive contracts only. It grants no general memory-safety or cryptographic verdict.
+
+**[Endpoint job 163010940364](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393/job/163010940364) passed.** The [original archive](PA02/18209740221.zip) contains separate logs for processes 4093 and 4092. Both completed two exchanges before data transfer. Each checked the production file logger through nested acquisition, one append and final release. All 190 compilation commands include ASan and UBSan. Both processes exited zero with leak detection enabled and no sanitizer report. One QSC build warning repeats the previously recorded unused result at `socketbase.c` line 2507.
+
+| GCC 13.3.0 gcov observation | Lines covered | Branches taken | Functions entered |
+|---|---:|---:|---:|
+| Production logger | 89/135 | 31/82 | 10/15 |
+| All eight units, including logger | 995/3,569 (27.9%) | 381/3,004 (12.7%) | 67/220 (30.5%) |
+
+These counters measure only the isolated exchange. The earlier LCOV observation used a different build, revision and source set. Neither observation reaches both targets. No counters were combined. The image digest identifies a debug build with instrumentation. Its duration provides no product timing evidence.
+
 ## Verification
 
 From the repository root with Git line endings preserved, run `sha256sum -c Assurance/SHA256SUMS.txt`. The manifest excludes itself. For an individual job, match the recorded artifact ID, archive length and digest, then inspect its environment and test or analyzer output. The three nonverbose native jobs retain the named results in `build/Testing/Temporary/LastTest.log`. The remaining native jobs use `ctest.log` or `native.log`. Original GitHub expiry dates apply only to the hosted copies. The repository retains all 18 original archives.
+
+For the two contract archives, use `python3 -B Assurance/Tests/Contracts/verify.py` from the repository root with Python 3.9 or later. The reader checks archive identity, all 27 member hashes, input hashes, proof results, endpoint correspondence and coverage totals. It reads saved files only. The campaign register records the original GitHub conclusions and the separate evidence decisions. All 25 ZIP archives remain under `Assurance/Results`.

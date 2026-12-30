@@ -12,6 +12,7 @@ The [public native directory](../Source/QSTP/) contains **eight C files and twel
 | [Cryptographic profiles](profiles.json) | Per-ID status, compiler selectors, exact protocol strings and job or archive references |
 | [File and function review](source-inventory.json) | Original inventory and 57 current functional review groups across all 20 production files |
 | [Key exchange](Formal/QSTP_KEX.spthy) · [Channel state](Formal/QSTP_State.smt2) · [Proof archive](Results/PA02/18205943966.zip) | [Public proof results](Results/README.md#formal-analysis) and the limits of each model |
+| [Receive and endpoint results](Results/README.md#receive-and-endpoint-contracts) · [Archive reader](Tests/Contracts/verify.py) | Seven checked receive assertions and six matched application records across two live connections |
 | [Test inventory](Tests/README.md) | Case IDs, suite selection, fixture requirements and workflow sources |
 | [Hosted results](Results/README.md) · [Execution register](Results/hosted.json) | Platform, profile, flags, job IDs, counts, coverage, diagnostics and archive paths |
 | [Dependency mapping](dependencies.json) | Pinned QSC inputs, upstream component revisions and shared hosted capabilities |
@@ -33,21 +34,25 @@ The [technical specification](https://qrcscorp.ca/documents/specification/qstp_s
 |---|---|---|
 | Native behavior | The original 58 distinct checks produced 826 passing instances. The maintenance run repeated 48 distinct checks across two platforms. Ten cases cover selected injected faults. | The hosted builds skipped offline PKI. Two [earlier fixture logs](Results/README.md#public-fixture-results) add 33 historical case IDs. The public smoke target substitutes the test logger. |
 | Instrumentation | Seven ASan/UBSan profiles with leak detection and one TSan invocation completed their selected suites. | Four McEliece sanitizer builds used longer deadlines in disposable copies. Scope follows the logged configuration. |
-| Coverage | 60.0% of lines, 37.9% of branches and 65.9% of functions across seven measured units. | Targets of 95% of lines and 90% of branches remain unmet. No alternative threshold or exclusion was applied. |
+| Coverage | The original seven-unit capture reached 60.0% lines and 37.9% branches. A separate eight-unit observation includes the production logger. See the [counts](Results/README.md#receive-and-endpoint-contracts). | Targets of 95% of lines and 90% of branches remain unmet. No alternative threshold or exclusion was applied. |
 | Static analysis | Clang completed seven units with 15 dead-store warnings. Two three-platform CodeQL runs uploaded results. | The maintenance check found no remaining dead stores in the four affected units. CodeQL findings still require disposition. |
-| Platforms | One native smoke target passed on each of Linux, macOS and Windows. | The public loopback record does not establish independent endpoint interoperation. |
+| Platforms | One native smoke target passed on each of Linux, macOS and Windows. | Separate public processes exchanged authenticated data on Linux x86-64 using the same profile 03 implementation. |
 | Dependency evidence | Fifteen named QSC subjects were compared with their component source revisions. | Selected files match for 13 subjects. Profile 03 has [scoped ML-KEM-1024 functional evidence](SourceReview.md#dependency-decision). ML-DSA retains scalar source correspondence. McEliece has integration evidence only. |
 | Formal evidence | Tamarin verified 15 universal statements and three reachability witnesses. Z3 checked ten state obligations. | All 17 applicable objectives have scoped model evidence. FP-15 relies on conditional epoch reasoning. No compiled-code or primitive assurance follows. |
 
 ## Qualification decision
 
-The earlier engineering review remains closed within its recorded scope. **Full QRCS-PSAAS 1.1 acceptance is blocked.** The [register](campaign.json) records 61 scoped observations, six pending properties and three exclusions. No residual risk has been accepted.
+The earlier engineering review remains closed within its recorded scope. **Full QRCS-PSAAS 1.1 acceptance is blocked.** The [register](campaign.json) records **66 scoped observations, one pending property and three exclusions**. SR-12 lacks an accepted product timing record and a matching optimized-binary assessment. No residual risk has been accepted.
 
-**Do not dispatch the three frozen jobs.** Earlier Linux results cover every selected case and signer combination. All five shared and 56 signer-specific observations have [functional correspondence](SourceReview.md#historical-functional-correspondence). The only new execution was a public model analysis.
+**Do not dispatch the three frozen jobs.** Earlier Linux results cover every selected case and signer combination. All five shared and 56 signer-specific observations have [functional correspondence](SourceReview.md#historical-functional-correspondence). The new public contract checks used separate inputs. No earlier suite, shared control or formal job was repeated.
 
 The [profile inventory](SourceReview.md#profile-inventory) identifies three standard builds, four alternate builds measured in temporary copies, five unverified alternatives and two identifiers rejected by the pinned QSC revision. The standard default is **0x03**. The earlier AP08B matrix shares four identifiers and retains thirteen historical entries outside the current table.
 
-The [engineering dispositions](SourceReview.md#findings-and-disposition) record the compatibility decision for ID 0x04 and the corrected [exchange](../README.md#key-exchange) and [build instructions](../README.md#compilation). The pending rows cover SR-12 timing and binary evidence, AT-04 ordering, AT-05 replay, AT-07 session isolation, AT-08 ratchet interruption and AT-15 independent interoperability. Broader source security signoff, remaining lifecycle and fault evidence, coverage, analyzer disposition, protocol-specific fuzzing and bounded verification also remain open. Shared tool controls carry no QSTP product credit.
+The [engineering dispositions](SourceReview.md#findings-and-disposition) record the compatibility decision for ID 0x04 and the corrected [exchange](../README.md#key-exchange) and [build instructions](../README.md#compilation).
+
+The scoped decisions cover the design review, dependency reliance, formal objectives, bounded receive checks and process interoperability. [Run 52673744393](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393) ended in failure because the proof report reader expected a different case for the final status. The original report verifies all seven assertions. The endpoint job passed.
+
+**Ten gates remain blocked.** Source security signoff, diagnostic disposition, record handling, lifecycle, fault handling, instrumentation, coverage, parser qualification, timing and optimized-binary evidence each have an outstanding criterion in the [register](campaign.json). The three frozen jobs address none of those gaps.
 
 The [historical log register](Results/historical.json) preserves the recovered AP08 and AP09 outcomes under their own baselines. The [verification procedure](Results/README.md#verification) checks the current publication without a new product run.
 

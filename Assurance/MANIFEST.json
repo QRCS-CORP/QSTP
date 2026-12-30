@@ -61,10 +61,10 @@
     "scope_status": "frozen",
     "dispatch_allowed": false,
     "source_revision": "71abc54064abb3c9cb0f358b2706dd446434d445",
-    "sha256": "8da75ffbeb27b30811c3bf93f2b67ce1000284ce641a3e77d0308b11275b0576",
-    "properties_sha256": "48195ef33d24433deb0e983363ec311ff30414235347b18bf3349c47b7735784",
+    "sha256": "f6faa5a124e1d1ebeac0682d5d999c07d84f4861d29fd02700e7e3eff6305793",
+    "properties_sha256": "d1921e5bef1046c4a1742b44dc7eaebf811a7fb5fc5902d6009b5dedfbcd1d5e",
     "encoding": "Hash each referenced JSON value independently with UTF-8, recursive key sorting, literal non-ASCII characters, comma and colon separators, and no whitespace or trailing newline.",
-    "version": 5,
+    "version": 6,
     "preparation_record": "campaign.json#/residual_execution_manifest/preflight/record",
     "eligibility_record": "campaign.json#/residual_execution_manifest/repeat_prevention",
     "eligible_jobs": 0
@@ -72,5 +72,11 @@
   "acceptance_review": "campaign.json#/acceptance_review",
   "formal_evidence": "Results/PA02/18205943966.zip",
   "formal_record": "campaign.json#/acceptance_review/formal_review",
-  "functional_record": "source-inventory.json#/current_correspondence/functional_review"
+  "functional_record": "source-inventory.json#/current_correspondence/functional_review",
+  "contract_record": "campaign.json#/acceptance_review/contract_review",
+  "contract_archives": [
+    "Results/PA02/18208369663.zip",
+    "Results/PA02/18209740221.zip"
+  ],
+  "archive_reader": "Tests/Contracts/verify.py"
 }

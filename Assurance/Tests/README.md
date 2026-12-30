@@ -13,6 +13,15 @@ The [CMake project](../../CMakeLists.txt) builds one public runner. The [main en
 
 The reports count each three-part ID once per invocation, excluding 01.03.999, 01.04.999, 02.01.999, 02.02.999 and 99.01.999. The ten fault checks belong to a single instrumented invocation. Suites, cases, CTest targets and workflow jobs are distinct units.
 
+## Isolated contract evidence
+
+[Run 52673744393](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393) used the [frozen workflow](https://github.com/QRCS-CORP/QSTP/blob/61837e7e3baad1779aaa707c1323693a1bd6ae9d/.github/workflows/qstp-pa02-contracts.yml) on a separate public branch. The [results](../Results/README.md#receive-and-endpoint-contracts) distinguish the hosted job conclusions from the assertion statuses. Use the [archive reader](Contracts/verify.py) to check the retained evidence without dispatching a job.
+
+| Evidence | Inputs | Counting rule |
+|---|---|---|
+| AT-04 and AT-05 | [Source extraction](Contracts/extract.py) and [receive contracts](Contracts/QSTP_Ordinal.c) | One bounded check with three handshake and four ordinary data assertions. No packet execution. |
+| AT-07, AT-08, AT-15 and SR-04 | [Peer](Contracts/peer.c), [controller](Contracts/peers.py) and [isolated build](Contracts/CMakeLists.txt) | One native exchange with two processes. Six paired data records and six phase outcomes per process. No additional numbered suite IDs. |
+
 ## Reproduction inputs
 
 Use the recorded run revision, QSC pin and job flags from the [results](../Results/README.md). The five public workflow definitions cover [sanitizers and coverage](../../.github/workflows/assurance-native.yml), [thread instrumentation and Clang](../../.github/workflows/assurance-concurrency-analysis.yml), [fault and native regression](../../.github/workflows/assurance-fault-adversarial.yml), [classes 1 and 3](../../.github/workflows/assurance-native-profiles.yml) and [alternate McEliece profiles](../../.github/workflows/assurance-mldsa-mceliece.yml).
