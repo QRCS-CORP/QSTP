@@ -768,7 +768,15 @@
           "selected_backend": null,
           "product_credit": false,
           "rechecked_register": "https://github.com/QRCS-CORP/DKTP/blob/f3d4d4573af8e7f6cb5826ebb4da6e0a935481ae/Assurance/campaign.json",
-          "decision": "The later authoritative register still marks the selected backend and version as unknown. No QSTP transfer."
+          "decision": "The later authoritative register still marks the selected backend and version as unknown. No QSTP transfer.",
+          "latest_review": {
+            "date": "2026-12-30",
+            "source": "https://github.com/QRCS-CORP/DKTP/blob/681dff458cad0b3ed661cdececc0341de95d8ccc/Assurance/campaign.json",
+            "pointer": "#/evidence_recovery/toolchain/configuration_limits/0",
+            "selected_backend": null,
+            "selected_backend_version": null,
+            "decision": "The installed solver version is known. The selected solver and version remain unconfirmed. No product credit."
+          }
         }
       },
       {

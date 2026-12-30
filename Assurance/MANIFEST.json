@@ -61,10 +61,10 @@
     "scope_status": "frozen",
     "dispatch_allowed": false,
     "source_revision": "71abc54064abb3c9cb0f358b2706dd446434d445",
-    "sha256": "ffa6f4be8f83ae9be8a6d2189bf3fab5ba36e3fa4147e29bfc9d1f88ba3e3ecc",
-    "properties_sha256": "c4f5a41b54a3510a0aeebe7721ab3cda26ca07981449333049c5c18c1eac2550",
+    "sha256": "f11b1b17f5140be4e961caf795bc6b4fb9d30a3a4a394456dd6428d8230d5bae",
+    "properties_sha256": "a15960d6562e1729c2e8adb7cfbb197a7c7183ae8b9cb5c44c1f2abfe7745d79",
     "encoding": "Hash each referenced JSON value independently with UTF-8, recursive key sorting, literal non-ASCII characters, comma and colon separators, and no whitespace or trailing newline.",
-    "version": 7,
+    "version": 8,
     "preparation_record": "campaign.json#/residual_execution_manifest/preflight/record",
     "eligibility_record": "campaign.json#/residual_execution_manifest/repeat_prevention",
     "eligible_jobs": 0
@@ -83,5 +83,6 @@
   "ownership_archives": [
     "Results/PA02/18209537452.zip",
     "Results/PA02/18210760232.zip"
-  ]
+  ],
+  "retained_review": "campaign.json#/acceptance_review/retained_review"
 }

@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "campaign_id": "QSTP-PA",
   "edition": "public",
-  "review_date": "2026-12-29",
+  "review_date": "2026-12-30",
   "standard": "QRCS-PSAAS-1.1 with hosted controls and Amendment 01",
   "baseline": {
     "public_commit": "dc32e5a6fbbfb70011f2aa42282f947871312be8",
@@ -16,7 +16,7 @@
     "PA-04": "not_started",
     "PA-05": "blocked"
   },
-  "stage_note": "One new public PA-02 run covered resource ownership. The allocation, worker launch and transport outcomes support scoped fault acceptance. SR-12 and nine gates remain open. PA-03 remains unstarted.",
+  "stage_note": "Archive review tied all 61 selected observations to properties and separated the 19 native logs from external fixture evidence. No additional product execution. Six gates have scoped decisions. The nine remaining gates and SR-12 are blocked.",
   "review_method": "Internal functional review, hosted model analysis and public contract evidence with separate scope reviews and direct archive reconciliation. No independent certification, source security signature, risk waiver or release approval.",
   "register_references": {
     "SOURCE": "SourceReview.md",
@@ -552,7 +552,15 @@
         ],
         "scope": "Malformed signer input and native root integrity under the historical configuration."
       },
-      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence"
+      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence",
+      "signer_case_ids": [
+        "02.02.002",
+        "02.02.013",
+        "02.02.015",
+        "02.02.016",
+        "02.02.017",
+        "02.02.021"
+      ]
     },
     {
       "property_id": "QSTP-DR-07",
@@ -844,7 +852,17 @@
         "G47",
         "G50"
       ],
-      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence"
+      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence",
+      "signer_case_ids": [
+        "02.02.003",
+        "02.02.004",
+        "02.02.007",
+        "02.02.008",
+        "02.02.009",
+        "02.02.020",
+        "02.02.024",
+        "02.02.025"
+      ]
     },
     {
       "property_id": "QSTP-SR-02",
@@ -1229,7 +1247,13 @@
         "G56",
         "G57"
       ],
-      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence"
+      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence",
+      "signer_case_ids": [
+        "02.02.018",
+        "02.02.019",
+        "02.02.022",
+        "02.02.023"
+      ]
     },
     {
       "property_id": "QSTP-SR-07",
@@ -1970,7 +1994,12 @@
         "QSTP-PKI-ML",
         "QSTP-PKI-SLH"
       ],
-      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence"
+      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence",
+      "signer_case_ids": [
+        "02.02.006",
+        "02.02.010",
+        "02.02.026"
+      ]
     },
     {
       "property_id": "QSTP-AT-04",
@@ -2074,6 +2103,13 @@
         "RECORDS",
         "QSTP-PKI-ML",
         "QSTP-PKI-SLH"
+      ],
+      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence",
+      "signer_case_ids": [
+        "02.02.005",
+        "02.02.011",
+        "02.02.012",
+        "02.02.014"
       ]
     },
     {
@@ -2328,7 +2364,12 @@
         ],
         "scope": "Observed refusal to write the request for malformed input."
       },
-      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence"
+      "signer_correspondence": "Results/historical.json#/recovered_public_fixtures/correspondence/signer_correspondence",
+      "signer_case_ids": [
+        "02.01.021",
+        "02.01.022",
+        "02.01.023"
+      ]
     },
     {
       "property_id": "QSTP-AT-14",
@@ -3285,8 +3326,8 @@
       "verdict": "passed"
     }
   ],
-  "new_dispatches": 1,
-  "execution_policy": "Public jobs only. Preserve all earlier records and these six distinct observations. No rerun of qualified cases, shared controls, proofs, prior contracts, or any of the three held selections. No private execution.",
+  "new_dispatches": 0,
+  "execution_policy": "Public QSTP only. Preserve the three held jobs, historical selections, control results, model proofs, process observations and ownership cases. No duplicate dispatch or private execution.",
   "recovered_run_ids": [
     51724099012,
     51724709643,
@@ -3409,7 +3450,7 @@
     "recorded_workflow_runs": 2
   },
   "residual_execution_manifest": {
-    "version": 7,
+    "version": 8,
     "stage": "PA-02",
     "scope_status": "frozen",
     "readiness": "held_historical_overlap",
@@ -3430,9 +3471,9 @@
     "edition": "public",
     "execution_venue": "GitHub-hosted runners in QRCS-CORP/QSTP only",
     "private_execution": "deferred",
-    "new_dispatches_this_reconciliation": 1,
-    "runner_minutes_consumed": 1.517,
-    "counting_rule": "One public branch push, two separate instrumented jobs, six distinct assertions by case ID and 91 aggregate job seconds before billing rounding. No prior case IDs dispatched. The previous model and contract runs are separate.",
+    "new_dispatches_this_reconciliation": 0,
+    "runner_minutes_consumed": 0,
+    "counting_rule": "This review used saved records only. Prior dispatches and their results remain in the formal, contract and ownership records. No new workflow or test counts. A property reference does not multiply a result.",
     "property_counts": {
       "scoped_accepted": 66,
       "pending": 1,
@@ -4588,10 +4629,11 @@
         "closure_criterion": "Reconcile the two existing upload records and upstream compiler observations with their recorded dispositions. No repeat CodeQL or Clang dispatch.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "Clang follow-up job 162247302951 reported zero remaining dead stores in the four affected units. CodeQL CLI 2.27.7 used full databases on six jobs across runs 51724616880 and 52048632223. Both Windows jobs recorded an action runtime notice. Both macOS summaries reported possible arm64 queue delays. All ten workflow annotations are accounted for and all six jobs uploaded results. Each new GCC build repeated the same QSC socketbase.c line 2507 warning. Original counts and scopes remain in NATIVE.",
+        "review_basis": "The Clang follow-up recorded zero remaining dead stores in the four corrected units. The six CodeQL uploads and ten workflow annotations are accounted for. The retained build logs identify 19 instances of one QSC unused-result warning and 32 selector reports from four profiles. See the per-build attribution.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
-        "acceptance_gate": "blocked"
+        "acceptance_gate": "blocked",
+        "retained_review_ref": "#/acceptance_review/retained_review/diagnostics"
       },
       {
         "id": "RECORDS",
@@ -4630,12 +4672,13 @@
         "closure_criterion": "Retain a matching state and outcome record for every uncovered contract or a justified, authorized applicability decision. Do not repeat 01.03 or 01.04.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "01.04.002 through 005 explicitly require an empty exposed payload after failure. 01.04.006 observes no partial delivery after listener restart. The bounded header and data checks constrain admitted order under a continuous prefix. R03 covers three transmit boundaries. Slot reset in OWN-02 clears the sampled counters.",
+        "review_basis": "01.04.002 through 005 explicitly require an empty exposed payload after failure. 01.04.006 observes no partial delivery after listener restart. The bounded header and data checks constrain admitted order under a continuous prefix. R03 covers three transmit boundaries. Slot reset in OWN-02 clears the sampled counters. The signer evidence covers detached credential policy only. It does not answer live runtime ordering or restoration.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked",
         "supplemental_execution_ref": "#/acceptance_review/contract_review/jobs/peers",
-        "supplemental_status": "pass"
+        "supplemental_status": "pass",
+        "retained_review_ref": "#/acceptance_review/retained_review/selected_cases"
       },
       {
         "id": "LIFECYCLE",
@@ -4670,13 +4713,14 @@
           "PROOF",
           "PEERS",
           "POOL",
-          "SHARED"
+          "SHARED",
+          "HISTORY"
         ],
         "gap": "Remaining scope includes in-flight update interruption, recovery, persistent credential rollback and live worker concurrency. The public pool measurement is not a service rating.",
         "closure_criterion": "Require scoped evidence for the remaining lifecycle and state obligations. Preserve the existing TSan and listener results. No independent repeat of an assertion mapped to interoperation.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "01.04.007 verifies admitted and terminal totals, prompt join during shutdown, pool teardown and a fresh listener. The process pair covers two streams, a coordinated update and cancellation before transfer. OWN-02 and OWN-03 add exact capacity and two generation-matched terminal outcomes. OWN-04 verifies four in-process logger owners.",
+        "review_basis": "01.04.007 verifies admitted and terminal totals, prompt join during shutdown, pool teardown and a fresh listener. The process pair covers two streams, a coordinated update and cancellation before transfer. OWN-02 and OWN-03 add exact capacity and two generation-matched terminal outcomes. OWN-04 verifies four in-process logger owners. The 19 public logs retain sequential listener reuse and certificate preservation. Both historical signer families separately support request file equality, proof attachment and no file on rejected attachment.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked",
@@ -4685,7 +4729,8 @@
         "ownership_evidence": [
           "#/acceptance_review/ownership_review/jobs/pool",
           "#/acceptance_review/ownership_review/jobs/shared"
-        ]
+        ],
+        "retained_review_ref": "#/acceptance_review/retained_review/native_logs"
       },
       {
         "id": "INTEROP",
@@ -4831,13 +4876,14 @@
           "RESULTS",
           "PEERS",
           "POOL",
-          "SHARED"
+          "SHARED",
+          "HISTORY"
         ],
         "gap": "The historical external PKI verdicts have no matching sanitizer configuration. Production logger concurrency now has a narrow TSan record. No full concurrent traffic or offline path instrumentation claim.",
         "closure_criterion": "Accept only equivalent instrumented configurations for genuinely outstanding cases. Preserve the original profile deadlines and compiler differences. No repeat of the prior matrices.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "The nine earlier instrumented builds, separate process pair and two new instrumented executables have different scopes. Both new compile databases contain 181 QSC units, eight production units and one fixture. ASan and UBSan cover the resource driver with leak detection enabled. TSan covers the shared production logger.",
+        "review_basis": "Seven address/undefined builds, one thread build and one undefined/bounds build retain 01.04.006, 01.04.007 and 02.01.020. All skip offline provisioning and authorization. Separate process, pool and shared logger results retain their original instrumentation scope.",
         "build_log_artifact_ids": [
           17824323210,
           17867571536,
@@ -4857,7 +4903,8 @@
         "ownership_evidence": [
           "#/acceptance_review/ownership_review/jobs/pool",
           "#/acceptance_review/ownership_review/jobs/shared"
-        ]
+        ],
+        "retained_review_ref": "#/acceptance_review/retained_review/native_logs"
       },
       {
         "id": "COVERAGE",
@@ -4996,7 +5043,7 @@
         "closure_criterion": "Require configuration and binary identity with an accepted disposition. Source identity alone is insufficient.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "The shared register still records no selected backend for H-09. Restrict that control to its original setting. No exact optimized QSTP binary result is available. The recorded O0 executable digest identifies an instrumented process pair only. No matching optimized-code assessment was recovered.",
+        "review_basis": "The shared register still records no selected backend for H-09. Restrict that control to its original setting. No exact optimized QSTP binary result is available. The recorded O0 executable digest identifies an instrumented process pair only. No matching optimized-code assessment was recovered. The December 30 review of the shared register retains the H-09 configuration limit. See dependencies.json.",
         "evidence_decision": "insufficient_for_product_credit",
         "review_status": "complete",
         "acceptance_gate": "blocked",
@@ -5063,12 +5110,12 @@
     "change_control": "Freeze covers inputs, exclusions, selected IDs, configuration, review obligations and planning ceilings. Changes require recorded justification and a new digest. Resolve each mandatory open record before advancing. No scope reduction, risk acceptance or execution authorization is implied.",
     "review_rule": "Scoped decisions apply to the stated observations and assumptions only. Missing evidence leaves the affected criterion blocked. Thresholds, risk authority and frozen job eligibility remain unchanged.",
     "authorized_run_number": null,
-    "product_dispatches": 1,
+    "product_dispatches": 0,
     "revision": {
-      "previous_commit": "ceea5d6937c124a9de0f837677781a5fcace83be",
-      "previous_sha256": "f6faa5a124e1d1ebeac0682d5d999c07d84f4861d29fd02700e7e3eff6305793",
-      "previous_properties_sha256": "d1921e5bef1046c4a1742b44dc7eaebf811a7fb5fc5902d6009b5dedfbcd1d5e",
-      "reason": "Add the two bounded ownership observations, reconcile prior assertions and diagnostic metadata, and identify the unresolved criteria. Preserve the original three jobs, case selection, preflight, budgets, thresholds, exclusions and prior evidence.",
+      "previous_commit": "c26f187836b87be9b0af2868123ff0626f294f9d",
+      "previous_sha256": "ffa6f4be8f83ae9be8a6d2189bf3fab5ba36e3fa4147e29bfc9d1f88ba3e3ecc",
+      "previous_properties_sha256": "c4f5a41b54a3510a0aeebe7721ab3cda26ca07981449333049c5c18c1eac2550",
+      "reason": "Bind signer-specific observations to primary properties, check native logs against the test sources, attribute repeated compiler output and refresh the H-09 reference. All frozen definitions and prior decisions stand.",
       "selection_sha256": "cd9e29d2b266313ba43f5640de80832b015ca6244f6197409b82fee7697d3216",
       "jobs_sha256": "a8d500ce8d08810c7f939a75ad86e5e34870d7554ffebad3635e4fde6dc30b90"
     },
@@ -5301,7 +5348,9 @@
       ],
       "threshold_source": "#/residual_execution_manifest/coverage",
       "assessment": "Each capture fails both targets. Do not merge counters across different linkage, flags or source. No feasibility exclusions. Shortfalls are fixed-denominator arithmetic only. The two LCOV members describe a single capture."
-    }
+    },
+    "retained_review_ref": "#/acceptance_review/retained_review",
+    "retained_review_sha256": "50a8bb53416b1a878963f7e52f33d56f175a44181c55b446006304142223d64c"
   },
   "acceptance_review": {
     "reviewed_commit": "af8b9c5230bbeee3d897f11a50fa532b6f2b20fa",
@@ -6351,6 +6400,318 @@
         "Pre-launch cleanup and the retained incomplete-read cases give scoped functional credit. Live record replay, durable credential recovery and in-flight cancellation are separate obligations.",
         "No merging of LCOV, process pair, link-substituted ASan or TSan counters. No new timing, optimized-code, parser or independent security signoff credit."
       ]
+    },
+    "retained_review": {
+      "date": "2026-12-30",
+      "revision": "c26f187836b87be9b0af2868123ff0626f294f9d",
+      "reviewer": "OpenAI Codex, internal evidence review with separate scope and acceptance checks",
+      "method": "Reconcile original archive members, named outcomes, reader conditions and recorded build identities. No execution, approvals or changes of applicability.",
+      "selected_cases": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "shared_primary": {
+          "QSTP-DR-09": [
+            "02.02.027",
+            "02.02.028",
+            "02.02.029"
+          ],
+          "QSTP-AT-13": [
+            "02.01.024"
+          ],
+          "QSTP-DR-06": [
+            "02.02.001"
+          ]
+        },
+        "signer_index": "For each property with signer_case_ids, join its case IDs to the cases in signer_correspondence by id. Apply both R03 signer members to each ID. Each primary assignment counts once for each family. Secondary references and job-level links add no results.",
+        "counting": "Both logs contain all 33 additional IDs. Count the five shared IDs once across the two logs. The three bounds cases and two common PKI cases retain their original assignments. The remaining 28 IDs each have two family-specific verdicts.",
+        "member_hashes_and_descriptions_verified": true,
+        "scope": "R03 public scalar profile 03 functional observations only. These results establish neither current offline instrumentation nor runtime channel behavior.",
+        "additional_occurrences": 66,
+        "shared": 5,
+        "signer_ids": 28,
+        "signer_pairs": 56,
+        "matched_selections": 61,
+        "unmatched_selections": 0
+      },
+      "native_logs": {
+        "sources": [
+          "Results/hosted.json#/runs",
+          "#/jobs"
+        ],
+        "case_ids": [
+          "01.04.006",
+          "01.04.007",
+          "02.01.020"
+        ],
+        "test_blobs": {
+          "transport_test.c": "b1bd59620dd69fe8da0eefda63d7c2e0487cef95",
+          "provisioning_test.c": "0915ce46f914a89692c7e4b7b5201556eeb560e3"
+        },
+        "comparison": "Both test blobs match at each of the five original run revisions, the maintenance revision and this review revision. The archive digest and one line per selected PASS ID were checked for each invocation. Two offline skip lines and no external verdicts occurred in every member.",
+        "build_groups": {
+          "address_undefined": [
+            17824323210,
+            17867571536,
+            17868051072,
+            17872787349,
+            17872493194,
+            17871829966,
+            17872533955
+          ],
+          "other_native": [
+            17824276897,
+            17866072537,
+            17868065863,
+            17867556589,
+            17872821841,
+            17872811890,
+            17872729569,
+            17873137442
+          ],
+          "thread": [
+            17825160715
+          ],
+          "undefined_bounds": [
+            17866677476
+          ],
+          "maintenance": [
+            18113308335,
+            18113747032
+          ]
+        },
+        "member_columns": [
+          "member",
+          "sha256"
+        ],
+        "members_by_artifact": {
+          "17824323210": [
+            "build/Testing/Temporary/LastTest.log",
+            "9d4bfae19f49ac9e3dd84f0c5391057a9279a4afc42bdce4160ec437bc733246"
+          ],
+          "17824276897": [
+            "build/Testing/Temporary/LastTest.log",
+            "efb077234c10c888b52f28da81c9c3c5bb3a671c73975ccbfb1c007b96e9962f"
+          ],
+          "17825160715": [
+            "build/Testing/Temporary/LastTest.log",
+            "1a2dbe55486bd32d8db9379b6327be0305c065850b2213b03547be7837bea955"
+          ],
+          "17866677476": [
+            "native.log",
+            "1a06908c31057af09f17549319ecbbaf31ff5827d9e566b0014ef8ace4157ab8"
+          ],
+          "17866072537": [
+            "native.log",
+            "504e77fb984b1ac979b6528a90e62f7631e5743ff69fe7275b9ea07c5cdb1541"
+          ],
+          "17867571536": [
+            "ctest.log",
+            "0d7c42d2e85522700c574206940a28597be46a7151f103076d9394309a997ba8"
+          ],
+          "17868065863": [
+            "ctest.log",
+            "1a8eed843c48367b4e52350798e94c556ef1e4721da63ee8a836eafe772f8f9d"
+          ],
+          "17868051072": [
+            "ctest.log",
+            "d75f99495fd78439022a9f4d432c7e6e0fad1694ffeabf8f0094ee9f4c654131"
+          ],
+          "17867556589": [
+            "ctest.log",
+            "df482856e1cbfe3a15f70a77b7f8e7312f4ad41507538d22cec8b9ab91d116e2"
+          ],
+          "17872787349": [
+            "ctest.log",
+            "eb5f4d9df8b1a751022609a8293c37a7c6fab581a059dfd346248aef87e08a64"
+          ],
+          "17872493194": [
+            "ctest.log",
+            "66494ed4a43a0fa91806bc9d4df2128ce1917112abe1d6fd87fa68468ed1a1ff"
+          ],
+          "17872821841": [
+            "ctest.log",
+            "c600b817ffaddefdd54743eaec9f44af6b13904e262ecbbb149dfff3344de8f1"
+          ],
+          "17872811890": [
+            "ctest.log",
+            "8ee602d5072e50c7ba4209e5089eb567d7116dcf05ce0fe9a3ca3e84c5abbde5"
+          ],
+          "17872729569": [
+            "ctest.log",
+            "871e7d803c4e30f8fdfd1b966acb30155c2f1a4ee242cd18c48b6e80ba1e01fb"
+          ],
+          "17873137442": [
+            "ctest.log",
+            "74ab8ffe8370ad695b82bdcc2177dca82473919d04e08145fea463bba594c96d"
+          ],
+          "17871829966": [
+            "ctest.log",
+            "e3d7cb0ad84ab67736d5cbb98073e0bac98297f78b6c8c86b9ff00f6db621309"
+          ],
+          "17872533955": [
+            "ctest.log",
+            "0702875744dfd847741a158e4eb00f242f8aace6cbb53236c46c18aaad0e340c"
+          ],
+          "18113308335": [
+            "native.txt",
+            "7a51a587e1a9586e4ae074c738ed1be28c03969d6b1d2aca6457e9987d0a3111"
+          ],
+          "18113747032": [
+            "native.txt",
+            "74aab0b29f18f9283894f3883a1b094746d4a31966ae7beb37f2792e3d3f193e"
+          ]
+        },
+        "limits": "Count the 17 native logs and two maintenance logs once each. Only nine of the 17 carry sanitizer flags. Preserve recorded build differences, the maintenance workflow outcomes and their subsequent verification. Matching tests do not imply matching production binaries.",
+        "listener": {
+          "test": "transport_test.c",
+          "lines": [
+            785,
+            805,
+            875,
+            930,
+            995,
+            996
+          ],
+          "properties": [
+            "QSTP-AT-09",
+            "QSTP-AT-11",
+            "QSTP-AT-12"
+          ],
+          "result": "Pause and resume precede one binary exchange and eight sequential reconnects. The test waits for disconnects between successful clients. After teardown and a fresh listener the incomplete-payload close is reported as 01.04.006 within the 01.04.007 lifecycle. No third observation or concurrent workload follows."
+        },
+        "credential_file": {
+          "test": "provisioning_test.c",
+          "lines": [
+            256,
+            295,
+            449,
+            467
+          ],
+          "properties": [
+            "QSTP-AT-03",
+            "QSTP-AT-13"
+          ],
+          "result": "02.01.020 requires eight fixture writes to have succeeded. It compares two reads of exactly the server certificate size across refused issuance. Setup writes add no verdicts. The check does not establish persistent version rollback, crash durability or external signing."
+        }
+      },
+      "diagnostics": {
+        "scope": "QSC compiler messages in the retained build.log and build.txt members, including evidence/build.log. Each occurrence is one logged warning line. Analysis reports and workflow annotations use separate counts.",
+        "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+        "socketbase_read": {
+          "line": 2507,
+          "original_artifacts": [
+            17824323210,
+            17825160715,
+            17866072537,
+            17867556589,
+            17867571536,
+            17868051072,
+            17868065863,
+            17871829966,
+            17872493194,
+            17872533955,
+            17872729569,
+            17872787349,
+            17872811890,
+            17872821841,
+            17873137442
+          ],
+          "subsequent_artifacts": [
+            18117221381,
+            18209537452,
+            18209740221,
+            18210760232
+          ],
+          "occurrences": 19,
+          "decision": "Same source location and warning class in 15 original jobs and four later builds. Carry as one upstream diagnostic family. No repair or waiver inferred."
+        },
+        "profile_definitions": {
+          "warnings": 32,
+          "by_selector": {
+            "QSC_MCELIECE_S5N6688T128": {
+              "archives": [
+                17871829966,
+                17872729569
+              ],
+              "wrappers": [
+                "mceliece_6688128.c:14",
+                "mceliece_6688128f.c:14",
+                "mceliece_6688128pc.c:14",
+                "mceliece_6688128pcf.c:14"
+              ]
+            },
+            "QSC_MCELIECE_S7N8192T128": {
+              "archives": [
+                17872493194,
+                17872811890
+              ],
+              "wrappers": [
+                "mceliece_8192128.c:14",
+                "mceliece_8192128f.c:14",
+                "mceliece_8192128pc.c:14",
+                "mceliece_8192128pcf.c:14"
+              ]
+            },
+            "QSC_MCELIECE_S3N4608T96": {
+              "archives": [
+                17872533955,
+                17872821841
+              ],
+              "wrappers": [
+                "mceliece_460896.c:14",
+                "mceliece_460896f.c:15",
+                "mceliece_460896pc.c:10",
+                "mceliece_460896pcf.c:14"
+              ]
+            },
+            "QSC_MCELIECE_S6N6960T119": {
+              "archives": [
+                17872787349,
+                17873137442
+              ],
+              "wrappers": [
+                "mceliece_6960119.c:14",
+                "mceliece_6960119f.c:14",
+                "mceliece_6960119pc.c:14",
+                "mceliece_6960119pcf.c:14"
+              ]
+            }
+          },
+          "decision": "Each of the eight recorded builds supplied the named selector via -D. The four pinned wrappers in each build also define the same name at the logged lines. Attribute the reports to build flag and local definition overlap. This checks attribution only. No equivalence of macro replacement text or blanket warning suppression."
+        },
+        "codeql": {
+          "platform_record": "Results/platform.json",
+          "run_ids": [
+            51724616880,
+            52048632223
+          ],
+          "uploads": 6,
+          "product_result_count": null,
+          "reviewed_disposition": null,
+          "decision": "The public checks contain run status and infrastructure annotations. Neither a zero-result determination nor a reviewed product disposition was available."
+        }
+      },
+      "challenge": "The signer observations are offline. In particular, a mismatch against another root is not a transport replay test. A resumed listener accepts connections. It restores no prior traffic state in this record. Deployment-managed credential replacement and storage remain distinct from native write checks. No risk decision or new acceptance follows.",
+      "github_recovery": {
+        "repository": "QRCS-CORP/QSTP",
+        "branch_heads": {
+          "assurance/pa02-ownership-ceea5d6": "2e178c4320a21145ca9b6497682b3cb1161624f5",
+          "assurance/qstp-pa02-contracts-3f1f2cb": "61837e7e3baad1779aaa707c1323693a1bd6ae9d",
+          "assurance/qstp-pa02-formal-af8b9c5": "d3304d817cb0a9520df510746800ae174518f347",
+          "main": "c26f187836b87be9b0af2868123ff0626f294f9d",
+          "pa02-isolated-preflight-20261228": "7c5b67a6deaa8c763cb3d894ab96b8c44c54050d",
+          "pa02-native-maintenance-20261228": "e6eea20ccdb7d870b30fa7998c10fa5d0cd1695b"
+        },
+        "runs_listed": 76,
+        "codeql_runs_listed": 41,
+        "release_entries": 6,
+        "release_assets": 0,
+        "actions_archives": 27,
+        "archive_runs": 11,
+        "size_and_sha256_matches": 27,
+        "codeql_archives_in_requested_runs": 0,
+        "public_record": "Results/platform.json",
+        "decision": "All 27 available artifacts match the retained publication. Neither selected CodeQL run lists an Actions artifact. All six job logs confirm SARIF export and upload. Public branch records, run inventory and release assets yielded no additional QSTP SR-12 assessment or product disposition. This inventory cannot adjudicate records stored separately by GitHub Code Scanning."
+      }
     }
   }
 }

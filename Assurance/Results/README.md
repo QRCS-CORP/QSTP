@@ -55,11 +55,18 @@ The 95% line and 90% branch targets remain unmet. This is one default-profile ob
 | qstp.c 2553, 2770 and 3297 | Three final cursor updates have no further consumer in the selected code. |
 | root.c 272 | The debug helper assigns its initial result again in each compile-time branch. |
 
-These locations describe the original revision. The [maintenance check](PA02/18115030134.zip) recorded zero remaining dead-store diagnostics in the four affected units after the source changes. QSC build logs also record 15 unused-result warning instances in `socketbase.c` and 32 repeated macro-definition warning instances across the McEliece configurations. Those counts describe repeated compiler output. Dependency disposition stays with QSC.
+These locations describe the original revision. The [maintenance check](PA02/18115030134.zip) recorded zero remaining dead-store diagnostics in the four affected units after the source changes. The [build log reconciliation](../campaign.json) groups the QSC compiler messages by location and selector.
+
+| Observation | Verified attribution |
+|---|---|
+| Unused result at `socketbase.c` line 2507 | Fifteen original logs and four later builds record the same location. The four later observations came from preflight, the process pair and the two ownership builds. The dependency disposition stays with QSC. |
+| McEliece selector redefinition | Each of eight builds supplied its selector on the command line. Four pinned wrappers per build defined that name locally. This accounts for all 32 messages across 16 distinct files. The build records establish the repeated name only. |
 
 ## Platform records
 
-The [platform log excerpts](platform.json) identify each job, dependency checkout and terminal result. [Build 51724616902](https://github.com/QRCS-CORP/QSTP/actions/runs/51724616902) passed the native CTest target on Linux, Windows and macOS. The [December 25 CodeQL run](https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880) and [December 27 scheduled run](https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223) each uploaded three analyses. Upload success establishes execution only. The [per-job records](platform.json) reconcile all ten workflow annotations against the two run summaries and the six job logs. All six CodeQL 2.27.7 jobs used full databases after the overlay option was unavailable. The two Windows notices concern the action runtime. The two macOS notices concern possible queue delays on arm64 runners. These are infrastructure observations. Reviewed product findings dispositions are still outstanding.
+The [platform log excerpts](platform.json) identify each job, dependency checkout and terminal result. [Build 51724616902](https://github.com/QRCS-CORP/QSTP/actions/runs/51724616902) passed the native CTest target on Linux, Windows and macOS. The [December 25 CodeQL run](https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880) and [December 27 scheduled run](https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223) each uploaded three analyses. Upload success establishes execution only. The [per-job records](platform.json) reconcile all ten workflow annotations against the two run summaries and the six job logs. All six CodeQL 2.27.7 jobs used full databases after the overlay option was unavailable. The two Windows notices concern the action runtime. The two macOS notices concern possible queue delays on arm64 runners. These are infrastructure observations. Each job log records a SARIF export followed by a successful upload. Neither run lists a downloadable Actions artifact. The separate GitHub Code Scanning review remains unverified. Product result counts are unknown.
+
+On 30 December the public repository listed 76 workflow runs, including 41 CodeQL runs. The review matched the byte length and SHA-256 of all 27 available Actions archives from 11 runs to the published copies. The [register](../campaign.json) identifies the six branch heads checked. None of the available archives supplied a matching SR-12 product assessment.
 
 ## Historical evidence
 
@@ -84,6 +91,17 @@ The [historical register](historical.json) separates two Linux x64 cohorts. R02 
 Each signer log contains the same 48 native cases and 33 additional checks. The original plan assigns five shared checks once and 28 checks to each signer. That accounts for all **61 selected pairs**. Counting the two logs independently would count the five shared cases twice. R03 records suite outcomes without a separate process exit code.
 
 All seven test files match the current tests byte for byte. The [source comparison](../SourceReview.md#historical-functional-correspondence) limits reuse across the changed implementation and dependency. These records contribute no new hosted executions or coverage. The two fixture families use different external signatures with the same native protocol.
+
+### Listener and file evidence
+
+The [register](../campaign.json) identifies the log member and SHA-256 for 17 original and two maintenance invocations. Each contains one PASS for 01.04.006, 01.04.007 and 02.01.020. The two test files match across all six run revisions. Of the 17 original invocations, seven used address and undefined behavior sanitizers, one used thread instrumentation and one used undefined behavior and bounds instrumentation. All 19 logs explicitly skipped both offline PKI groups.
+
+| Recorded outcome | Scope |
+|---|---|
+| [01.04.006 and 01.04.007](../../Source/Tests/transport_test.c#L875-L931) | The listener paused and resumed. One binary exchange and eight sequential reconnects completed. After teardown, the test started a fresh listener and recorded the incomplete-payload close as 01.04.006 within the larger lifecycle. The two named results share that execution. No concurrent service or session restoration claim follows. |
+| [02.01.020](../../Source/Tests/provisioning_test.c#L256-L296) | Eight successful fixture writes were prerequisites. The check compared two certificate-sized reads across refused issuance. The writes add no individual verdicts. Persistent rollback and crash recovery remain unverified. |
+
+The [signer mapping](../SourceReview.md#signer-results-by-property) covers separate historical file outcomes. The [operating boundary](../../README.md) assigns credential replacement and storage to the operator. The native file comparisons give no assurance about deployment storage policy.
 
 ## Formal analysis
 

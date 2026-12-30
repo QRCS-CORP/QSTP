@@ -104,6 +104,7 @@
         ],
         "log_excerpt": [
           "2026-12-25T04:28:56.8953140Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+          "2026-12-25T04:36:44.2382340Z Exported results to SARIF (155ms).",
           "2026-12-25T04:36:45.2941480Z Successfully uploaded results"
         ],
         "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880/job/159899184720",
@@ -139,6 +140,7 @@
         ],
         "log_excerpt": [
           "2026-12-25T04:29:00.1582535Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+          "2026-12-25T04:33:14.0709796Z Exported results to SARIF (325ms).",
           "2026-12-25T04:33:15.0963222Z Successfully uploaded results"
         ],
         "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880/job/159899185051",
@@ -173,6 +175,7 @@
         ],
         "log_excerpt": [
           "2026-12-25T04:29:08.2259438Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+          "2026-12-25T04:32:08.6017302Z Exported results to SARIF (223ms).",
           "2026-12-25T04:32:09.3359753Z Successfully uploaded results"
         ],
         "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880/job/159899185101",
@@ -187,7 +190,12 @@
           "macos_capacity_notice": false
         }
       }
-    ]
+    ],
+    "artifact_review": {
+      "date": "2026-12-30",
+      "actions_artifacts": 0,
+      "scope": "Export and upload confirmed. The separate code scanning review record was unavailable from the public checks and Actions archives. The product result count is unknown."
+    }
   },
   {
     "run_id": 52048632223,
@@ -218,6 +226,7 @@
         ],
         "log_excerpt": [
           "2026-12-27T03:09:03.5515917Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+          "2026-12-27T03:12:12.9510381Z Exported results to SARIF (143ms).",
           "2026-12-27T03:12:13.7417294Z Successfully uploaded results"
         ],
         "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223/job/160934120001",
@@ -252,6 +261,7 @@
         ],
         "log_excerpt": [
           "2026-12-27T03:09:00.1814524Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+          "2026-12-27T03:12:59.0539219Z Exported results to SARIF (222ms).",
           "2026-12-27T03:12:59.6498708Z Successfully uploaded results"
         ],
         "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223/job/160934120230",
@@ -286,6 +296,7 @@
         ],
         "log_excerpt": [
           "2026-12-27T03:14:01.2616760Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+          "2026-12-27T03:23:01.1029780Z Exported results to SARIF (196ms).",
           "2026-12-27T03:23:01.9331960Z Successfully uploaded results"
         ],
         "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223/job/160934120276",
@@ -300,6 +311,11 @@
           "macos_capacity_notice": true
         }
       }
-    ]
+    ],
+    "artifact_review": {
+      "date": "2026-12-30",
+      "actions_artifacts": 0,
+      "scope": "Export and upload confirmed. The separate code scanning review record was unavailable from the public checks and Actions archives. The product result count is unknown."
+    }
   }
 ]

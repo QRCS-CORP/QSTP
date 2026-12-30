@@ -1,6 +1,6 @@
 # QSTP implementation assurance
 
-**Public native implementation · 29 December 2026 · Verified results published · Full qualification open**
+**Public native implementation · 30 December 2026 · Verified results published · Full qualification open**
 
 The public QSTP harness originally passed its selected native suites in **17 of 17 invocations across seven profile labels**. The five assurance runs produced 18 original GitHub Actions archives, including a separate Clang analysis. All 18 match the GitHub artifact sizes and SHA-256 digests and passed ZIP integrity checks. The [results](Results/README.md) link those archives and distinguish native tests, static analysis and earlier platform qualification.
 
@@ -34,7 +34,7 @@ The [technical specification](https://qrcscorp.ca/documents/specification/qstp_s
 | Discipline | Verified observation | Acceptance boundary |
 |---|---|---|
 | Native behavior | The original 58 distinct checks produced 826 passing instances. The maintenance run repeated 48 distinct checks across two platforms. Ten cases cover selected injected faults. | The hosted builds skipped offline PKI. Two [earlier fixture logs](Results/README.md#public-fixture-results) add 33 historical case IDs. The public smoke target substitutes the test logger. |
-| Instrumentation | The original sanitizer suites, process pair and two ownership jobs retain separate results. The production logger has a four-owner TSan observation. | Four McEliece sanitizer builds used longer deadlines in disposable copies. Scope follows the logged configuration. |
+| Instrumentation | All nine [instrumented native builds](Results/README.md#listener-and-file-evidence) recorded the selected listener and file checks. The process pair and ownership jobs retain separate results. The production logger has a four-owner TSan observation. | Four McEliece sanitizer builds used longer deadlines in disposable copies. Scope follows the logged configuration. |
 | Coverage | The original seven-unit capture reached 60.0% lines and 37.9% branches. Three separate eight-unit observations include the production logger. See the [four measurements](Results/README.md#coverage-decisions). | Targets of 95% of lines and 90% of branches remain unmet. No alternative threshold or exclusion was applied. |
 | Static analysis | Clang completed seven units with 15 dead-store warnings. Two three-platform CodeQL runs uploaded results. | The maintenance check found no remaining dead stores in the four affected units. CodeQL findings still require disposition. |
 | Platforms | One native smoke target passed on each of Linux, macOS and Windows. | Separate public processes exchanged authenticated data on Linux x86-64 using the same profile 03 implementation. |
@@ -60,7 +60,7 @@ Six scoped decisions cover the design review, dependency reliance, formal object
 | Gate | Evidence still needed |
 |---|---|
 | Source | Broader security signoff for the reviewed source and affected configurations, including SR-12. |
-| Diagnostics | Reviewed product dispositions for the two CodeQL runs. All ten workflow annotations have been reconciled. |
+| Diagnostics | Reviewed product dispositions for the two CodeQL runs. All ten workflow annotations have been reconciled. [Six SARIF exports](Results/README.md#platform-records) are confirmed. Product result counts remain unknown. |
 | Records | Remaining runtime ordering, replay, output handling and restart decisions. |
 | Lifecycle | Live worker concurrency, interrupted updates, recovery and persistent credential policy. |
 | Instrumentation | Applicable offline PKI and remaining lifecycle evidence at the claimed configurations. |

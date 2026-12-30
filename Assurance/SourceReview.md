@@ -1,6 +1,6 @@
 # QSTP native source and design review
 
-**Review date** 29 December 2026 · [Original comparison](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8/Source/QSTP) · [File and function inventory](source-inventory.json)
+**Review date** 30 December 2026 · [Original comparison](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8/Source/QSTP) · [File and function inventory](source-inventory.json)
 
 The [maintenance source](https://github.com/QRCS-CORP/QSTP/tree/8c5b8f22575f11c081829a22d08b344fec7ddaba/Source/QSTP) changes ten of the 20 C and header files. The original comparison matched the December 11 implementation. See [maintenance verification](#maintenance-verification) for the current inputs. The comparison uses the public Git history, the CMake compilation list and the archived workflow inputs. Build flags and resulting binaries require separate comparison.
 
@@ -41,7 +41,7 @@ The ten documentation dispositions are retained with the function groups. For ca
 
 The [register](campaign.json) links eight existing review groups covering 30 definition names. The primary files are `qstp.c`, `kex.c` and `pki.c`. Their linked contracts also reference `client.c`, `server.c`, `logger.c`, `qstp.h` and `transport.h`. The group index supplies traceability and leaves the original review intact.
 
-**SR-12 remains applicable and blocked.** The retained evidence contains no accepted timing dataset or optimized-image assessment for this product configuration. The [shared controls](dependencies.json) have a different subject. The [updated upstream register](https://github.com/QRCS-CORP/DKTP/blob/f3d4d4573af8e7f6cb5826ebb4da6e0a935481ae/Assurance/campaign.json) still leaves the selected H-09 backend unidentified. The new job durations and instrumented image digests identify executions only. No security signatory, risk exception or alternative method was recorded.
+**SR-12 remains applicable and blocked.** The retained evidence contains no accepted timing dataset or optimized-image assessment for this product configuration. The [shared controls](dependencies.json) have a different subject. The [updated upstream register](https://github.com/QRCS-CORP/DKTP/blob/681dff458cad0b3ed661cdececc0341de95d8ccc/Assurance/campaign.json) still leaves the selected H-09 backend unidentified. Job durations and instrumented image digests identify executions only. No security signatory, risk exception or alternative method was recorded.
 
 ## Historical functional correspondence
 
@@ -54,6 +54,21 @@ The [R03 public logs and reconstructed baseline](Results/historical.json) suppor
 | 02.02.027–029 | The transmit checks rejected oversized input, an invalid cipher state and sequence wrap. Each checked the counter after rejection. | Receive exhaustion, restart and cross-session behavior remain open. |
 
 The [historical record](Results/historical.json) now maps each of the other 28 checks to both original signer logs. Eleven normalized comparisons cover the QSTP adapter, X.509 callers and the selected ML-DSA-87 and SLH-DSA-SHAKE-256f interfaces and templates. Two original include files are bound by their archive digest. The original compile trace for those includes is unavailable. Reuse is limited to the observed function and signer family. No current binary or fixture identity is inferred. The earlier [engineering closure](EngineeringReview.md) covered distribution and documentation.
+
+### Signer results by property
+
+The [campaign register](campaign.json) assigns each of the 28 signer-specific cases to one primary property. Both original signer logs contain each case. The table gives the final three digits of each case ID. The five shared cases above count once across the two logs.
+
+| Property | 02.01 | 02.02 | Evidence for each signer |
+|---|---|---|---|
+| AT-13 | 021–023 | | File request equality, proof attachment and no file after refused attachment |
+| DR-06 | | 002, 013, 015–017, 021 | Certificate path and configured authorization policy |
+| SR-01 | | 003, 004, 007–009, 020, 024, 025 | Proof format, input lengths and output capacity |
+| AT-06 | | 005, 011, 012, 014 | Signer identity, root binding and permitted role |
+| AT-03 | | 006, 010, 026 | Signature and key correspondence |
+| SR-06 | | 018, 019, 022, 023 | Provider invocation and software signing results |
+
+The 56 signer-specific observations cover offline credentials. A check against a different root supplies no live transport replay evidence. The [native file checks](Results/README.md#listener-and-file-evidence) have separate execution records.
 
 ## Dependency decision
 
