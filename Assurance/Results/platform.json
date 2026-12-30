@@ -106,7 +106,17 @@
           "2026-12-25T04:28:56.8953140Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
           "2026-12-25T04:36:45.2941480Z Successfully uploaded results"
         ],
-        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880/job/159899184720"
+        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880/job/159899184720",
+        "execution_review": {
+          "tool": "CodeQL CLI 2.27.7",
+          "upload": "2026-12-25T04:36:45.2941480Z Successfully uploaded results",
+          "annotation_count": 2,
+          "full_database_fallback": true,
+          "node_runtime_notice": false,
+          "scope": "The full database fallback completed. Check annotations are workflow metadata, not a count of product findings.",
+          "reviewed_findings_record": null,
+          "macos_capacity_notice": true
+        }
       },
       {
         "job_id": 159899185051,
@@ -131,7 +141,17 @@
           "2026-12-25T04:29:00.1582535Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
           "2026-12-25T04:33:15.0963222Z Successfully uploaded results"
         ],
-        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880/job/159899185051"
+        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880/job/159899185051",
+        "execution_review": {
+          "tool": "CodeQL CLI 2.27.7",
+          "upload": "2026-12-25T04:33:15.0963222Z Successfully uploaded results",
+          "annotation_count": 2,
+          "full_database_fallback": true,
+          "node_runtime_notice": true,
+          "scope": "The full database fallback completed. Check annotations are workflow metadata, not a count of product findings.",
+          "reviewed_findings_record": null,
+          "macos_capacity_notice": false
+        }
       },
       {
         "job_id": 159899185101,
@@ -155,7 +175,17 @@
           "2026-12-25T04:29:08.2259438Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
           "2026-12-25T04:32:09.3359753Z Successfully uploaded results"
         ],
-        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880/job/159899185101"
+        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880/job/159899185101",
+        "execution_review": {
+          "tool": "CodeQL CLI 2.27.7",
+          "upload": "2026-12-25T04:32:09.3359753Z Successfully uploaded results",
+          "annotation_count": 1,
+          "full_database_fallback": true,
+          "node_runtime_notice": false,
+          "scope": "The full database fallback completed. Check annotations are workflow metadata, not a count of product findings.",
+          "reviewed_findings_record": null,
+          "macos_capacity_notice": false
+        }
       }
     ]
   },
@@ -190,7 +220,17 @@
           "2026-12-27T03:09:03.5515917Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
           "2026-12-27T03:12:13.7417294Z Successfully uploaded results"
         ],
-        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223/job/160934120001"
+        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223/job/160934120001",
+        "execution_review": {
+          "tool": "CodeQL CLI 2.27.7",
+          "upload": "2026-12-27T03:12:13.7417294Z Successfully uploaded results",
+          "annotation_count": 2,
+          "full_database_fallback": true,
+          "node_runtime_notice": true,
+          "scope": "The full database fallback completed. Check annotations are workflow metadata, not a count of product findings.",
+          "reviewed_findings_record": null,
+          "macos_capacity_notice": false
+        }
       },
       {
         "job_id": 160934120230,
@@ -214,7 +254,17 @@
           "2026-12-27T03:09:00.1814524Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
           "2026-12-27T03:12:59.6498708Z Successfully uploaded results"
         ],
-        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223/job/160934120230"
+        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223/job/160934120230",
+        "execution_review": {
+          "tool": "CodeQL CLI 2.27.7",
+          "upload": "2026-12-27T03:12:59.6498708Z Successfully uploaded results",
+          "annotation_count": 1,
+          "full_database_fallback": true,
+          "node_runtime_notice": false,
+          "scope": "The full database fallback completed. Check annotations are workflow metadata, not a count of product findings.",
+          "reviewed_findings_record": null,
+          "macos_capacity_notice": false
+        }
       },
       {
         "job_id": 160934120276,
@@ -238,7 +288,17 @@
           "2026-12-27T03:14:01.2616760Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
           "2026-12-27T03:23:01.9331960Z Successfully uploaded results"
         ],
-        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223/job/160934120276"
+        "url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223/job/160934120276",
+        "execution_review": {
+          "tool": "CodeQL CLI 2.27.7",
+          "upload": "2026-12-27T03:23:01.9331960Z Successfully uploaded results",
+          "annotation_count": 2,
+          "full_database_fallback": true,
+          "node_runtime_notice": false,
+          "scope": "The full database fallback completed. Check annotations are workflow metadata, not a count of product findings.",
+          "reviewed_findings_record": null,
+          "macos_capacity_notice": true
+        }
       }
     ]
   }

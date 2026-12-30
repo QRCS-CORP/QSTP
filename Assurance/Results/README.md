@@ -59,7 +59,7 @@ These locations describe the original revision. The [maintenance check](PA02/181
 
 ## Platform records
 
-The [platform log excerpts](platform.json) identify each job, dependency checkout and terminal result. [Build 51724616902](https://github.com/QRCS-CORP/QSTP/actions/runs/51724616902) passed the native CTest target on Linux, Windows and macOS. The [December 25 CodeQL run](https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880) and [December 27 scheduled run](https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223) each uploaded three analyses. Upload success establishes execution only. A reviewed findings disposition is outstanding.
+The [platform log excerpts](platform.json) identify each job, dependency checkout and terminal result. [Build 51724616902](https://github.com/QRCS-CORP/QSTP/actions/runs/51724616902) passed the native CTest target on Linux, Windows and macOS. The [December 25 CodeQL run](https://github.com/QRCS-CORP/QSTP/actions/runs/51724616880) and [December 27 scheduled run](https://github.com/QRCS-CORP/QSTP/actions/runs/52048632223) each uploaded three analyses. Upload success establishes execution only. The [per-job records](platform.json) reconcile all ten workflow annotations against the two run summaries and the six job logs. All six CodeQL 2.27.7 jobs used full databases after the overlay option was unavailable. The two Windows notices concern the action runtime. The two macOS notices concern possible queue delays on arm64 runners. These are infrastructure observations. Reviewed product findings dispositions are still outstanding.
 
 ## Historical evidence
 
@@ -121,8 +121,40 @@ The [adapter](../Tests/Contracts/QSTP_Ordinal.c) includes the unmodified bodies 
 
 These counters measure only the isolated exchange. The earlier LCOV observation used a different build, revision and source set. Neither observation reaches both targets. No counters were combined. The image digest identifies a debug build with instrumentation. Its duration provides no product timing evidence.
 
+## Resource ownership
+
+[Run 52676681882](https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882) completed both public jobs on their first attempts. The [predeclared observations](https://github.com/QRCS-CORP/QSTP/blob/2e178c4320a21145ca9b6497682b3cb1161624f5/Assurance/campaign.json) and [workflow](https://github.com/QRCS-CORP/QSTP/blob/2e178c4320a21145ca9b6497682b3cb1161624f5/.github/workflows/pa02-ownership.yml) use the same native tree and QSC revision as the process pair. Each job compiled 181 QSC units, eight production units and one driver with GCC 13.3.0 on Ubuntu 24.04 x86-64. The [register](../campaign.json) retains executable digests and separate coverage counts. GitHub sizes, ZIP integrity, SHA-256 and all 35 member digests matched.
+
+| Job and retained evidence | Observation | Limit |
+|---|---|---|
+| [Pool](https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882/job/163020585288) · [18209537452.zip](PA02/18209537452.zip) | Five passes with ASan, UBSan and leak detection. No sanitizer report. | Four test-only link substitutions select resource outcomes. The TCP peers send no application data. |
+| [Shared logger](https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882/job/163020585038) · [18210760232.zip](PA02/18210760232.zip) | Four owners held overlapping production file references. Each marker appeared once. All four slots became available and the logger deactivated. TSan reported no diagnostic. | One process with four joined workers and no live traffic. |
+
+### Failure ledger
+
+| Contract | State and cleanup observed |
+|---|---|
+| OWN-01A, OWN-01B, OWN-01C | Unavailable mutex, state storage and reservation map each left the pool unpublished. A subsequent full initialization succeeded. |
+| OWN-02 | All 100 slots were reserved. A further reservation returned no slot. One interior slot was released and reacquired with zero counters and no socket. Disposal released the pool. |
+| OWN-03 | One receiver allocation and one worker launch were declined. Each admitted peer received one corresponding terminal callback before slot release. Policy refusal added no callback. The three local peers observed EOF and the listener relinquished the pool. |
+| 01.04.002–007 | The [retained transport cases](../SourceReview.md#maintenance-verification) check empty published payloads on failed reads, no partial callback at close, join, teardown and a fresh listener. The earlier zero-progress cancellation remains in the process-pair record. |
+| 01.03.020–029 | The [original ten failures](Hosted/17866072537.zip) comprise six checks for cleared outputs, one for prior-file preservation and three for status propagation. |
+
+These results support scoped fault handling. The 100 reservations measure a fixed in-memory pool. They give no estimate of concurrent service throughput. A listener restart starts new connections and supplies no evidence of durable session restoration. The original fault, listener and endpoint cases were reused by reference.
+
+### Coverage decisions
+
+| Independent capture | Lines | Branches taken | Functions | Additional lines and branches needed at fixed denominators |
+|---|---:|---:|---:|---:|
+| Original LCOV | 2,043/3,406 | 1,083/2,858 | 135/205 | 1,193 and 1,490 |
+| Process pair | 995/3,569 | 381/3,004 | 67/220 | 2,396 and 2,323 |
+| Pool | 362/3,569 | 168/3,004 | 32/220 | 3,029 and 2,536 |
+| Shared logger | 202/3,526 | 75/2,940 | 20/220 | 3,148 and 2,571 |
+
+The pool job measured 121/121 lines, 71/106 branches and 11/11 functions in `connections.c`. The shared job measured 84/135 lines, 31/82 branches and 9/15 functions in `logger.c`. The table keeps the source, linkage and instrumentation differences visible. Even matching denominators do not establish equivalent builds. No counts were combined or excluded. The shortfalls apply only to the recorded denominators.
+
 ## Verification
 
 From the repository root with Git line endings preserved, run `sha256sum -c Assurance/SHA256SUMS.txt`. The manifest excludes itself. For an individual job, match the recorded artifact ID, archive length and digest, then inspect its environment and test or analyzer output. The three nonverbose native jobs retain the named results in `build/Testing/Temporary/LastTest.log`. The remaining native jobs use `ctest.log` or `native.log`. Original GitHub expiry dates apply only to the hosted copies. The repository retains all 18 original archives.
 
-For the two contract archives, use `python3 -B Assurance/Tests/Contracts/verify.py` from the repository root with Python 3.9 or later. The reader checks archive identity, all 27 member hashes, input hashes, proof results, endpoint correspondence and coverage totals. It reads saved files only. The campaign register records the original GitHub conclusions and the separate evidence decisions. All 25 ZIP archives remain under `Assurance/Results`.
+For the two contract archives, use `python3 -B Assurance/Tests/Contracts/verify.py` from the repository root with Python 3.9 or later. The reader checks archive identity, all 27 member hashes, input hashes, proof results, endpoint correspondence and coverage totals. It reads saved files only. The campaign register records the original GitHub conclusions and the separate evidence decisions. For the two ownership archives, check the GitHub size and SHA-256 recorded in `acceptance_review.ownership_review.jobs`, then verify the member manifest in each archive. Compare `outcome.log` against the named cases and `markers.log` against the four expected owners. All 27 ZIP archives remain under `Assurance/Results`.

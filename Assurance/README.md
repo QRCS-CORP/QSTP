@@ -13,6 +13,7 @@ The [public native directory](../Source/QSTP/) contains **eight C files and twel
 | [File and function review](source-inventory.json) | Original inventory and 57 current functional review groups across all 20 production files |
 | [Key exchange](Formal/QSTP_KEX.spthy) · [Channel state](Formal/QSTP_State.smt2) · [Proof archive](Results/PA02/18205943966.zip) | [Public proof results](Results/README.md#formal-analysis) and the limits of each model |
 | [Receive and endpoint results](Results/README.md#receive-and-endpoint-contracts) · [Archive reader](Tests/Contracts/verify.py) | Seven checked receive assertions and six matched application records across two live connections |
+| [Resource ownership results](Results/README.md#resource-ownership) | Three pool setup failures, reservation capacity, worker creation and four concurrent file logger owners |
 | [Test inventory](Tests/README.md) | Case IDs, suite selection, fixture requirements and workflow sources |
 | [Hosted results](Results/README.md) · [Execution register](Results/hosted.json) | Platform, profile, flags, job IDs, counts, coverage, diagnostics and archive paths |
 | [Dependency mapping](dependencies.json) | Pinned QSC inputs, upstream component revisions and shared hosted capabilities |
@@ -33,8 +34,8 @@ The [technical specification](https://qrcscorp.ca/documents/specification/qstp_s
 | Discipline | Verified observation | Acceptance boundary |
 |---|---|---|
 | Native behavior | The original 58 distinct checks produced 826 passing instances. The maintenance run repeated 48 distinct checks across two platforms. Ten cases cover selected injected faults. | The hosted builds skipped offline PKI. Two [earlier fixture logs](Results/README.md#public-fixture-results) add 33 historical case IDs. The public smoke target substitutes the test logger. |
-| Instrumentation | Seven ASan/UBSan profiles with leak detection and one TSan invocation completed their selected suites. | Four McEliece sanitizer builds used longer deadlines in disposable copies. Scope follows the logged configuration. |
-| Coverage | The original seven-unit capture reached 60.0% lines and 37.9% branches. A separate eight-unit observation includes the production logger. See the [counts](Results/README.md#receive-and-endpoint-contracts). | Targets of 95% of lines and 90% of branches remain unmet. No alternative threshold or exclusion was applied. |
+| Instrumentation | The original sanitizer suites, process pair and two ownership jobs retain separate results. The production logger has a four-owner TSan observation. | Four McEliece sanitizer builds used longer deadlines in disposable copies. Scope follows the logged configuration. |
+| Coverage | The original seven-unit capture reached 60.0% lines and 37.9% branches. Three separate eight-unit observations include the production logger. See the [four measurements](Results/README.md#coverage-decisions). | Targets of 95% of lines and 90% of branches remain unmet. No alternative threshold or exclusion was applied. |
 | Static analysis | Clang completed seven units with 15 dead-store warnings. Two three-platform CodeQL runs uploaded results. | The maintenance check found no remaining dead stores in the four affected units. CodeQL findings still require disposition. |
 | Platforms | One native smoke target passed on each of Linux, macOS and Windows. | Separate public processes exchanged authenticated data on Linux x86-64 using the same profile 03 implementation. |
 | Dependency evidence | Fifteen named QSC subjects were compared with their component source revisions. | Selected files match for 13 subjects. Profile 03 has [scoped ML-KEM-1024 functional evidence](SourceReview.md#dependency-decision). ML-DSA retains scalar source correspondence. McEliece has integration evidence only. |
@@ -50,9 +51,22 @@ The [profile inventory](SourceReview.md#profile-inventory) identifies three stan
 
 The [engineering dispositions](SourceReview.md#findings-and-disposition) record the compatibility decision for ID 0x04 and the corrected [exchange](../README.md#key-exchange) and [build instructions](../README.md#compilation).
 
-The scoped decisions cover the design review, dependency reliance, formal objectives, bounded receive checks and process interoperability. [Run 52673744393](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393) ended in failure because the proof report reader expected a different case for the final status. The original report verifies all seven assertions. The endpoint job passed.
+Six scoped decisions cover the design review, dependency reliance, formal objectives, bounded receive checks, process interoperability and fault handling. [Run 52673744393](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393) ended in failure because the proof report reader expected a different case for the final status. The original report verifies all seven assertions. The endpoint job passed.
 
-**Ten gates remain blocked.** Source security signoff, diagnostic disposition, record handling, lifecycle, fault handling, instrumentation, coverage, parser qualification, timing and optimized-binary evidence each have an outstanding criterion in the [register](campaign.json). The three frozen jobs address none of those gaps.
+[Public run 52676681882](https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882) passed all six new ownership cases on the first attempt. The [failure ledger](Results/README.md#resource-ownership) ties the new setup outcomes to the original transport and resource checks. Counts for the earlier suites remain unchanged.
+
+**Nine gates remain blocked.** The [register](campaign.json) retains the original closure criteria and limits of each decision. The three frozen jobs remain ineligible.
+
+| Gate | Evidence still needed |
+|---|---|
+| Source | Broader security signoff for the reviewed source and affected configurations, including SR-12. |
+| Diagnostics | Reviewed product dispositions for the two CodeQL runs. All ten workflow annotations have been reconciled. |
+| Records | Remaining runtime ordering, replay, output handling and restart decisions. |
+| Lifecycle | Live worker concurrency, interrupted updates, recovery and persistent credential policy. |
+| Instrumentation | Applicable offline PKI and remaining lifecycle evidence at the claimed configurations. |
+| Coverage | 95% line and 90% branch coverage under the stated feasibility criteria. No capture reaches either target. |
+| Parser qualification | Accepted protocol-specific campaign record or an authorized applicability determination. |
+| Timing and optimized binary | Two distinct SR-12 gates require accepted product evidence for the measured configuration. The shared binary control also lacks an identified solver backend. |
 
 The [historical log register](Results/historical.json) preserves the recovered AP08 and AP09 outcomes under their own baselines. The [verification procedure](Results/README.md#verification) checks the current publication without a new product run.
 

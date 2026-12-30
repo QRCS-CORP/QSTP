@@ -22,6 +22,12 @@ The reports count each three-part ID once per invocation, excluding 01.03.999, 0
 | AT-04 and AT-05 | [Source extraction](Contracts/extract.py) and [receive contracts](Contracts/QSTP_Ordinal.c) | One bounded check with three handshake and four ordinary data assertions. No packet execution. |
 | AT-07, AT-08, AT-15 and SR-04 | [Peer](Contracts/peer.c), [controller](Contracts/peers.py) and [isolated build](Contracts/CMakeLists.txt) | One native exchange with two processes. Six paired data records and six phase outcomes per process. No additional numbered suite IDs. |
 
+## Ownership observations
+
+The isolated [build](Ownership/CMakeLists.txt) uses the production logger in both jobs. The [single-owner driver](Ownership/ownership.c) covers OWN-01A through OWN-03. Only that target uses GNU link substitutions for the selected mutex, allocation and launch outcomes. The [shared driver](Ownership/staff.c) runs OWN-04 under TSan. Each worker owns a distinct reservation and a reference to the same temporary file. See [results and original archives](../Results/README.md#resource-ownership).
+
+The six case IDs are separate from the earlier numbered suites. The held selectors and earlier test sources remain unchanged.
+
 ## Reproduction inputs
 
 Use the recorded run revision, QSC pin and job flags from the [results](../Results/README.md). The five public workflow definitions cover [sanitizers and coverage](../../.github/workflows/assurance-native.yml), [thread instrumentation and Clang](../../.github/workflows/assurance-concurrency-analysis.yml), [fault and native regression](../../.github/workflows/assurance-fault-adversarial.yml), [classes 1 and 3](../../.github/workflows/assurance-native-profiles.yml) and [alternate McEliece profiles](../../.github/workflows/assurance-mldsa-mceliece.yml).

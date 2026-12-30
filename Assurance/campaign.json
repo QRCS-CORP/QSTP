@@ -16,7 +16,7 @@
     "PA-04": "not_started",
     "PA-05": "blocked"
   },
-  "stage_note": "The public endpoint exchange and bounded receive projections support five additional scoped property decisions. SR-12 remains pending. PA-02 remains blocked and PA-03 has not started.",
+  "stage_note": "One new public PA-02 run covered resource ownership. The allocation, worker launch and transport outcomes support scoped fault acceptance. SR-12 and nine gates remain open. PA-03 remains unstarted.",
   "review_method": "Internal functional review, hosted model analysis and public contract evidence with separate scope reviews and direct archive reconciliation. No independent certification, source security signature, risk waiver or release approval.",
   "register_references": {
     "SOURCE": "SourceReview.md",
@@ -34,7 +34,9 @@
     "PROOF": "Results/PA02/18205943966.zip",
     "PEERS": "Results/PA02/18209740221.zip",
     "ORDINAL": "Results/PA02/18208369663.zip",
-    "CONTRACT_READER": "Tests/Contracts/verify.py"
+    "CONTRACT_READER": "Tests/Contracts/verify.py",
+    "SHARED": "Results/PA02/18210760232.zip",
+    "POOL": "Results/PA02/18209537452.zip"
   },
   "design_inputs": {
     "DESIGN": {
@@ -243,11 +245,12 @@
         "SOURCE",
         "NATIVE",
         "DESIGN",
-        "FILES"
+        "FILES",
+        "POOL"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
-      "residual_gap": "Resource and service-level guarantees remain unqualified.",
+      "residual_gap": "Throughput and saturation under live service remain unqualified.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.7 and 7.5",
       "source_review_topic": "Listener and record processing",
@@ -265,7 +268,8 @@
       "contract_refs": [
         "framing",
         "capacity"
-      ]
+      ],
+      "scoped_observation": "The full reservation case and policy refusal bound the local resource observation."
     },
     {
       "property_id": "QSTP-TM-08",
@@ -281,7 +285,7 @@
       ],
       "reuse_decision": "inherited",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
-      "residual_gap": "Restart, recovery and persistent rollback policy remain outside the measured cases.",
+      "residual_gap": "The listener restarts with new connections. Restoration of live traffic state and persistent credential rollback remain unqualified.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "5.1, 5.9 and 6.8",
       "source_review_topic": "Provisioning, root policy and key update",
@@ -300,7 +304,8 @@
         "authorization",
         "record",
         "update"
-      ]
+      ],
+      "scoped_observation": "01.04.007 explicitly restarts the listener after a complete join and teardown."
     },
     {
       "property_id": "QSTP-TM-09",
@@ -725,11 +730,12 @@
         "SOURCE",
         "NATIVE",
         "DESIGN",
-        "FILES"
+        "FILES",
+        "POOL"
       ],
       "reuse_decision": "inherited",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
-      "residual_gap": "The captures do not establish a resource envelope.",
+      "residual_gap": "No service-level resource guarantee follows.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.7 and 7.5",
       "source_review_topic": "Listener",
@@ -744,7 +750,8 @@
       "contract_refs": [
         "capacity",
         "framing"
-      ]
+      ],
+      "scoped_observation": "The measured in-memory capacity agrees with the configured 100-slot limit."
     },
     {
       "property_id": "QSTP-SR-01",
@@ -924,11 +931,13 @@
         "SOURCE",
         "FILES",
         "DESIGN",
-        "NATIVE"
+        "NATIVE",
+        "POOL",
+        "SHARED"
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "The static ownership review identifies reference and final-release duties. No exhaustive runtime balance, cancellation or allocation ledger.",
+      "residual_gap": "No exhaustive lifetime or reference-count ledger across all session paths.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "7.7",
       "source_review_topic": "Ownership",
@@ -946,7 +955,7 @@
         "COVERAGE",
         "BOUNDED_EVIDENCE"
       ],
-      "scoped_observation": "The ID 03 capture records entries into attachment, reference management, detachment and disposal functions. The counts aggregate different objects and call sites.",
+      "scoped_observation": "The ID 03 capture records entries into attachment, reference management, detachment and disposal functions. The counts aggregate different objects and call sites. OWN-01A through 01C establish no publication of a partial pool. OWN-02 and OWN-04 cover release and reacquisition or complete owner retirement.",
       "counter_record": {
         "source": "#/residual_execution_manifest/coverage/function_observations",
         "member": "evidence/qstp.info",
@@ -993,7 +1002,15 @@
         "G48",
         "G49",
         "G53"
-      ]
+      ],
+      "ownership_checks": [
+        "OWN-01A",
+        "OWN-01B",
+        "OWN-01C",
+        "OWN-02",
+        "OWN-04"
+      ],
+      "ownership_reuse": "new_execution"
     },
     {
       "property_id": "QSTP-SR-04",
@@ -1006,11 +1023,12 @@
         "NATIVE",
         "DESIGN",
         "FILES",
-        "PEERS"
+        "PEERS",
+        "SHARED"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "No concurrent file logger, storage-failure, physical erasure or full lifecycle verdict.",
+      "residual_gap": "The evidence does not cover storage faults or physical erasure.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "7.6–7.7",
       "source_review_topic": "Logging and portability",
@@ -1067,7 +1085,11 @@
         "G52",
         "G53"
       ],
-      "scoped_observation": "Two separate production file loggers each recorded nested references, one marker and final deactivation."
+      "scoped_observation": "Two separate production file loggers each recorded nested references, one marker and final deactivation. OWN-04 adds four simultaneous production logger references and one distinct marker per owner.",
+      "ownership_checks": [
+        "OWN-04"
+      ],
+      "ownership_reuse": "new_execution"
     },
     {
       "property_id": "QSTP-SR-05",
@@ -1347,11 +1369,12 @@
         "NATIVE",
         "DESIGN",
         "FILES",
-        "PEERS"
+        "PEERS",
+        "POOL"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "Other cancellation, allocation and worker cleanup scenarios lack a complete disposition.",
+      "residual_gap": "No general cleanup proof for all in-flight work.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.9 and 7.7",
       "source_review_topic": "Listener and ownership",
@@ -1418,7 +1441,11 @@
         "G53",
         "G54"
       ],
-      "scoped_observation": "Local update cancellation and EOF on B left A usable."
+      "scoped_observation": "Local update cancellation and EOF on B left A usable. OWN-03 verifies one terminal callback for each of two failed starts, closure of all three peers and complete listener disposal.",
+      "ownership_checks": [
+        "OWN-03"
+      ],
+      "ownership_reuse": "new_execution"
     },
     {
       "property_id": "QSTP-SR-10",
@@ -1431,11 +1458,12 @@
         "SOURCE",
         "DESIGN",
         "FILES",
-        "PEERS"
+        "PEERS",
+        "SHARED"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "No production file logger TSan or parallel worker verdict.",
+      "residual_gap": "No general scheduler or live traffic stress verdict.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "7.4–7.5 and 7.7",
       "source_review_topic": "Listener, ownership and logging",
@@ -1486,7 +1514,11 @@
         "G39",
         "G46"
       ],
-      "scoped_observation": "The original TSan job used the substitute logger. The new production logger ran with one owner per process."
+      "scoped_observation": "The original TSan job used the substitute logger. The new production logger ran with one owner per process. OWN-04 adds a TSan observation with four overlapping logger references, simultaneous release eligibility and distinct reserved slots.",
+      "ownership_checks": [
+        "OWN-04"
+      ],
+      "ownership_reuse": "new_execution"
     },
     {
       "property_id": "QSTP-SR-11",
@@ -1503,7 +1535,7 @@
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "Other timeout, interrupted update and partial I/O cases remain scoped separately.",
+      "residual_gap": "No complete timeout, interruption or general release-on-error disposition.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.6–6.9",
       "source_review_topic": "Record processing and listener",
@@ -1551,7 +1583,7 @@
         "G31",
         "G37"
       ],
-      "scoped_observation": "Peer EOF was observed after a local zero-progress cancellation."
+      "scoped_observation": "Peer EOF was observed after a local zero-progress cancellation. The retained failed-frame cases check a null payload pointer and zero exposed length. The incomplete-response close observes no partial callback."
     },
     {
       "property_id": "QSTP-SR-12",
@@ -1602,7 +1634,42 @@
       "evidence_decision": "insufficient_for_product_credit",
       "review_status": "complete",
       "acceptance_gate": "blocked",
-      "scoped_observation": "The peer image has recorded build commands and a digest. It is instrumented at O0. The verification projection abstracts the transform. Neither record supplies timing samples or an optimized-code decision."
+      "scoped_observation": "The peer image has recorded build commands and a digest. It is instrumented at O0. The verification projection abstracts the transform. Neither record supplies timing samples or an optimized-code decision.",
+      "source_index": {
+        "record": "source-inventory.json#/current_correspondence/functional_review/groups",
+        "file_refs_role": "Primary implementation files. The linked groups include declarations and supporting call sites.",
+        "all_group_files": [
+          "client.c",
+          "kex.c",
+          "logger.c",
+          "pki.c",
+          "qstp.c",
+          "qstp.h",
+          "server.c",
+          "transport.h"
+        ],
+        "groups": 8,
+        "definition_names": 30
+      },
+      "eligibility_review": {
+        "revision": "ceea5d6937c124a9de0f837677781a5fcace83be",
+        "native_tree": "f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10",
+        "profile_id": 3,
+        "qsc": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+        "scope": "The property remains applicable. The internal functional review does not supply empirical or optimized-code acceptance. No alternative method or scope reduction was granted.",
+        "timing": {
+          "control": "H-08",
+          "product_dataset": null,
+          "decision": "No matched product statistics or accepted measurement record. Hosted wall times, functional results, model proofs and synthetic controls are inadmissible for this claim."
+        },
+        "binary": {
+          "control": "H-09",
+          "accepted_product_record": null,
+          "decision": "No matching optimized binary assessment. The instrumented image hashes establish provenance only. The shared control register still omits the selected backend."
+        },
+        "approval": null,
+        "result": "blocked"
+      }
     },
     {
       "property_id": "QSTP-SR-13",
@@ -1614,11 +1681,12 @@
         "SOURCE",
         "DESIGN",
         "FILES",
-        "PEERS"
+        "PEERS",
+        "POOL"
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "No service capacity, saturation or worker cancellation verdict.",
+      "residual_gap": "No live service capacity or worker cancellation rating.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "7.5",
       "source_review_topic": "Listener",
@@ -1638,7 +1706,7 @@
       "contract_refs": [
         "capacity"
       ],
-      "scoped_observation": "The slot array and pool initialization share the limit of 100. Reset clears the slot before making it available. The process pair records one local cancellation.",
+      "scoped_observation": "The slot array and pool initialization share the limit of 100. Reset clears the slot before making it available. The process pair records one local cancellation. OWN-02 reserves all 100 configured slots, observes full capacity and verifies one clean reuse. OWN-03 distinguishes refused and admitted setup.",
       "functional_review_groups": [
         "G06",
         "G07",
@@ -1652,7 +1720,12 @@
         "G34",
         "G41",
         "G42"
-      ]
+      ],
+      "ownership_checks": [
+        "OWN-02",
+        "OWN-03"
+      ],
+      "ownership_reuse": "new_execution"
     },
     {
       "property_id": "QSTP-SR-14",
@@ -2082,7 +2155,7 @@
       ],
       "reuse_decision": "inherited",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset. See maintenance_job_ids for supporting records. Verification job 162247302951 adds no test cases.",
-      "residual_gap": "Limited to the logged native transport cases.",
+      "residual_gap": "Applies to that local close only.",
       "analytical_disposition": "scoped_accepted",
       "maintenance_job_ids": [
         162246113872,
@@ -2101,7 +2174,8 @@
       "obligation_refs": [
         "LIFECYCLE",
         "INSTRUMENTATION"
-      ]
+      ],
+      "scoped_observation": "01.04.006 records a receiver join, no partial application delivery and peer disconnect after the listener restarted."
     },
     {
       "property_id": "QSTP-AT-10",
@@ -2111,11 +2185,13 @@
       "rationale": "01.03.020–029 record ten injected fault cases.",
       "evidence_ids": [
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "POOL",
+        "PEERS"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset.",
-      "residual_gap": "Only entropy, signing and file outcomes are credited.",
+      "residual_gap": "Prelaunch cleanup, specific storage statuses and the named transport outcomes only. No universal claim across every failure point.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.9",
       "retained_case_ids": [
@@ -2136,7 +2212,15 @@
       "obligation_refs": [
         "FAULT",
         "INSTRUMENTATION"
-      ]
+      ],
+      "scoped_observation": "The ten historical failures retain their exact postconditions. OWN-01A through 01C and OWN-03 cover allocator and thread startup failures. AT-08-B supplies a zero-progress cancellation.",
+      "ownership_checks": [
+        "OWN-01A",
+        "OWN-01B",
+        "OWN-01C",
+        "OWN-03"
+      ],
+      "ownership_reuse": "new_execution"
     },
     {
       "property_id": "QSTP-AT-11",
@@ -2146,11 +2230,12 @@
       "rationale": "The legacy lifecycle cases ran under TSan.",
       "evidence_ids": [
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "SHARED"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset.",
-      "residual_gap": "Dedicated concurrent lifecycle coverage remains partial.",
+      "residual_gap": "Connected worker scheduling and cancellation during active updates remain separate.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "7.7",
       "retained_case_ids": [
@@ -2163,7 +2248,12 @@
       "obligation_refs": [
         "LIFECYCLE",
         "INSTRUMENTATION"
-      ]
+      ],
+      "scoped_observation": "Four joined owners append distinct public markers through concurrent references to the production logger. All four release their reserved slots.",
+      "ownership_checks": [
+        "OWN-04"
+      ],
+      "ownership_reuse": "new_execution"
     },
     {
       "property_id": "QSTP-AT-12",
@@ -2173,11 +2263,12 @@
       "rationale": "Lifecycle reuse was observed.",
       "evidence_ids": [
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "POOL"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset.",
-      "residual_gap": "Capacity stress is outside the observed run.",
+      "residual_gap": "This bounds the pool contract. It gives no concurrent service rating.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "7.5",
       "retained_case_ids": [
@@ -2186,7 +2277,12 @@
       "obligation_refs": [
         "LIFECYCLE",
         "INSTRUMENTATION"
-      ]
+      ],
+      "scoped_observation": "OWN-02 fills 100 in-memory reservations, observes a full pool, releases one interior reservation, reacquires it with cleared counters and disposes the pool.",
+      "ownership_checks": [
+        "OWN-02"
+      ],
+      "ownership_reuse": "new_execution"
     },
     {
       "property_id": "QSTP-AT-13",
@@ -2244,11 +2340,12 @@
         "TESTS",
         "DESIGN",
         "HISTORY",
-        "ORDINAL"
+        "ORDINAL",
+        "POOL"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset.",
-      "residual_gap": "No new native exhaustion verdict. Restart, persistence and control records remain separate.",
+      "residual_gap": "No current native exhaustion or traffic state restoration claim. Slot recycling does not establish cross-restart uniqueness.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.6–6.8",
       "obligation_refs": [
@@ -2263,7 +2360,7 @@
         ],
         "scope": "Credit only the observed error and unchanged UINT64_MAX transmit counter on the default native path."
       },
-      "scoped_observation": "The continuous-prefix receive projection excludes accepted ordinary data at exhaustion."
+      "scoped_observation": "The continuous-prefix receive projection excludes accepted ordinary data at exhaustion. OWN-02 observes reset of the in-memory counters on reacquisition of one idle slot."
     },
     {
       "property_id": "QSTP-AT-15",
@@ -3189,7 +3286,7 @@
     }
   ],
   "new_dispatches": 1,
-  "execution_policy": "Public GitHub-hosted jobs only. One additional PA-02 workflow ran two previously unmeasured contracts. Preserve all prior outcomes. Do not repeat either contract, any prior test, proof or control, or release the three frozen selections. No private execution.",
+  "execution_policy": "Public jobs only. Preserve all earlier records and these six distinct observations. No rerun of qualified cases, shared controls, proofs, prior contracts, or any of the three held selections. No private execution.",
   "recovered_run_ids": [
     51724099012,
     51724709643,
@@ -3213,7 +3310,7 @@
     },
     {
       "discipline": "Native evidence",
-      "basis": "Scoped correspondence for all 15 AT rows leaves remaining record, restart, lifecycle, fault and instrumentation criteria unresolved. The bounded projections supply no live replay verdict."
+      "basis": "The new resource and concurrency evidence supports the scoped failure ledger. Live records, lifecycle and instrumented offline evidence remain incomplete."
     },
     {
       "discipline": "Other analytical gates",
@@ -3221,7 +3318,7 @@
     },
     {
       "discipline": "Execution",
-      "basis": "All 61 selected pairs have prior functional coverage. No frozen selection is eligible. Preserve the two latest archives including the ordinal postprocessor failure. No reruns."
+      "basis": "All 61 selected pairs have earlier functional evidence. No frozen command is eligible. Do not repeat previous runs, including either ownership job."
     }
   ],
   "acceptance": {
@@ -3312,7 +3409,7 @@
     "recorded_workflow_runs": 2
   },
   "residual_execution_manifest": {
-    "version": 6,
+    "version": 7,
     "stage": "PA-02",
     "scope_status": "frozen",
     "readiness": "held_historical_overlap",
@@ -3334,8 +3431,8 @@
     "execution_venue": "GitHub-hosted runners in QRCS-CORP/QSTP only",
     "private_execution": "deferred",
     "new_dispatches_this_reconciliation": 1,
-    "runner_minutes_consumed": 1.117,
-    "counting_rule": "One public PA-02 push, two jobs, one native process-pair invocation. The 67 aggregate job seconds exclude queue time and billing rounding. No dispatch of any frozen job. The previous model run remains separate. No private work.",
+    "runner_minutes_consumed": 1.517,
+    "counting_rule": "One public branch push, two separate instrumented jobs, six distinct assertions by case ID and 91 aggregate job seconds before billing rounding. No prior case IDs dispatched. The previous model and contract runs are separate.",
     "property_counts": {
       "scoped_accepted": 66,
       "pending": 1,
@@ -3448,7 +3545,11 @@
         "Results/PA02/18208369663.zip",
         "Results/PA02/18209740221.zip"
       ],
-      "archive_scope": "21 original and maintenance archives, one preparation, one model and two contract archives. All 25 verified. The earlier raw_archive_count covers the first 21 only."
+      "archive_scope": "The earlier raw_archive_count covers 18 original and three maintenance archives. One preparation, one model, two contract and two ownership archives bring the retained total to 27.",
+      "ownership_archives": [
+        "Results/PA02/18209537452.zip",
+        "Results/PA02/18210760232.zip"
+      ]
     },
     "profile_scope": {
       "standard_observed": [
@@ -3518,22 +3619,22 @@
       {
         "control_id": "H-02",
         "analytical_disposition": "scoped_accepted",
-        "scope": "Original sanitizer builds plus one production-logger process pair under ASan and UBSan with leak detection. No production logger TSan claim."
+        "scope": "Seven original instrumented profile labels, a separate endpoint pair and the resource fixture. No offline PKI sanitizer credit."
       },
       {
         "control_id": "H-03",
         "analytical_disposition": "scoped_accepted",
-        "scope": "GCC native run and separate Clang control have distinct compiler scope."
+        "scope": "Original GCC listener job plus four shared logger owners under GCC 13 TSan. The separate Clang control retains its own scope."
       },
       {
         "control_id": "H-04",
         "analytical_disposition": "scoped_accepted",
-        "scope": "CodeQL extraction and Clang execution only. The four-unit follow-up resolves the recorded stores."
+        "scope": "The prior dead stores have a four-unit follow-up. Six CodeQL uploads and their build notices have been reconciled. No reviewed product findings record."
       },
       {
         "control_id": "H-05",
         "analytical_disposition": "scoped_accepted",
-        "scope": "Original GCC/LCOV and separate GCC 13 gcov counts for the process pair. No combined denominator."
+        "scope": "Original GCC/LCOV, process pair, resource pool and shared owner captures each retain independent line, branch and function denominators."
       },
       {
         "control_id": "H-06",
@@ -3543,7 +3644,7 @@
       {
         "control_id": "H-07",
         "analytical_disposition": "scoped_accepted",
-        "scope": "Shared control retained. CBMC 6.6.0 checked seven receive postconditions under the assumptions in contract_review. Job failure and report disposition recorded separately."
+        "scope": "Seven successful bounded receive assertions on the extracted functions. Preserve the hosted status-reader failure and separate CBMC evidence decision."
       },
       {
         "control_id": "H-08",
@@ -3558,7 +3659,7 @@
       {
         "control_id": "H-10",
         "analytical_disposition": "scoped_accepted",
-        "scope": "Tamarin 1.12.0 with Maude 3.5.1 for the replacement controls only."
+        "scope": "The shared control and the QSTP product model are distinct. The latter uses Tamarin 1.12.0 and Maude 3.5.1 under formal_review."
       },
       {
         "control_id": "H-11",
@@ -3573,7 +3674,7 @@
       {
         "control_id": "H-13",
         "analytical_disposition": "scoped_accepted",
-        "scope": "All 25 ZIP files verified. Preserve the two original maintenance footer failures and the CBMC final-status parser failure separately from their analytical verdicts."
+        "scope": "27 archives verified, including two resource ownership jobs. The earlier native footer and CBMC status-reader failures retain their separate evidence dispositions."
       }
     ],
     "discipline_matrix": [
@@ -3602,7 +3703,7 @@
       },
       {
         "discipline": "Memory, UB and leaks",
-        "retained": "Seven retained profile labels with instrumented builds. The separate profile 03 exchange includes the production logger.",
+        "retained": "Seven retained profile labels with instrumented builds. The separate profile 03 exchange includes the production logger. OWN-01A through OWN-03 cover setup and listener cleanup.",
         "open_refs": [
           "INSTRUMENTATION"
         ],
@@ -3610,7 +3711,7 @@
       },
       {
         "discipline": "Concurrency",
-        "retained": "Original TSan invocation 159899503915, including the recorded listener scenario.",
+        "retained": "Original TSan invocation 159899503915, including the recorded listener scenario. OWN-04 records four joined production logger owners under TSan.",
         "open_refs": [
           "LIFECYCLE",
           "INSTRUMENTATION"
@@ -3619,7 +3720,7 @@
       },
       {
         "discipline": "Static analysis",
-        "retained": "Original Clang diagnostics and their four-unit follow-up. Two three-platform CodeQL uploads.",
+        "retained": "Four-unit Clang follow-up and six CodeQL upload records with per-job infrastructure notices.",
         "open_refs": [
           "DIAGNOSTICS"
         ],
@@ -3627,7 +3728,7 @@
       },
       {
         "discipline": "Coverage",
-        "retained": "Original seven-unit LCOV and separate eight-unit gcov counters remain below both unchanged targets.",
+        "retained": "Four distinct captures. No cross-build arithmetic or exclusion.",
         "open_refs": [
           "COVERAGE"
         ],
@@ -3643,10 +3744,8 @@
       },
       {
         "discipline": "Fault handling",
-        "retained": "Ten earlier injected cases in job 160242755810. The endpoint record adds a distinct local zero-progress update cancellation.",
-        "open_refs": [
-          "FAULT"
-        ],
+        "retained": "Ten existing failure cases, retained failed-frame and cancellation outcomes, and new setup failure records. See the FAULT ledger for precise postconditions.",
+        "open_refs": [],
         "analytical_disposition": "scoped_accepted"
       },
       {
@@ -4426,13 +4525,15 @@
           "NATIVE",
           "HISTORY",
           "PEERS",
-          "ORDINAL"
+          "ORDINAL",
+          "POOL",
+          "SHARED"
         ],
-        "gap": "The functional review is complete at its stated scope. Full security signoff and protocol-specific SR-12 measurement acceptance are outstanding.",
+        "gap": "The internal source-contract disposition stands. Broader source security signoff and both SR-12 decisions remain outstanding.",
         "closure_criterion": "Require a review disposition for each applicable source contract, including callbacks, the production logger and the affected configurations. Retain reviewer identity and the separate challenge review.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "The functional_review in FILES maps the entire 20-file source set in 57 review groups. Every definition and declaration name is accounted for. The challenge review separately covers control flow, ownership, logging, the signer mapping and formal correspondence. New links support SR-02, SR-04 and SR-08 at the recorded boundaries. They leave the separate security signature requirement unchanged.",
+        "review_basis": "The 20-file, 57-group review retains all 222 definition names and 153 declaration names. OWN-01A through OWN-04 add runtime support for the public pool and logging contracts. The SR-12 index now distinguishes primary implementation files from the complete set of linked files.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -4479,13 +4580,15 @@
           "NATIVE",
           "RESULTS",
           "PREPARATION",
-          "PEERS"
+          "PEERS",
+          "POOL",
+          "SHARED"
         ],
-        "gap": "The retained CodeQL uploads have no accompanying reviewed disposition. The compiler observations in QSC retain their own scope.",
+        "gap": "No reviewed findings disposition for the six uploads. The ten infrastructure annotations have no product disposition authority. Upstream observations remain separate.",
         "closure_criterion": "Reconcile the two existing upload records and upstream compiler observations with their recorded dispositions. No repeat CodeQL or Clang dispatch.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "The 15 original Clang dead stores have a four-unit follow-up with zero such diagnostics in job 162247302951. Runs 51724616880 and 52048632223 record six CodeQL uploads only. The 15 QSC unused-result and 32 macro warning instances remain upstream observations. The preparation build records one additional instance at the same socketbase.c line 2507. The process-pair build recorded one more instance at QSC socketbase.c line 2507. No additional source diagnostic disposition can be inferred from the successful exchange.",
+        "review_basis": "Clang follow-up job 162247302951 reported zero remaining dead stores in the four affected units. CodeQL CLI 2.27.7 used full databases on six jobs across runs 51724616880 and 52048632223. Both Windows jobs recorded an action runtime notice. Both macOS summaries reported possible arm64 queue delays. All ten workflow annotations are accounted for and all six jobs uploaded results. Each new GCC build repeated the same QSC socketbase.c line 2507 warning. Original counts and scopes remain in NATIVE.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -4520,13 +4623,14 @@
           "STATE_MODEL",
           "PROOF",
           "PEERS",
-          "ORDINAL"
+          "ORDINAL",
+          "POOL"
         ],
-        "gap": "The projections do not cover all dispatch paths, live replay, release on every failure, or continuity over restart. The original state and outcome criterion remains open.",
+        "gap": "Live ordering and replay, other dispatch and failure outcomes, and continuity across restart remain distinct from these observations.",
         "closure_criterion": "Retain a matching state and outcome record for every uncovered contract or a justified, authorized applicability decision. Do not repeat 01.03 or 01.04.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "01.04.001 through 01.04.006 cover framing, truncation, EOF and incomplete close. The 19 entries each into packet encryption and decryption in DR-10 supply no additional state verdict. The ordinary data transform and callback branches are documented in the record trace. Runtime ordering and restart remain open. The R03 logs supply scoped results for 02.02.027 through 029. The detached proof replay check is unrelated to transport ordering. The state proof covers the exact-next transition on monotone authenticated prefixes and both local upper guards. It adds no native replay, restart or concurrency verdict. The two C projections constrain admitted ordinals and lengths. Ordinary authenticated traffic in both directions is observed around a coordinated update.",
+        "review_basis": "01.04.002 through 005 explicitly require an empty exposed payload after failure. 01.04.006 observes no partial delivery after listener restart. The bounded header and data checks constrain admitted order under a continuous prefix. R03 covers three transmit boundaries. Slot reset in OWN-02 clears the sampled counters.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked",
@@ -4564,18 +4668,24 @@
           "FILES",
           "STATE_MODEL",
           "PROOF",
-          "PEERS"
+          "PEERS",
+          "POOL",
+          "SHARED"
         ],
-        "gap": "Worker concurrency, admission under load, partial interruption, recovery and persistence remain outside the process-pair record.",
+        "gap": "Remaining scope includes in-flight update interruption, recovery, persistent credential rollback and live worker concurrency. The public pool measurement is not a service rating.",
         "closure_criterion": "Require scoped evidence for the remaining lifecycle and state obligations. Preserve the existing TSan and listener results. No independent repeat of an assertion mapped to interoperation.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "01.04.007 records listener reuse and shutdown, including in TSan job 159899503915. SR-03 supplies aggregate entry counts only. Per-session ownership and concurrency outcomes cannot be inferred. The ownership and capacity traces record the slot limits, detach behavior and worker reference contract. The earlier suite retained no per-session history. Equal prior state and token support the conditional paired update. The proof supplies no interrupted-delivery, recovery or simultaneous-update verdict. The new exchange adds two overlapping streams, synchronized delivery, cancellation before any transfer, continued traffic, reciprocal close and scoped production logging.",
+        "review_basis": "01.04.007 verifies admitted and terminal totals, prompt join during shutdown, pool teardown and a fresh listener. The process pair covers two streams, a coordinated update and cancellation before transfer. OWN-02 and OWN-03 add exact capacity and two generation-matched terminal outcomes. OWN-04 verifies four in-process logger owners.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked",
         "supplemental_execution_ref": "#/acceptance_review/contract_review/jobs/peers",
-        "supplemental_status": "pass"
+        "supplemental_status": "pass",
+        "ownership_evidence": [
+          "#/acceptance_review/ownership_review/jobs/pool",
+          "#/acceptance_review/ownership_review/jobs/shared"
+        ]
       },
       {
         "id": "INTEROP",
@@ -4622,22 +4732,78 @@
           "QSTP-AT-10"
         ],
         "disposition": "scoped_accepted",
-        "action": "missing_product_record",
+        "action": "public_ownership_analysis",
         "retained_evidence_ids": [
           "NATIVE",
           "RESULTS",
-          "PEERS"
+          "PEERS",
+          "POOL"
         ],
-        "gap": "Allocation, worker cleanup and broader transport-failure postconditions lack matching records.",
+        "gap": "Scoped to the enumerated failure classes and postconditions. Includes setup before worker execution. No claim for arbitrary mid-operation resource loss, every allocation site, crash recovery or complete transport-state handling.",
         "closure_criterion": "Map the uncredited obligations to verified state and cleanup records or documented applicability decisions. Exclude the ten existing fault IDs.",
-        "execution_status": "blocked",
+        "execution_status": "pass",
         "dispatch": false,
-        "review_basis": "Job 160242755810 records 01.03.020 through 01.03.029 once each. Five RNG, three signing and two file outcomes retain the precise postconditions in the native catalogue. The client cancelled one update with zero write progress. Its session flag cleared, the send counter held and the peer saw EOF. This adds one local outcome without exercising any of the ten injected cases.",
+        "review_basis": "The failure ledger maps resource allocation, worker setup and transport outcomes to retained state assertions without replaying earlier failures. Leak detection and undefined-behavior instrumentation apply to the resource run.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
-        "acceptance_gate": "blocked",
+        "acceptance_gate": "scoped_accepted",
         "supplemental_execution_ref": "#/acceptance_review/contract_review/jobs/peers",
-        "supplemental_status": "pass"
+        "supplemental_status": "pass",
+        "execution_ref": "#/acceptance_review/ownership_review/jobs/pool",
+        "review_sha256": "781fcd7994bf3ab5b9dfdd6a977192e2b5e7122081f897c422b243d24e3ec9ba",
+        "failure_ledger": [
+          {
+            "record": "POOL",
+            "cases": [
+              "OWN-01A",
+              "OWN-01B",
+              "OWN-01C"
+            ],
+            "observed": "Mutex, state array and reservation map failure each consumed once. No pool size, available slots, or published slot. The subsequent full-capacity initialization succeeds."
+          },
+          {
+            "record": "POOL",
+            "cases": [
+              "OWN-03"
+            ],
+            "observed": "Refused receiver allocation and unavailable worker launch each trigger exactly one matching terminal callback. Policy refusal adds no terminal. Three closures and final pool disposal."
+          },
+          {
+            "record": "NATIVE",
+            "cases": [
+              "01.04.002",
+              "01.04.003",
+              "01.04.004",
+              "01.04.005",
+              "01.04.006",
+              "01.04.007"
+            ],
+            "observed": "Empty published frame on the four unsuccessful reads, no partial callback in the close case, worker join and clean listener restart."
+          },
+          {
+            "record": "PEERS",
+            "cases": [
+              "AT-08-B"
+            ],
+            "observed": "Cancellation before transfer leaves the ordinal unchanged, retires the connection and the peer observes EOF."
+          },
+          {
+            "record": "NATIVE",
+            "cases": [
+              "01.03.020",
+              "01.03.021",
+              "01.03.022",
+              "01.03.023",
+              "01.03.024",
+              "01.03.025",
+              "01.03.026",
+              "01.03.027",
+              "01.03.028",
+              "01.03.029"
+            ],
+            "observed": "The ten earlier checks retain six explicit clearing outcomes, one previous-file comparison and three status outcomes. No additional execution credit."
+          }
+        ]
       },
       {
         "id": "INSTRUMENTATION",
@@ -4663,13 +4829,15 @@
         "retained_evidence_ids": [
           "NATIVE",
           "RESULTS",
-          "PEERS"
+          "PEERS",
+          "POOL",
+          "SHARED"
         ],
-        "gap": "The endpoint run covers one build and one owner per process. Offline instrumentation, remaining lifecycle cases and concurrent production logger coverage remain open.",
+        "gap": "The historical external PKI verdicts have no matching sanitizer configuration. Production logger concurrency now has a narrow TSan record. No full concurrent traffic or offline path instrumentation claim.",
         "closure_criterion": "Accept only equivalent instrumented configurations for genuinely outstanding cases. Preserve the original profile deadlines and compiler differences. No repeat of the prior matrices.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "Each of the nine instrumented build logs records its sanitizer flag on 194 compile commands covering 181 QSC, seven native and six test units. Preserve the seven ASan/UBSan configurations, one TSan and one Clang UB/bounds configuration at their recorded flags and deadlines. Compile commands alone confer no runtime verdict. GCC 13.3.0 instrumented all 190 commands for the process pair, including production logger.c. Leak detection was enabled. The logs contain no sanitizer report.",
+        "review_basis": "The nine earlier instrumented builds, separate process pair and two new instrumented executables have different scopes. Both new compile databases contain 181 QSC units, eight production units and one fixture. ASan and UBSan cover the resource driver with leak detection enabled. TSan covers the shared production logger.",
         "build_log_artifact_ids": [
           17824323210,
           17867571536,
@@ -4685,7 +4853,11 @@
         "review_status": "complete",
         "acceptance_gate": "blocked",
         "supplemental_execution_ref": "#/acceptance_review/contract_review/jobs/peers",
-        "supplemental_status": "pass"
+        "supplemental_status": "pass",
+        "ownership_evidence": [
+          "#/acceptance_review/ownership_review/jobs/pool",
+          "#/acceptance_review/ownership_review/jobs/shared"
+        ]
       },
       {
         "id": "COVERAGE",
@@ -4712,18 +4884,24 @@
           "RESULTS",
           "NATIVE",
           "FILES",
-          "PEERS"
+          "PEERS",
+          "POOL",
+          "SHARED"
         ],
-        "gap": "Both observations are below 95% lines and 90% branches. No authorized feasibility adjustment or exclusion applies.",
+        "gap": "All four observations fall short of both aggregate thresholds. No feasibility exclusion or approval changes the decision.",
         "closure_criterion": "Reconcile feasible production lines and branches against 95% and 90% respectively. Keep the production logger visible. Do not sum or merge incompatible source, flags or profile counters.",
         "execution_status": "pass",
         "dispatch": false,
-        "review_basis": "Reject the threshold claim. The retained counters fall short by 1,193 lines and 1,490 branches at the measured denominators. Retain all original counters without exclusions or extrapolation. A separate eight-unit gcov observation covers 995 of 3569 lines, 381 of 3004 branches taken and 67 of 220 functions. Production logger counts are 89/135, 31/82 and 10/15. Different instrumentation and source prevent merging.",
+        "review_basis": "The four independent observations retain all units in their own denominators. The resource job records 121/121 lines, 71/106 branches and 11/11 functions for connections.c. See coverage_reconciliation for aggregate counts and exact shortfalls.",
         "evidence_decision": "threshold_unmet",
         "review_status": "complete",
         "acceptance_gate": "blocked",
         "supplemental_execution_ref": "#/acceptance_review/contract_review/jobs/peers",
-        "supplemental_status": "pass"
+        "supplemental_status": "pass",
+        "ownership_evidence": [
+          "#/acceptance_review/ownership_review/jobs/pool",
+          "#/acceptance_review/ownership_review/jobs/shared"
+        ]
       },
       {
         "id": "PARSER_EVIDENCE",
@@ -4799,7 +4977,8 @@
         "review_basis": "H-08 covers the tool control. Neither compiler flags nor ordinary test durations supply an empirical product measurement. The process-pair wall time is job accounting only. No protocol timing dataset or authorized applicability decision is available.",
         "evidence_decision": "insufficient_for_product_credit",
         "review_status": "complete",
-        "acceptance_gate": "blocked"
+        "acceptance_gate": "blocked",
+        "eligibility_record": "#/properties/31/eligibility_review"
       },
       {
         "id": "BINARY_EVIDENCE",
@@ -4820,7 +4999,8 @@
         "review_basis": "The shared register still records no selected backend for H-09. Restrict that control to its original setting. No exact optimized QSTP binary result is available. The recorded O0 executable digest identifies an instrumented process pair only. No matching optimized-code assessment was recovered.",
         "evidence_decision": "insufficient_for_product_credit",
         "review_status": "complete",
-        "acceptance_gate": "blocked"
+        "acceptance_gate": "blocked",
+        "eligibility_record": "#/properties/31/eligibility_review"
       },
       {
         "id": "FORMAL",
@@ -4885,10 +5065,10 @@
     "authorized_run_number": null,
     "product_dispatches": 1,
     "revision": {
-      "previous_commit": "3f1f2cbe0c88e0c00e27ecb1c3abd589b7b62079",
-      "previous_sha256": "8da75ffbeb27b30811c3bf93f2b67ce1000284ce641a3e77d0308b11275b0576",
-      "previous_properties_sha256": "48195ef33d24433deb0e983363ec311ff30414235347b18bf3349c47b7735784",
-      "reason": "Record process correspondence and bounded receive evidence and update linked dispositions. Preserve the three frozen jobs, original case allocation, preflight, budget, coverage targets, formal evidence and overlap decision.",
+      "previous_commit": "ceea5d6937c124a9de0f837677781a5fcace83be",
+      "previous_sha256": "f6faa5a124e1d1ebeac0682d5d999c07d84f4861d29fd02700e7e3eff6305793",
+      "previous_properties_sha256": "d1921e5bef1046c4a1742b44dc7eaebf811a7fb5fc5902d6009b5dedfbcd1d5e",
+      "reason": "Add the two bounded ownership observations, reconcile prior assertions and diagnostic metadata, and identify the unresolved criteria. Preserve the original three jobs, case selection, preflight, budgets, thresholds, exclusions and prior evidence.",
       "selection_sha256": "cd9e29d2b266313ba43f5640de80832b015ca6244f6197409b82fee7697d3216",
       "jobs_sha256": "a8d500ce8d08810c7f939a75ad86e5e34870d7554ffebad3635e4fde6dc30b90"
     },
@@ -5019,22 +5199,109 @@
     "contract_review_ref": "#/acceptance_review/contract_review",
     "contract_review_sha256": "bbb382205580054b6807bd9f5056bd9564873168bbd12def655e944e4efbbef7",
     "gate_counts": {
-      "scoped_accepted": 5,
-      "blocked": 10
+      "scoped_accepted": 6,
+      "blocked": 9
     },
     "blocked_gates": [
       "SOURCE",
       "DIAGNOSTICS",
       "RECORDS",
       "LIFECYCLE",
-      "FAULT",
       "INSTRUMENTATION",
       "COVERAGE",
       "PARSER_EVIDENCE",
       "TIMING_EVIDENCE",
       "BINARY_EVIDENCE"
     ],
-    "discipline_reference_scope": "Open references list unresolved review gates. The three ineligible frozen jobs remain in jobs and repeat_prevention. Applicability and original evidence links remain in the property and obligation records."
+    "discipline_reference_scope": "Open references list unresolved review gates. The three ineligible frozen jobs remain in jobs and repeat_prevention. Applicability and original evidence links remain in the property and obligation records.",
+    "ownership_review_ref": "#/acceptance_review/ownership_review",
+    "ownership_review_sha256": "149d32a49e15027b2920fac372db610287b61b932c2d3a642693101c7d983e39",
+    "coverage_reconciliation": {
+      "captures": [
+        {
+          "artifact_id": 17824276897,
+          "scope": "original LCOV, substitute logger",
+          "lines": [
+            2043,
+            3406
+          ],
+          "branches_taken": [
+            1083,
+            2858
+          ],
+          "functions": [
+            135,
+            205
+          ],
+          "additional_at_fixed_denominators": {
+            "lines": 1193,
+            "branches": 1490
+          }
+        },
+        {
+          "artifact_id": 18209740221,
+          "scope": "process pair, production logger",
+          "lines": [
+            995,
+            3569
+          ],
+          "branches_taken": [
+            381,
+            3004
+          ],
+          "functions": [
+            67,
+            220
+          ],
+          "additional_at_fixed_denominators": {
+            "lines": 2396,
+            "branches": 2323
+          }
+        },
+        {
+          "artifact_id": 18209537452,
+          "scope": "pool, resource link substitutions",
+          "lines": [
+            362,
+            3569
+          ],
+          "branches_taken": [
+            168,
+            3004
+          ],
+          "functions": [
+            32,
+            220
+          ],
+          "additional_at_fixed_denominators": {
+            "lines": 3029,
+            "branches": 2536
+          }
+        },
+        {
+          "artifact_id": 18210760232,
+          "scope": "concurrent file logger, TSan",
+          "lines": [
+            202,
+            3526
+          ],
+          "branches_taken": [
+            75,
+            2940
+          ],
+          "functions": [
+            20,
+            220
+          ],
+          "additional_at_fixed_denominators": {
+            "lines": 3148,
+            "branches": 2571
+          }
+        }
+      ],
+      "threshold_source": "#/residual_execution_manifest/coverage",
+      "assessment": "Each capture fails both targets. Do not merge counters across different linkage, flags or source. No feasibility exclusions. Shortfalls are fixed-denominator arithmetic only. The two LCOV members describe a single capture."
+    }
   },
   "acceptance_review": {
     "reviewed_commit": "af8b9c5230bbeee3d897f11a50fa532b6f2b20fa",
@@ -5446,13 +5713,12 @@
       "PA-03": "not_started",
       "authority": null,
       "jobs_authorized": 0,
-      "basis": "The design review, dependency reliance, process interoperability, bounded receive evidence and 17 formal objectives have scoped decisions. SR-12 and ten gate criteria remain open. No waiver, release or frozen dispatch.",
+      "basis": "Six scoped decisions including the failure ledger. SR-12 and nine gate criteria remain open. No frozen release or risk exception.",
       "blocked_gates": [
         "SOURCE",
         "DIAGNOSTICS",
         "RECORDS",
         "LIFECYCLE",
-        "FAULT",
         "INSTRUMENTATION",
         "COVERAGE",
         "PARSER_EVIDENCE",
@@ -5466,6 +5732,7 @@
         "DESIGN",
         "DEPENDENCY",
         "INTEROP",
+        "FAULT",
         "BOUNDED_EVIDENCE",
         "FORMAL"
       ]
@@ -5756,6 +6023,333 @@
         "Confirmed the extracted definitions, profile widths and caller sequence assumptions. The receive proof supplies no general memory-safety or native replay verdict. No change to the 17 formal objectives.",
         "Compared each public header and marker in both endpoint logs against its role, stream and generation. The paired exchange establishes scoped process interoperability. Session overlap is distinct from worker concurrency. A local cancellation before transfer covers no partial-delivery case.",
         "Kept the two coverage denominators separate. The peer program is a debug instrumented image. Its digest and elapsed time carry no optimized-binary or timing credit."
+      ]
+    },
+    "ownership_review": {
+      "date": "2026-12-29",
+      "reviewer": "OpenAI Codex, internal engineering evidence review with separate scope and coverage checks",
+      "precommit": {
+        "revision": "ceea5d6937c124a9de0f837677781a5fcace83be",
+        "native_tree": "f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10",
+        "tests_tree": "8bf4e7630f7aada0698217c51ce2759e0574a4fa",
+        "qsc": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+        "profile": 3,
+        "residual_sha256": "f6faa5a124e1d1ebeac0682d5d999c07d84f4861d29fd02700e7e3eff6305793",
+        "protected_jobs_sha256": "a8d500ce8d08810c7f939a75ad86e5e34870d7554ffebad3635e4fde6dc30b90",
+        "workflow": ".github/workflows/pa02-ownership.yml",
+        "branch": "assurance/pa02-ownership-ceea5d6",
+        "inputs_sha256": {
+          ".github/workflows/pa02-ownership.yml": "a8c66072826c704ada06e4581573081d1d7f3b1781c66a1e3be8cd023ddc7c97",
+          "Assurance/Tests/Ownership/CMakeLists.txt": "f879886e0c43f5be900e843acb925f576641281e3c1d90a444b5d78d438bb972",
+          "Assurance/Tests/Ownership/ownership.c": "3fbc729cbaf2711fd5a286c9e21a6c1e3e690a1fc6ec590f90177f491f47bc14",
+          "Assurance/Tests/Ownership/staff.c": "5dbdbbeeb8b081f4ebff94bfe155f383c4ba09c481694540f05cb76a37c3e7bb"
+        },
+        "venue": "Public QSTP on Ubuntu 24.04 x86-64. One push on branch creation, first attempt only, two disjoint jobs. No PA-03 release.",
+        "preflight": "Read-only token, pinned actions and QSC, checked workflow, shell and C syntax. GCC 13, GNU linker, Ninja, static QSC FULL. Both targets include eight native units. Only pool uses test-only GNU link substitutions. No existing runner, test file or production input changes.",
+        "reason": "No prior result establishes pool startup unwind at the three ownership boundaries, full in-memory reservation with one interior release, admitted worker setup failure accounting or simultaneous in-process production file logger ownership.",
+        "exclusions": "01.03 and 01.04, earlier lifecycle, fault, PKI and platform jobs, all frozen selections, prior process pair, formal results and shared controls. No primitive tests, traffic payloads, credentials or private execution.",
+        "gates": [
+          "LIFECYCLE",
+          "FAULT",
+          "INSTRUMENTATION",
+          "COVERAGE"
+        ],
+        "minutes_estimate": 4,
+        "minutes_maximum": 20,
+        "artifacts": "pa02-{scope}-{run_id}-1 with compile commands, link command, input and binary digests, host record, log, per-unit gcov counts, marker log for shared, SHA256SUMS. No counter merger.",
+        "jobs": {
+          "pool": {
+            "property_ids": [
+              "SR-03",
+              "SR-09",
+              "SR-13",
+              "AT-10",
+              "AT-12"
+            ],
+            "minutes": 10,
+            "command_step": "Observe setup cleanup and capacity",
+            "timeout_seconds": 60,
+            "flags": "GCC 13 ASan, UBSan, no recovery, leak detection. Coverage on QSTP. Local IPv4 and a non-key public hash sentinel. Worker launch always declined.",
+            "cases": {
+              "OWN-01A": "Mutex unavailable, pool remains unpublished.",
+              "OWN-01B": "Aligned state allocation unavailable, pool remains unpublished.",
+              "OWN-01C": "Reservation map unavailable, pool remains unpublished.",
+              "OWN-02": "Recover to all 100 in-memory slots. Full and zero available. One reset, clean reacquisition, disposal.",
+              "OWN-03": "Receiver allocation failure then worker launch failure and policy refusal. Three decisions, two generation-matched terminal callbacks, one declined launch, three EOFs, no delivery or pool left."
+            },
+            "accept": "Each of five outcomes exactly once, summary 5/5, expected listener counts, zero exit, no sanitizer report."
+          },
+          "shared": {
+            "property_ids": [
+              "SR-03",
+              "SR-04",
+              "SR-10",
+              "AT-11"
+            ],
+            "minutes": 10,
+            "command_step": "Observe four concurrent production file owners",
+            "timeout_seconds": 60,
+            "flags": "GCC 13 TSan, halt on error. Coverage on QSTP. No substitutions.",
+            "cases": {
+              "OWN-04": "Four overlapping production file references on four distinct reserved slots. All markers once each in the shared file, all slots retired after joining and logger inactive."
+            },
+            "accept": "One outcome and summary 1/1, four expected distinct file markers, zero exit, no TSan report."
+          }
+        }
+      },
+      "precommit_sha256": "e413d2466360a7c12ecc6bdf5c1bafcea969e38c77abafe92b324aa592ab7d45",
+      "branch_register_sha256": "947454fcfc19dc626a43cb8d80c24adb134ae5ce4fbfc3bd9bb0047929309c7e",
+      "register_url": "https://github.com/QRCS-CORP/QSTP/blob/2e178c4320a21145ca9b6497682b3cb1161624f5/Assurance/campaign.json",
+      "workflow": "https://github.com/QRCS-CORP/QSTP/blob/2e178c4320a21145ca9b6497682b3cb1161624f5/.github/workflows/pa02-ownership.yml",
+      "event": "push",
+      "run_id": 52676681882,
+      "run_conclusion": "success",
+      "runner": "Ubuntu 24.04 x86-64 image 20261129.29.1, GCC and gcov 13.3.0, CMake 3.31.6, Ninja 1.13.2, Python 3.12.3",
+      "coverage_columns": [
+        "lines_covered",
+        "lines",
+        "branches_taken",
+        "branches",
+        "functions_entered",
+        "functions"
+      ],
+      "jobs": {
+        "shared": {
+          "run_id": 52676681882,
+          "job_id": 163020585038,
+          "attempt": 1,
+          "job_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882/job/163020585038",
+          "revision": "2e178c4320a21145ca9b6497682b3cb1161624f5",
+          "started_at": "2026-12-30T04:09:45Z",
+          "completed_at": "2026-12-30T04:10:28Z",
+          "elapsed_seconds": 43,
+          "github_conclusion": "success",
+          "execution_status": "pass",
+          "analytical_disposition": "scoped_accepted",
+          "archive": "Results/PA02/18210760232.zip",
+          "artifact_id": 18210760232,
+          "bytes": 38706,
+          "sha256": "b010fecbc5016da8a1cd245e2d7279dc485af38ddca8be7c788e5ca07ff35152",
+          "member_hashes_verified": 18,
+          "retention": "verified",
+          "image_sha256": "4cd444c160bb8fb533f80b7b11f305f903631d9ac459f6e11532e341f3f50982",
+          "outcome_sha256": "bacbbc2cb1cc63e17ab5987dcc1b3579c0e8f97684394626652805bae16bc8de",
+          "results": {
+            "OWN-04": "pass"
+          },
+          "observation": [
+            "OWN04-slot-0",
+            "OWN04-slot-1",
+            "OWN04-slot-2",
+            "OWN04-slot-3"
+          ],
+          "sanitizer": "-fsanitize=thread",
+          "compile_commands": 190,
+          "production_units": 8,
+          "qsc_units": 181,
+          "coverage": {
+            "client.c": [
+              0,
+              325,
+              0,
+              190,
+              0,
+              10
+            ],
+            "connections.c": [
+              106,
+              121,
+              42,
+              72,
+              10,
+              11
+            ],
+            "kex.c": [
+              0,
+              405,
+              0,
+              280,
+              0,
+              24
+            ],
+            "logger.c": [
+              84,
+              135,
+              31,
+              82,
+              9,
+              15
+            ],
+            "pki.c": [
+              0,
+              433,
+              0,
+              439,
+              0,
+              24
+            ],
+            "qstp.c": [
+              12,
+              1625,
+              2,
+              1511,
+              1,
+              105
+            ],
+            "root.c": [
+              0,
+              105,
+              0,
+              110,
+              0,
+              8
+            ],
+            "server.c": [
+              0,
+              377,
+              0,
+              256,
+              0,
+              23
+            ],
+            "total": [
+              202,
+              3526,
+              75,
+              2940,
+              20,
+              220
+            ]
+          }
+        },
+        "pool": {
+          "run_id": 52676681882,
+          "job_id": 163020585288,
+          "attempt": 1,
+          "job_url": "https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882/job/163020585288",
+          "revision": "2e178c4320a21145ca9b6497682b3cb1161624f5",
+          "started_at": "2026-12-30T04:09:44Z",
+          "completed_at": "2026-12-30T04:10:32Z",
+          "elapsed_seconds": 48,
+          "github_conclusion": "success",
+          "execution_status": "pass",
+          "analytical_disposition": "scoped_accepted",
+          "archive": "Results/PA02/18209537452.zip",
+          "artifact_id": 18209537452,
+          "bytes": 39476,
+          "sha256": "7b809048a15309215bcf944137e8ee5c85d13663ee7161cf9fdb3dedd3f5fa9a",
+          "member_hashes_verified": 17,
+          "retention": "verified",
+          "image_sha256": "245ab8b2e09205ffdc1d4268285f48e1c3e5f928e2e86a35abba568b715a88b3",
+          "outcome_sha256": "52a3ff2f51d86f5f49fbb38a8b945112075bf5ded7475697ff9140174bdedbac",
+          "results": {
+            "OWN-01A": "pass",
+            "OWN-01B": "pass",
+            "OWN-01C": "pass",
+            "OWN-02": "pass",
+            "OWN-03": "pass"
+          },
+          "observation": "Listener status=0 decisions=3 terminal=2 launch=1 valid=1",
+          "sanitizer": "-fsanitize=address,undefined",
+          "compile_commands": 190,
+          "production_units": 8,
+          "qsc_units": 181,
+          "coverage": {
+            "client.c": [
+              0,
+              328,
+              0,
+              192,
+              0,
+              10
+            ],
+            "connections.c": [
+              121,
+              121,
+              71,
+              106,
+              11,
+              11
+            ],
+            "kex.c": [
+              0,
+              409,
+              0,
+              280,
+              0,
+              24
+            ],
+            "logger.c": [
+              81,
+              135,
+              28,
+              82,
+              9,
+              15
+            ],
+            "pki.c": [
+              0,
+              444,
+              0,
+              449,
+              0,
+              24
+            ],
+            "qstp.c": [
+              32,
+              1645,
+              10,
+              1527,
+              4,
+              105
+            ],
+            "root.c": [
+              0,
+              105,
+              0,
+              110,
+              0,
+              8
+            ],
+            "server.c": [
+              128,
+              382,
+              59,
+              258,
+              8,
+              23
+            ],
+            "total": [
+              362,
+              3569,
+              168,
+              3004,
+              32,
+              220
+            ]
+          }
+        }
+      },
+      "integrity": "Original GitHub sizes and SHA-256, ZIP CRC, all 35 manifest members, both host and input lists, link commands, compile databases, individual results and eight unit counters per job verified. Both builds reported the previously recorded QSC socketbase.c line 2507 warning once each. No sanitizer report in either outcome log.",
+      "limits": "Independent profile 03 scopes. Pool uses link-time resource substitutions. Shared has four slot owners without live channel data. Neither job invokes KEX, record processing or external provisioning. No change to full-suite counts or frozen eligibility.",
+      "retained_cases": {
+        "transport_blob": "b1bd59620dd69fe8da0eefda63d7c2e0487cef95",
+        "fault_blob": "3d228ae703298b481e20470e330e98345e787880",
+        "maintenance_artifacts": [
+          18113308335,
+          18113747032
+        ],
+        "thread_artifact": 17825160715,
+        "fault_artifact": 17866072537,
+        "01.04.002-005": "The existing failed-frame checks require the expected status, a null payload pointer and zero payload length.",
+        "01.04.006": "The original incomplete-response close checks no partial callback, timely join and disconnect. It runs within the listener lifecycle and is never counted as another invocation.",
+        "01.04.007": "Aggregate admissions equal disconnects. The listener joins remaining workers, relinquishes the pool, restarts and shuts down. Eight sequential reuse operations do not measure parallel client capacity.",
+        "01.03.020-029": "020–023, 025 and 027 check cleared outputs. 028 checks prior file preservation. 024, 026 and 029 establish status propagation only."
+      },
+      "challenge": [
+        "No duplicate main suite, credential or transport dispatch. A pool reservation is distinct from an established authenticated channel. Admission policy refusal gives no extra terminal callback.",
+        "Pre-launch cleanup and the retained incomplete-read cases give scoped functional credit. Live record replay, durable credential recovery and in-flight cancellation are separate obligations.",
+        "No merging of LCOV, process pair, link-substituted ASan or TSan counters. No new timing, optimized-code, parser or independent security signoff credit."
       ]
     }
   }

@@ -682,7 +682,7 @@
   ],
   "shared_capabilities": {
     "source": "https://github.com/QRCS-CORP/DKTP/blob/abeafa03f1b9fd91912205aaa23e1c16ab777806/Assurance/Toolchain/README.md",
-    "scope": "Infrastructure references only. Zero additional QSTP product jobs.",
+    "scope": "The listed source_runs refer to shared controls. QSTP-specific observations reference separate jobs in campaign.json. Shared control totals grant no product credit.",
     "controls": [
       {
         "id": "H-01",
@@ -698,7 +698,7 @@
         "source_runs": [
           51516242439
         ],
-        "scope": "Partial. Instrumented native jobs completed."
+        "scope": "Seven original instrumented profile labels, a separate endpoint pair and the resource fixture. No offline PKI sanitizer credit."
       },
       {
         "id": "H-03",
@@ -707,7 +707,7 @@
           51516242439,
           52162003615
         ],
-        "scope": "Partial. QSTP used GCC. The supplemental control used Clang."
+        "scope": "Original GCC listener job plus four shared logger owners under GCC 13 TSan. The separate Clang control retains its own scope."
       },
       {
         "id": "H-04",
@@ -717,7 +717,7 @@
           51527609273,
           52162003615
         ],
-        "scope": "Partial. Upload completion and a Clang report retained."
+        "scope": "The prior dead stores have a four-unit follow-up. Six CodeQL uploads and their build notices have been reconciled. No reviewed product findings record."
       },
       {
         "id": "H-05",
@@ -725,7 +725,7 @@
         "source_runs": [
           51516242439
         ],
-        "scope": "Partial. LCOV counts retained for one configuration."
+        "scope": "Original GCC/LCOV, process pair, resource pool and shared owner captures each retain independent line, branch and function denominators."
       },
       {
         "id": "H-06",
@@ -742,7 +742,7 @@
           51518957973,
           52167139929
         ],
-        "scope": "Shared control reference only. QSTP product evidence pending."
+        "scope": "Seven successful bounded receive assertions on the extracted functions. Preserve the hosted status-reader failure and separate CBMC evidence decision."
       },
       {
         "id": "H-08",
@@ -766,7 +766,9 @@
           "artifact_id": 17799679433,
           "architecture": "ELF32",
           "selected_backend": null,
-          "product_credit": false
+          "product_credit": false,
+          "rechecked_register": "https://github.com/QRCS-CORP/DKTP/blob/f3d4d4573af8e7f6cb5826ebb4da6e0a935481ae/Assurance/campaign.json",
+          "decision": "The later authoritative register still marks the selected backend and version as unknown. No QSTP transfer."
         }
       },
       {
@@ -776,7 +778,7 @@
           51522765023,
           52162003615
         ],
-        "scope": "The shared replacement tool pair applies to controls only."
+        "scope": "The shared control and the QSTP product model are distinct. The latter uses Tamarin 1.12.0 and Maude 3.5.1 under formal_review."
       },
       {
         "id": "H-11",
@@ -798,7 +800,7 @@
         "source_runs": [
           51694721938
         ],
-        "scope": "18 original, three maintenance and one PA-02 preparation archive match their hosted sizes and SHA-256 digests and pass ZIP integrity checks. The preparation archive contains no product verdicts."
+        "scope": "27 archives verified, including two resource ownership jobs. The earlier native footer and CBMC status-reader failures retain their separate evidence dispositions."
       }
     ]
   },
