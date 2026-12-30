@@ -1,0 +1,238 @@
+/* 2025-2026 Quantum Resistant Cryptographic Solutions Corporation
+ * All Rights Reserved.
+ *
+ * NOTICE:
+ * This software and all accompanying materials are the exclusive property of
+ * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
+ * and technical concepts contained herein are proprietary to QRCS and are
+ * protected under applicable Canadian, U.S., and international copyright,
+ * patent, and trade secret laws.
+ *
+ * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
+ * - This software includes implementations of cryptographic primitives and
+ *   algorithms that are standardized or in the public domain, such as AES
+ *   and SHA-3, which are not proprietary to QRCS.
+ * - This software also includes cryptographic primitives, constructions, and
+ *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
+ *   related components, which are proprietary to QRCS.
+ * - All source code, implementations, protocol compositions, optimizations,
+ *   parameter selections, and engineering work contained in this software are
+ *   original works of QRCS and are protected under this license.
+ *
+ * LICENSE AND USE RESTRICTIONS:
+ * - This software is licensed under the Quantum Resistant Cryptographic Solutions
+ *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
+ * - Permission is granted solely for non-commercial evaluation, academic research,
+ *   cryptographic analysis, interoperability testing, and feasibility assessment.
+ * - Commercial use, production deployment, commercial redistribution, or
+ *   integration into products or services is strictly prohibited without a
+ *   separate written license agreement executed with QRCS.
+ * - Licensing and authorized distribution are solely at the discretion of QRCS.
+ *
+ * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
+ * Portions of this software may include experimental, novel, or evolving
+ * cryptographic designs. Use of this software is entirely at the user's risk.
+ *
+ * DISCLAIMER:
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
+ * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
+ *
+ * FULL LICENSE:
+ * This software is subject to the Quantum Resistant Cryptographic Solutions
+ * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
+ * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
+ *
+ * Written by: John G. Underhill
+ * Contact: contact@qrcscorp.ca
+ */
+
+theory QSTP_KEX
+begin
+
+/* Profile 03, ideal encapsulation via transport of a fresh symbolic secret.
+   The second public label distinguishes fixed builds. No negotiation.
+   Enrollment pins a public root, server serial, verification key and profile.
+   Success paths abstract canonical encoding and time admissibility.
+   The transcript acknowledgement is public. Confirmation requires a first
+   authenticated inbound record. No client authentication is modeled. */
+builtins: hashing, signing, asymmetric-encryption
+functions: expand/2, lane0/1, lane1/1, firstTag/2
+
+restriction Equality:
+  "All x y #i. Eq(x,y) @i ==> x = y"
+
+rule Profile03:
+  [ ] --> [ !Label('profile03') ]
+
+rule DistinctProfile:
+  [ ] --> [ !Label('otherprofile') ]
+
+rule Provision:
+  let v = pk(~sk)
+      z = h(<h(~root),h(<~serial,v,p>)>)
+  in
+  [ !Label(p), Fr(~sk), Fr(~serial), Fr(~root) ]
+  --[ Provisioned(v,z,p) ]->
+  [ !Pinned(~serial,p,v,z), !Signing(~serial,p,~sk,z),
+    Out(<~root,~serial,p,v,z>) ]
+
+rule SigningKeyDisclosure:
+  [ !Signing(s,p,sk,z) ]
+  --[ Disclosed(pk(sk)) ]-> [ Out(sk) ]
+
+rule ClientConnect:
+  [ !Pinned(s,p,v,z), Fr(~c) ]
+  --[ Started(~c,v,z,p) ]->
+  [ Waiting(~c,p,v,z), Out(<'request',s,p>) ]
+
+rule ServerOffer:
+  let ep = pk(~e)
+      hdr = <'response','6227','zero',ts>
+      ph = h(<hdr,z,ep>)
+      t1 = h(<z,ph>)
+  in
+  [ !Signing(s,p,sk,z), In(<'request',s,p>), In(ts), Fr(~e) ]
+  --[ Offered(pk(sk),z,p,hdr,ep,ph) ]->
+  [ OfferedState(pk(sk),z,p,~e,t1),
+    Out(<hdr,ph,sign(ph,sk),ep>) ]
+
+rule ClientEncapsulate:
+  let hdr = <'response','6227','zero',ts>
+      ph = h(<hdr,z,ep>)
+      t1 = h(<z,ph>)
+      ct = aenc(~x,ep)
+      t = h(<t1,ct>)
+      k = expand(<'QSTP14SESSION',t>,~x)
+  in
+  [ Waiting(c,p,v,z), In(<hdr,ph,sig,ep>), Fr(~x) ]
+  --[ Eq(verify(sig,ph,v),true), Checked(c,v,z,p,hdr,ep,ph),
+      Derived(c,v,ep,t,k), ClientLanes(c,t,lane0(k),lane1(k)),
+      Bound(c,z,hdr,ep,ct,t) ]->
+  [ Provisional(c,v,z,p,ep,t,k), Out(<'exchange',ct>) ]
+
+/* Only successfully decapsulated ciphertexts in the ideal KEM domain. */
+rule ServerFinish:
+  let ep = pk(e)
+      ct = aenc(x,ep)
+      t = h(<t1,ct>)
+      k = expand(<'QSTP14SESSION',t>,x)
+  in
+  [ OfferedState(v,z,p,e,t1), In(<'exchange',ct>) ]
+  --[ ServerKeys(v,z,p,ep,t,k), ServerLanes(t,lane0(k),lane1(k)),
+      Erased(ep) ]->
+  [ EstablishedServer(v,z,p,ep,t,k), Out(<'ack',t>) ]
+
+rule ClientAcknowledge:
+  [ Provisional(c,v,z,p,ep,t,k), In(<'ack',t>) ]
+  --[ Acknowledged(c,v,z,p,ep,t,k) ]->
+  [ EstablishedClient(c,v,z,p,ep,t,k) ]
+
+/* An ideal tag abstracts a successful authenticated first server record.
+   It is evidence of key possession, never an extra handshake message. */
+rule FirstServerRecord:
+  [ EstablishedServer(v,z,p,ep,t,k) ]
+  --[ SentFirst(v,z,p,ep,t,k) ]->
+  [ Out(firstTag(lane1(k),'first_server_record')) ]
+
+rule ConfirmServer:
+  [ EstablishedClient(c,v,z,p,ep,t,k), In(firstTag(lane1(k),'first_server_record')) ]
+  --[ Confirmed(c,v,z,p,ep,t,k) ]-> [ ]
+
+lemma fp01_complete:
+  exists-trace
+  "Ex c v z ep t k #i #j #l.
+      ServerKeys(v,z,'profile03',ep,t,k) @i &
+      Acknowledged(c,v,z,'profile03',ep,t,k) @j &
+      Confirmed(c,v,z,'profile03',ep,t,k) @l & i < j & j < l &
+      not (Ex #r. Disclosed(v) @r)"
+
+lemma witness_late_disclosure:
+  exists-trace
+  "Ex c v z ep t k #i #j #r.
+     Erased(ep) @i & Confirmed(c,v,z,'profile03',ep,t,k) @j &
+     Disclosed(v) @r & i < j & j < r &
+     not (Ex #a. Disclosed(v) @a & a < r)"
+
+lemma witness_parallel:
+  exists-trace
+  "Ex c d v z p ep ep2 t u k l #a #b #i #j.
+     Started(c,v,z,p) @a & Started(d,v,z,p) @b & a < i & b < i & i < j &
+     not (Ex #r. Disclosed(v) @r) &
+     Acknowledged(c,v,z,p,ep,t,k) @i & Acknowledged(d,v,z,p,ep2,u,l) @j &
+     not (c = d) & not (ep = ep2) & not (t = u) & not (k = l)"
+
+lemma fp02_signed_offer [reuse]:
+  "All c v z p hdr ep ph #i. Checked(c,v,z,p,hdr,ep,ph) @i ==>
+     (Ex #j. Offered(v,z,p,hdr,ep,ph) @j & j < i) |
+     (Ex #r. Disclosed(v) @r & r < i)"
+
+lemma fp04_session_secret [reuse]:
+  "All c v ep t k #i #j. Derived(c,v,ep,t,k) @i & K(k) @j ==>
+     (Ex #r. Disclosed(v) @r & r < i)"
+
+lemma fp05_matched_lanes:
+  "All c t tx rx sr st #i #j.
+     ClientLanes(c,t,tx,rx) @i & ServerLanes(t,sr,st) @j ==>
+     tx = sr & rx = st"
+
+lemma fp06_single_ack:
+  "All c v z p ep t k #i #j.
+     Acknowledged(c,v,z,p,ep,t,k) @i &
+     Acknowledged(c,v,z,p,ep,t,k) @j ==> #i = #j"
+
+lemma fp07_possession:
+  "All c v z p ep t k #i. Confirmed(c,v,z,p,ep,t,k) @i ==>
+     (Ex #j. SentFirst(v,z,p,ep,t,k) @j & j < i) |
+     (Ex #r. Disclosed(v) @r & r < i)"
+
+lemma fp08_confirmed_agreement:
+  "All c v z p ep t k #i. Confirmed(c,v,z,p,ep,t,k) @i ==>
+     (Ex #j #l. Derived(c,v,ep,t,k) @j & ServerKeys(v,z,p,ep,t,k) @l &
+       j < l & l < i) | (Ex #r. Disclosed(v) @r & r < i)"
+
+lemma fp09_peer_binding:
+  "All c v w z y p q ep ep2 t k l #i #j.
+     Acknowledged(c,v,z,p,ep,t,k) @i & ServerKeys(w,y,q,ep2,t,l) @j ==>
+     v = w & z = y & p = q & ep = ep2"
+
+lemma fp11_after_erasure:
+  "All c v ep t k #i #j #r. Derived(c,v,ep,t,k) @i & Erased(ep) @j &
+     Disclosed(v) @r & j < r & i < r &
+     not (Ex #a. Disclosed(v) @a & a < r) ==> not (Ex #l. K(k) @l)"
+
+lemma fp13_transcript:
+  "All c d z y hdr hdr2 ep ep2 ct ct2 t #i #j.
+     Bound(c,z,hdr,ep,ct,t) @i & Bound(d,y,hdr2,ep2,ct2,t) @j ==>
+     z = y & hdr = hdr2 & ep = ep2 & ct = ct2"
+
+lemma fp14_direction:
+  "All c t tx rx #i. ClientLanes(c,t,tx,rx) @i ==> not (tx = rx)"
+
+lemma fp16_order:
+  "All c v z p ep t k #i. Confirmed(c,v,z,p,ep,t,k) @i ==>
+     (Ex #a #b #d. Started(c,v,z,p) @a & Derived(c,v,ep,t,k) @b &
+      Acknowledged(c,v,z,p,ep,t,k) @d & a < b & b < d & d < i)"
+
+lemma fp17_profile:
+  "All c v z p ep t k q #i #j. Acknowledged(c,v,z,p,ep,t,k) @i &
+     Provisioned(v,z,q) @j ==> p = q & j < i"
+
+lemma fp18_channel_separation:
+  "All c d v w ep ep2 t u k #i #j. Derived(c,v,ep,t,k) @i &
+     Derived(d,w,ep2,u,k) @j ==> c = d & #i = #j"
+
+lemma fp19_signing_boundary:
+  "All c v z p ep t k #i. Acknowledged(c,v,z,p,ep,t,k) @i ==>
+     (Ex hdr ph #o #j. Offered(v,z,p,hdr,ep,ph) @o &
+       Checked(c,v,z,p,hdr,ep,ph) @j & o < j & j < i) |
+     (Ex #r #d. Disclosed(v) @r & Derived(c,v,ep,t,k) @d & r < d & d < i)"
+
+lemma fp20_fresh_initialization:
+  "All v w z y p q ep ep2 t u k #i #j.
+     ServerKeys(v,z,p,ep,t,k) @i & ServerKeys(w,y,q,ep2,u,k) @j ==>
+     ep = ep2 & #i = #j"
+
+end

@@ -4097,6 +4097,79 @@
       "signed_record": null,
       "basis": "The prior engineering closure concerns the distribution and documentation. The public history, available reviews, release records and earlier archive reports supplied no substantive signoff bound to the present native tree. A separate challenge comparison is recorded above.",
       "required": "A substantive review disposition against all 20 production files and SR-01 through SR-15, with reviewed functions, findings, configuration limits and challenge record. Retain the SR-12 measurement decision separately."
+    },
+    "formal_precommit": {
+      "parent": "af8b9c5230bbeee3d897f11a50fa532b6f2b20fa",
+      "scope": "PA-02 analytical proof record only. No native jobs or cryptographic primitive tests. The residual product manifest remains locked.",
+      "property_ids": [
+        "FP-01",
+        "FP-02",
+        "FP-04",
+        "FP-05",
+        "FP-06",
+        "FP-07",
+        "FP-08",
+        "FP-09",
+        "FP-11",
+        "FP-13",
+        "FP-14",
+        "FP-15",
+        "FP-16",
+        "FP-17",
+        "FP-18",
+        "FP-19",
+        "FP-20"
+      ],
+      "baseline": "#/residual_execution_manifest/baseline",
+      "venue": "QRCS-CORP/QSTP Ubuntu 24.04 x86-64",
+      "job": "formal",
+      "timeout_minutes": 18,
+      "attempts": 1,
+      "reason": "No retained QSTP model or mechanized outcome for the applicable objectives. This analysis excludes existing H-10 controls and every existing product execution.",
+      "inputs": {
+        "Assurance/Formal/QSTP_KEX.spthy": "4382fe483569eabb79d51ef12e9f8c8f184915eaa5464d7f7e8c5589c042bf1d",
+        "Assurance/Formal/QSTP_State.smt2": "8b5ddfe46d676da4de0f51bbb3df4174c1884a5682d23eeca12178de9eb11c06",
+        ".github/workflows/qstp-pa02-formal.yml": "2e9f523ccf4d328d8630ff3c50b4df553ca95b03b0a59d2f60e10a9aadca343f"
+      },
+      "kex": {
+        "statements": [
+          "fp01_complete",
+          "witness_late_disclosure",
+          "witness_parallel",
+          "fp02_signed_offer",
+          "fp04_session_secret",
+          "fp05_matched_lanes",
+          "fp06_single_ack",
+          "fp07_possession",
+          "fp08_confirmed_agreement",
+          "fp09_peer_binding",
+          "fp11_after_erasure",
+          "fp13_transcript",
+          "fp14_direction",
+          "fp16_order",
+          "fp17_profile",
+          "fp18_channel_separation",
+          "fp19_signing_boundary",
+          "fp20_fresh_initialization"
+        ],
+        "method": "Tamarin 1.12.0 with Maude 3.5.1 under H-10. --prove with no trace bound, 720 second wall limit. Each lemma must be verified with clean diagnostics. Require three reachability witnesses and all universal results. Separate conditional symbolic credit from implementation or primitive acceptance."
+      },
+      "state": {
+        "obligations": [
+          "fp16_base",
+          "fp06_unique_delivery",
+          "fp16_receive_commit",
+          "fp20_transmit_progress",
+          "fp20_exhaustion",
+          "fp14_role_assignment",
+          "fp15_paired_update",
+          "fp15_exposure_base",
+          "fp15_exposure_step",
+          "fp20_serialized_use"
+        ],
+        "method": "Z3 4.8.12-3.1build1. SMT-LIB QF_UFLIA. Check feasible premises then refute each negated implication in an independent stack frame. Require exactly one sat and one unsat per named block in order, 45 second wall limit. Supplemental induction obligations address ordinal, update and exhaustion claims outside key exchange. No certification of compiled code or erasure."
+      },
+      "artifacts": "qstp-pa02-formal with input models, revision and platform, tool versions, package hashes, solver outputs and SHA256SUMS. Incomplete, warning, unexpected or missing results require disposition. Keep positive results. Do not automatically rerun."
     }
   }
 }

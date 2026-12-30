@@ -1,0 +1,100 @@
+name: QSTP PA-02 formal evidence
+on:
+  push:
+    branches: ['assurance/qstp-pa02-formal-af8b9c5']
+permissions:
+  contents: read
+jobs:
+  formal:
+    if: github.repository == 'QRCS-CORP/QSTP' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Check formal inputs and exclude every native suite
+        id: inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence tool/{maude,tamarin}
+          test "$(git rev-parse HEAD:Source/QSTP)" = f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10
+          test "$(git rev-parse HEAD:Source/Tests)" = 8bf4e7630f7aada0698217c51ce2759e0574a4fa
+          echo '4382fe483569eabb79d51ef12e9f8c8f184915eaa5464d7f7e8c5589c042bf1d  Assurance/Formal/QSTP_KEX.spthy
+          8b5ddfe46d676da4de0f51bbb3df4174c1884a5682d23eeca12178de9eb11c06  Assurance/Formal/QSTP_State.smt2' | sha256sum -c
+          git rev-parse HEAD HEAD:Source/QSTP HEAD:Source/Tests > evidence/inputs.txt
+          echo '1a84e4d21b39bca680b08a7ce67c4ed185c7426b' >> evidence/inputs.txt
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >> evidence/inputs.txt
+          cp Assurance/Formal/QSTP_* evidence/
+      - name: Check record induction obligations for FP-06, FP-14, FP-15, FP-16 and FP-20
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          (cd tool && apt-get download z3=4.8.12-3.1build1)
+          sha256sum tool/z3*.deb > evidence/z3-package.txt
+          dpkg-deb -x tool/z3*.deb tool/z3
+          tool/z3/usr/bin/z3 -version | tee evidence/z3-version.txt
+          grep -F '4.8.12' evidence/z3-version.txt
+          timeout 45 tool/z3/usr/bin/z3 evidence/QSTP_State.smt2 | tee evidence/state.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          labels = re.findall(r'^\(echo "([^"]+)"\)',Path('evidence/QSTP_State.smt2').read_text(),re.M)
+          assert len(labels)==len(set(labels))==10
+          assert Path('evidence/state.log').read_text().splitlines()==[s for label in labels for s in (label,'sat','unsat')]
+          PY
+      - name: Prove all 18 key exchange statements including three reachability witnesses
+        if: always() && steps.inputs.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/maude-lang/Maude/releases/download/Maude3.5.1/Maude-3.5.1-linux-x86_64.zip -o tool/maude.zip
+          curl -fsSL --retry 3 https://github.com/tamarin-prover/tamarin-prover/releases/download/1.12.0/tamarin-prover-1.12.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
+          echo '72ed1ca87e3b3d0dfc6ee1436baf154bf04c45ff97d521bec040c5e8dfc8f92c  tool/maude.zip
+          201be06f469e47cff554df6ca93db8366fc2c69d70c61fcbd1370a1074b469c6  tool/tamarin.tar.gz' | sha256sum -c | tee evidence/packages.txt
+          unzip -qo tool/maude.zip -d tool/maude
+          tar -xzf tool/tamarin.tar.gz -C tool/tamarin
+          solver=$(find "$PWD/tool/maude" -type f -name maude -print -quit)
+          exe=$(find "$PWD/tool/tamarin" -type f -name tamarin-prover -print -quit)
+          test -n "$solver" && test -n "$exe"
+          chmod +x "$solver" "$exe"
+          export MAUDE_LIB="$(dirname "$solver")"
+          export PATH="$MAUDE_LIB:$PATH"
+          maude --version | tee evidence/solver.txt
+          grep -Fx '3.5.1' evidence/solver.txt
+          "$exe" --version > evidence/version.txt 2>&1
+          grep -F '1.12.0' evidence/version.txt
+          if grep -Ei 'unsupported version|installation: failed' evidence/version.txt; then exit 1; fi
+          timeout 720 "$exe" --prove evidence/QSTP_KEX.spthy > evidence/kex.log 2>&1 || {
+            head -18 evidence/kex.log
+            exit 1
+          }
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          log=Path('evidence/kex.log').read_text()
+          names=re.findall(r'^lemma ([a-z0-9_]+)',Path('evidence/QSTP_KEX.spthy').read_text(),re.M)
+          results=re.findall(r'^\s*([a-z0-9_]+) \((all-traces|exists-trace)\):\s+verified\b',log,re.M)
+          print(results)
+          assert len(names)==len(set(names))==18
+          assert sorted(names)==sorted(n for n,t in results)
+          assert sum(t=='exists-trace' for n,t in results)==3
+          assert not re.search(r'unsupported version|WARNING:|analysis incomplete|wellformedness checks failed|falsified',log,re.I)
+          PY
+      - name: Retain the proof inputs and individual results
+        if: always() && steps.inputs.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd evidence
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && steps.inputs.outcome == 'success'
+        with:
+          name: qstp-pa02-formal
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
