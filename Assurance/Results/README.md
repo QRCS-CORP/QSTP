@@ -85,6 +85,17 @@ Each signer log contains the same 48 native cases and 33 additional checks. The 
 
 All seven test files match the current tests byte for byte. The [source comparison](../SourceReview.md#historical-functional-correspondence) limits reuse across the changed implementation and dependency. These records contribute no new hosted executions or coverage. The two fixture families use different external signatures with the same native protocol.
 
+## Formal analysis
+
+[Public run 52669606159](https://github.com/QRCS-CORP/QSTP/actions/runs/52669606159/job/162997389169) executed one model-only job on Ubuntu 24.04. The [predeclared scope](https://github.com/QRCS-CORP/QSTP/blob/d3304d817cb0a9520df510746800ae174518f347/Assurance/campaign.json) and [workflow](https://github.com/QRCS-CORP/QSTP/blob/d3304d817cb0a9520df510746800ae174518f347/.github/workflows/qstp-pa02-formal.yml) identify the pinned inputs, criteria and budget. The [original artifact](PA02/18205943966.zip) matches GitHub’s SHA-256 and size. Its ten member digests and both published models were verified. The job executed no native or dependency tests.
+
+| Evidence | Observed result | Acceptance boundary |
+|---|---|---|
+| [Key exchange](../Formal/QSTP_KEX.spthy) | Tamarin 1.12.0 and Maude 3.5.1 verified 15 universal statements and three trace witnesses. | Ideal signatures, fresh encapsulated secret, prevalidated credentials and symbolic output lanes. Acknowledgement checks a public digest. Confirmation requires a later authenticated server record. |
+| [Channel state](../Formal/QSTP_State.smt2) | Z3 4.8.12 returned SAT for the premises and UNSAT for the negated conclusion in each of ten blocks. | Conditional single-direction transitions, complementary slots, serialized ratchets and forward-only epoch induction. Actual erasure and one-way evolution are assumptions. |
+
+The [campaign register](../campaign.json) links each of 17 applicable FP rows to its checked statements, witnesses, source contracts and limitations. Sixteen rows use the key-exchange theory. FP-15 uses the state model. Four rows draw on both. The three original exclusions remain. Counts refer to distinct statements and obligations. No compiled-code equivalence, physical erasure, post-compromise recovery or new runtime coverage is asserted.
+
 ## Verification
 
 From the repository root with Git line endings preserved, run `sha256sum -c Assurance/SHA256SUMS.txt`. The manifest excludes itself. For an individual job, match the recorded artifact ID, archive length and digest, then inspect its environment and test or analyzer output. The three nonverbose native jobs retain the named results in `build/Testing/Temporary/LastTest.log`. The remaining native jobs use `ctest.log` or `native.log`. Original GitHub expiry dates apply only to the hosted copies. The repository retains all 18 original archives.

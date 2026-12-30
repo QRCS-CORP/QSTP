@@ -10,7 +10,8 @@ The [public native directory](../Source/QSTP/) contains **eight C files and twel
 |---|---|
 | [Source and design review](SourceReview.md) | Changes, correspondence with the design, profile selection, API and documentation findings |
 | [Cryptographic profiles](profiles.json) | Per-ID status, compiler selectors, exact protocol strings and job or archive references |
-| [Original file and function inventory](source-inventory.json) | Git object IDs, SHA-256 values, definitions, declarations and direct test calls |
+| [File and function review](source-inventory.json) | Original inventory and 57 current functional review groups across all 20 production files |
+| [Key exchange](Formal/QSTP_KEX.spthy) · [Channel state](Formal/QSTP_State.smt2) · [Proof archive](Results/PA02/18205943966.zip) | [Public proof results](Results/README.md#formal-analysis) and the limits of each model |
 | [Test inventory](Tests/README.md) | Case IDs, suite selection, fixture requirements and workflow sources |
 | [Hosted results](Results/README.md) · [Execution register](Results/hosted.json) | Platform, profile, flags, job IDs, counts, coverage, diagnostics and archive paths |
 | [Dependency mapping](dependencies.json) | Pinned QSC inputs, upstream component revisions and shared hosted capabilities |
@@ -36,17 +37,17 @@ The [technical specification](https://qrcscorp.ca/documents/specification/qstp_s
 | Static analysis | Clang completed seven units with 15 dead-store warnings. Two three-platform CodeQL runs uploaded results. | The maintenance check found no remaining dead stores in the four affected units. CodeQL findings still require disposition. |
 | Platforms | One native smoke target passed on each of Linux, macOS and Windows. | The public loopback record does not establish independent endpoint interoperation. |
 | Dependency evidence | Fifteen named QSC subjects were compared with their component source revisions. | Selected files match for 13 subjects. Profile 03 has [scoped ML-KEM-1024 functional evidence](SourceReview.md#dependency-decision). ML-DSA retains scalar source correspondence. McEliece has integration evidence only. |
-| Formal evidence | The design manuscript and source correspondence are indexed for the applicable objectives. | No accepted current mechanized proof record with non-vacuity and implementation correspondence was recovered. |
+| Formal evidence | Tamarin verified 15 universal statements and three reachability witnesses. Z3 checked ten state obligations. | All 17 applicable objectives have scoped model evidence. FP-15 relies on conditional epoch reasoning. No compiled-code or primitive assurance follows. |
 
 ## Qualification decision
 
-The earlier engineering review remains closed within its recorded scope. **Full QRCS-PSAAS 1.1 acceptance is blocked.** The [register](campaign.json) records 44 scoped observations, 23 pending properties and three exclusions. No residual risk has been accepted.
+The earlier engineering review remains closed within its recorded scope. **Full QRCS-PSAAS 1.1 acceptance is blocked.** The [register](campaign.json) records 61 scoped observations, six pending properties and three exclusions. No residual risk has been accepted.
 
-**Do not dispatch the three frozen jobs.** Earlier Linux results cover every selected case and signer combination. Five shared checks have functional correspondence. The other 56 pairs remain tied to their original configuration. No hosted executions were added.
+**Do not dispatch the three frozen jobs.** Earlier Linux results cover every selected case and signer combination. All five shared and 56 signer-specific observations have [functional correspondence](SourceReview.md#historical-functional-correspondence). The only new execution was a public model analysis.
 
 The [profile inventory](SourceReview.md#profile-inventory) identifies three standard builds, four alternate builds measured in temporary copies, five unverified alternatives and two identifiers rejected by the pinned QSC revision. The standard default is **0x03**. The earlier AP08B matrix shares four identifiers and retains thirteen historical entries outside the current table.
 
-The [engineering dispositions](SourceReview.md#findings-and-disposition) record the compatibility decision for ID 0x04 and the corrected [exchange](../README.md#key-exchange) and [build instructions](../README.md#compilation). The source security review, remaining lifecycle and fault evidence, coverage, analyzer dispositions, protocol-specific fuzzing, bounded verification, timing, binary analysis, formal evidence, interoperation and the applicability of earlier external signing results remain open. Shared tool controls carry no QSTP product credit.
+The [engineering dispositions](SourceReview.md#findings-and-disposition) record the compatibility decision for ID 0x04 and the corrected [exchange](../README.md#key-exchange) and [build instructions](../README.md#compilation). The pending rows cover SR-12 timing and binary evidence, AT-04 ordering, AT-05 replay, AT-07 session isolation, AT-08 ratchet interruption and AT-15 independent interoperability. Broader source security signoff, remaining lifecycle and fault evidence, coverage, analyzer disposition, protocol-specific fuzzing and bounded verification also remain open. Shared tool controls carry no QSTP product credit.
 
 The [historical log register](Results/historical.json) preserves the recovered AP08 and AP09 outcomes under their own baselines. The [verification procedure](Results/README.md#verification) checks the current publication without a new product run.
 

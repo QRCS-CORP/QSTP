@@ -1233,11 +1233,484 @@
             "ML-DSA-87",
             "SLH-DSA-SHAKE-256f"
           ],
-          "disposition": "pending",
-          "basis": "Keep 28 cases per signer as historical outcomes. External API names and adapters changed from mldsa and slhdsa to dilithium and sphincsplus. Dependency changes include X.509 key, signature and verification units. Identical test text cannot establish which changed paths were active or equivalent for each case. Current build and fixture equivalence remains unestablished."
+          "disposition": "scoped_accepted",
+          "basis": "The comparison of the selected interfaces, templates, X.509 callers and retained assertions supports historical functional reuse of 28 checks per signer. See signer_correspondence for the exact substitutions, path limits and case references."
         }
       ],
-      "limits": "Five shared observations support functional reuse at profile 03. All other recovered outcomes retain their original scope. Prepared OpenSSL 3.5.5 inputs carry no product result. No timing, binary, sanitizer, formal, release or new hosted execution credit."
+      "limits": "The five shared and 56 signer-specific observations have functional correspondence at the stated baseline only. No new native invocation, binary match, current credential validation, broader primitive claim or instrumented run.",
+      "signer_correspondence": {
+        "record": "Results/historical.json#/recovered_public_fixtures",
+        "disposition": "scoped_accepted",
+        "families": [
+          "ML-DSA-87",
+          "SLH-DSA-SHAKE-256f"
+        ],
+        "pairs": 56,
+        "rule": "Apply each of the 28 rows to each named R03 public log. Only the historical functional assertion carries forward under the same scalar ID 03 interface and signer family. Preserve the five earlier shared observations separately. Reference lines describe the associated contract, without attributing an internal path or a particular reason for a negative result. No new run, exact fixture or binary match, timing, primitive assurance or formal credit.",
+        "references": "02.01 rows reference provisioning_test.c and 02.02 rows reference pki_test.c. pki_lines identifies the corresponding current pki.c entry points or checks.",
+        "comparison_method": [
+          "Bind historical C and header paths to the R02 manifest and the reconstruction in the historical register. Both tests and pki.h are byte-identical. The root.c changes are limited to comments and a debug-only diagnostic. The native root file reader, hash and self-signature correspondence are in the shared historical record.",
+          "The R02 QSC.zip digest binds the two QSC/slhdsa_shake_*.inc members. The 341-entry C and header comparison excludes .inc files. The three subsequent QSC overlay archives supply no replacement for either include. The historical compilation is inferred from the archive recipe and explicit include paths. There is no compiler trace for these includes.",
+          "Compare text after normalizing CRLF to LF, removing C comments, trimming each line and omitting empty lines. Hash the remaining UTF-8 lines joined by LF with no final newline. Apply the names below to the historical side only. Inputs retain their original SHA-256 values.",
+          "Replace lowercase mldsa and slhdsa with dilithium and sphincsplus, and uppercase MLDSA and SLHDSA likewise. Keep qstp_pki_scheme_* identifiers and X.509 enumeration values unchanged. Map the SHAKE signature and verification APIs to their _detached forms, including sign_detached_deterministic. Map the SLH_DSA_ template prefix to SPHINCSPLUS_PARAM_.",
+          "Join the wrapped pki.c chain verification call. In x509key.c map QSC_MLDSA_SEED_SIZE to QSC_DILITHIUM_GENERATE_SEED_SIZE, both 32. In x509sigver.c omit the old local declaration at line 566 in the unselected EdDSA branch. The 87 selector and complete parameter template match, including the scalar dilithiumbase.c selection.",
+          "For SHAKE-256f compare the selector through its VERIFY binding, the entire common core include and the API through the detached verifier ending at line 218. The same scalar parameters and detached calls are selected. New attached entries, prehash and extra size checks are outside the compared API. Confirm the includes at prior lines 125 and 131 and current lines 201 and 211.",
+          "The ML-DSA-87 public key, private key and signature widths remain 2592, 4896 and 4627. The SHAKE-256f values remain 64, 128 and 49856. Compared fixed-interface argument lists include context and RNG where applicable. No byte identity of compiler output or full dependency is asserted."
+        ],
+        "unchanged_qsc_after_line_endings": [
+          "sha3.c",
+          "sha3.h",
+          "intutils.c",
+          "intutils.h",
+          "memutils.c",
+          "memutils.h",
+          "qsccommon.h",
+          "acp.c",
+          "acp.h",
+          "timestamp.c",
+          "timestamp.h",
+          "dilithium.c",
+          "dilithiumbase.c",
+          "dilithiumbase.h",
+          "x509types.h",
+          "x509cert.c",
+          "x509cert.h",
+          "x509store.c",
+          "x509store.h",
+          "x509verify.c",
+          "x509verify.h",
+          "x509time.c",
+          "x509time.h",
+          "asn1.c",
+          "asn1.h",
+          "x509sigver.h",
+          "x509sig.h",
+          "x509key.h",
+          "fileutils.c",
+          "fileutils.h"
+        ],
+        "source_comparisons": [
+          {
+            "old": "pki.c",
+            "new": "pki.c",
+            "old_sha256": "c95d8ef0bd53abf070124c3c07f786a55ca5362a68acb610e88b2bbf2afe06ce",
+            "new_sha256": "6c6e4d4d095d6acd3cb1e346e0c9c8f248344a0a4b03c550598a06b4f64d73d3",
+            "comparison_sha256": "be278a7a6c8970ae7ea5d4720181a584f600f061fc5f6f19902294dfe3813acf"
+          },
+          {
+            "old": "x509spki.c",
+            "new": "x509spki.c",
+            "old_sha256": "41ea0b0b9a50a58585ca90e4b0b63d17797be8c2bb456904c24132ab1acd5efd",
+            "new_sha256": "54092418b64f44bd9f89f664a52d95559c0f4bb95a58811b0b5e70caaf3936c6",
+            "comparison_sha256": "8c547ae3d777e8669e69ffe417b2b4561ba94f1e84350f83cdb2951ede474248"
+          },
+          {
+            "old": "x509spki.h",
+            "new": "x509spki.h",
+            "old_sha256": "89d162116715b270da6ea0cada9bf55aae647dcc7f8554aa3d77b9aa407687b6",
+            "new_sha256": "bb085528bc828f6da31eb62efe7e73975ad2c6d79b25a26d241b4749e9027423",
+            "comparison_sha256": "3193b3ef39f64e90eed8bf539901672a1eff5dd3edc4c5787b430e52536b6a14"
+          },
+          {
+            "old": "x509key.c",
+            "new": "x509key.c",
+            "old_sha256": "5e525ffec38563e613626d8e1a5c1a35bba4ed854dbf0da9e719653f281322d0",
+            "new_sha256": "4ef96727287ae6730148bee8a6b73021037174e7de2813008e60de221c06a691",
+            "comparison_sha256": "21d17609d0c2bd162cbe9df400c662f00867bf53617ea4028690f29fc30739e8"
+          },
+          {
+            "old": "x509sig.c",
+            "new": "x509sig.c",
+            "old_sha256": "fc216392e242d690852c463b64b15d0a64e81444a9d22b2f10d324278c44093d",
+            "new_sha256": "452f1a99ec62395de9be95c249eb2d14218f0ca8e2618616260c7e2445b53ac4",
+            "comparison_sha256": "14a3afa620a72de89296c4b5059e8c4c73eae895a19d102e5d00002321cab0ba"
+          },
+          {
+            "old": "x509sigver.c",
+            "new": "x509sigver.c",
+            "old_sha256": "dea9f7327dea6ada6c8b2ab3791f564d14dbbff4064d336866eb6042c8dae2fb",
+            "new_sha256": "4092e0afac344de5b24de48062c10ceefb42e167a97fd45143c187468bb85fbb",
+            "comparison_sha256": "1cdac3f1024e72344f4273a3fba3f8156bd0ca2d0fa4d9922b72021157e981a5"
+          },
+          {
+            "old": "mldsa_parameter_impl.h",
+            "new": "dilithium_parameter_impl.h",
+            "old_sha256": "b7b1d2c701d99a28b1140ee18c371a0810b55570cb11c69384dd3e213e04952d",
+            "new_sha256": "26bee7fb08e80c84ff98b1e40fe71abbc4cefc0c536a7fe0a023edafd4324f03",
+            "comparison_sha256": "d2ca09f1a43bd6333095d4f363a3857ac8507734578cf2200bbbaf7d83ed6bce"
+          },
+          {
+            "old": "mldsa87.c",
+            "new": "dilithium87.c",
+            "old_sha256": "b972f9b96392c1d1532f71bac9cf56da519d55682c44472eea2264ca620c0287",
+            "new_sha256": "5bda220e357e6aab2e2e5f262983ef0cc0ca68695e235e0edb1da6ba4573edce",
+            "comparison_sha256": "3d8fbdeb4ca728c5bb380716e961ad2962dc50022eb2f7018ec577c17a6d1617"
+          },
+          {
+            "old": "slhdsa_shake256f.c",
+            "new": "sphincsplus_shake256f.c",
+            "old_sha256": "58f18831d567daa303b61d92686a965edfc2592260e36be631cad839d9dab849",
+            "new_sha256": "d09be1000dc7230e4fedf6e34e5f002cade680b6dba3dd0809d1c54ded6c1c3c",
+            "comparison_sha256": "620ca22cf6b30b13361712cea018e32f99d6edb395f3dd855e187f705681850f"
+          },
+          {
+            "old": "slhdsa_shake_api.inc",
+            "new": "sphincsplus_shake_api.inc",
+            "old_sha256": "3410930f77fc38d8c8a5daff7cbf342c78a534865863f4c9537940c5c6e6d2f8",
+            "new_sha256": "a5610c5a794eedc7d9b097d8ac46e021735b8257bb809412c3bb4542673f7e28",
+            "comparison_sha256": "102ceaf59cee16360f0c1fe89cd83ba5b9375d274062b64374bb61a591cc6ade"
+          },
+          {
+            "old": "slhdsa_shake_core.inc",
+            "new": "sphincsplus_shake_core.inc",
+            "old_sha256": "382708adf874929d7c762cbc53f8e3ccde6e77293aa15852c9b32349d641f957",
+            "new_sha256": "b01bb584b5b6c39394a50de79befff1432e8e2320dcaad8670f148d5659e4c05",
+            "comparison_sha256": "658ade6ce026cf278d3f07415ed8b7965b3ad681ee0b4c25d757cdce63987786"
+          }
+        ],
+        "cases": [
+          {
+            "id": "02.01.021",
+            "test_lines": [
+              323,
+              342
+            ],
+            "pki_lines": [
+              703,
+              874
+            ],
+            "credit": "The file request equaled the separately constructed in-memory request for that signer."
+          },
+          {
+            "id": "02.01.022",
+            "test_lines": [
+              361,
+              375
+            ],
+            "pki_lines": [
+              910,
+              967,
+              1008,
+              1042
+            ],
+            "credit": "The software proof was written, detached, attached again and accepted through the verifier. Both checks use the same library."
+          },
+          {
+            "id": "02.01.023",
+            "test_lines": [
+              377,
+              387
+            ],
+            "pki_lines": [
+              762,
+              910
+            ],
+            "credit": "The altered detached signature was rejected and no proof file was observed."
+          },
+          {
+            "id": "02.02.002",
+            "test_lines": [
+              119,
+              123
+            ],
+            "pki_lines": [
+              721,
+              362
+            ],
+            "credit": "The original two-certificate path and detached proof were accepted."
+          },
+          {
+            "id": "02.02.003",
+            "test_lines": [
+              130,
+              132
+            ],
+            "pki_lines": [
+              731
+            ],
+            "credit": "The changed domain marker was rejected."
+          },
+          {
+            "id": "02.02.004",
+            "test_lines": [
+              133,
+              135
+            ],
+            "pki_lines": [
+              737
+            ],
+            "credit": "The proof carrying a different scheme was rejected."
+          },
+          {
+            "id": "02.02.005",
+            "test_lines": [
+              136,
+              138
+            ],
+            "pki_lines": [
+              739
+            ],
+            "credit": "The proof carrying a different signer digest was rejected."
+          },
+          {
+            "id": "02.02.006",
+            "test_lines": [
+              139,
+              141
+            ],
+            "pki_lines": [
+              749
+            ],
+            "credit": "The changed detached signature was rejected."
+          },
+          {
+            "id": "02.02.007",
+            "test_lines": [
+              145,
+              150
+            ],
+            "pki_lines": [
+              731
+            ],
+            "credit": "Absent proof was rejected."
+          },
+          {
+            "id": "02.02.008",
+            "test_lines": [
+              145,
+              151
+            ],
+            "pki_lines": [
+              731,
+              737
+            ],
+            "credit": "The shorter proof was rejected."
+          },
+          {
+            "id": "02.02.009",
+            "test_lines": [
+              145,
+              152
+            ],
+            "pki_lines": [
+              731,
+              737
+            ],
+            "credit": "The longer proof was rejected. The two families differ in proximity to the maximum length."
+          },
+          {
+            "id": "02.02.010",
+            "test_lines": [
+              156,
+              163
+            ],
+            "pki_lines": [
+              686,
+              738
+            ],
+            "credit": "The root carrying an altered native signature was rejected."
+          },
+          {
+            "id": "02.02.011",
+            "test_lines": [
+              164,
+              168
+            ],
+            "pki_lines": [
+              686,
+              703,
+              749
+            ],
+            "credit": "A separately generated valid native root did not accept the original detached proof. This is an enrollment observation only."
+          },
+          {
+            "id": "02.02.012",
+            "test_lines": [
+              172,
+              179
+            ],
+            "pki_lines": [
+              347,
+              709
+            ],
+            "credit": "The restricted signer usage did not produce a request."
+          },
+          {
+            "id": "02.02.013",
+            "test_lines": [
+              180,
+              181
+            ],
+            "pki_lines": [
+              347,
+              709
+            ],
+            "credit": "The unrestricted usage allowed request construction."
+          },
+          {
+            "id": "02.02.014",
+            "test_lines": [
+              185,
+              191
+            ],
+            "pki_lines": [
+              382,
+              747
+            ],
+            "credit": "The different configured signer fingerprint was rejected."
+          },
+          {
+            "id": "02.02.015",
+            "test_lines": [
+              192,
+              195
+            ],
+            "pki_lines": [
+              374,
+              747
+            ],
+            "credit": "The empty anchor store was rejected."
+          },
+          {
+            "id": "02.02.016",
+            "test_lines": [
+              201,
+              207
+            ],
+            "pki_lines": [
+              283,
+              362,
+              747
+            ],
+            "credit": "The all-PQ policy accepted the PQ fixture. No classical compatibility result is inferred."
+          },
+          {
+            "id": "02.02.017",
+            "test_lines": [
+              208,
+              212
+            ],
+            "pki_lines": [
+              379,
+              408,
+              409
+            ],
+            "credit": "The required-CRL policy without evidence returned false. No successful CRL lookup is inferred."
+          },
+          {
+            "id": "02.02.018",
+            "test_lines": [
+              245,
+              255
+            ],
+            "pki_lines": [
+              830,
+              834,
+              838
+            ],
+            "credit": "The authorized callback ran and returned a proof equal to the fixture."
+          },
+          {
+            "id": "02.02.019",
+            "test_lines": [
+              256,
+              260
+            ],
+            "pki_lines": [
+              382,
+              830
+            ],
+            "credit": "The alternate signer policy produced zero length without invoking the callback."
+          },
+          {
+            "id": "02.02.020",
+            "test_lines": [
+              261,
+              263
+            ],
+            "pki_lines": [
+              774,
+              778
+            ],
+            "credit": "Insufficient attachment capacity yielded failure with zero length."
+          },
+          {
+            "id": "02.02.021",
+            "test_lines": [
+              289,
+              292
+            ],
+            "pki_lines": [
+              1042,
+              850
+            ],
+            "credit": "The default file verifier accepted the PQ path."
+          },
+          {
+            "id": "02.02.022",
+            "test_lines": [
+              304,
+              317
+            ],
+            "pki_lines": [
+              943,
+              803
+            ],
+            "credit": "The default PQ provider ran and reproduced the fixture proof."
+          },
+          {
+            "id": "02.02.023",
+            "test_lines": [
+              368,
+              373
+            ],
+            "pki_lines": [
+              967,
+              583,
+              721
+            ],
+            "credit": "A software-generated proof passed a separate call to the same verifier."
+          },
+          {
+            "id": "02.02.024",
+            "test_lines": [
+              375,
+              379
+            ],
+            "pki_lines": [
+              967,
+              803,
+              762
+            ],
+            "credit": "The software operation rejected a one-byte proof capacity and reported zero length."
+          },
+          {
+            "id": "02.02.025",
+            "test_lines": [
+              381,
+              383
+            ],
+            "pki_lines": [
+              967,
+              988
+            ],
+            "credit": "A shortened PKCS #8 fixture yielded failure and zero length."
+          },
+          {
+            "id": "02.02.026",
+            "test_lines": [
+              394,
+              405
+            ],
+            "pki_lines": [
+              967,
+              991,
+              994
+            ],
+            "credit": "A different signing key yielded failure and zero length. The verdict does not identify an internal branch."
+          }
+        ]
+      }
     }
   }
 }

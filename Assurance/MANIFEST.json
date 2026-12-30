@@ -61,13 +61,16 @@
     "scope_status": "frozen",
     "dispatch_allowed": false,
     "source_revision": "71abc54064abb3c9cb0f358b2706dd446434d445",
-    "sha256": "3b961de38d3ad4f5fc4570919c13f0c407f5e31ca8905b57d31698aaeba09646",
-    "properties_sha256": "b214d803aa45b9fe60eb8695e8196d4ad0612e7f017444e49e1d4062d897a995",
+    "sha256": "8da75ffbeb27b30811c3bf93f2b67ce1000284ce641a3e77d0308b11275b0576",
+    "properties_sha256": "48195ef33d24433deb0e983363ec311ff30414235347b18bf3349c47b7735784",
     "encoding": "Hash each referenced JSON value independently with UTF-8, recursive key sorting, literal non-ASCII characters, comma and colon separators, and no whitespace or trailing newline.",
-    "version": 4,
+    "version": 5,
     "preparation_record": "campaign.json#/residual_execution_manifest/preflight/record",
     "eligibility_record": "campaign.json#/residual_execution_manifest/repeat_prevention",
     "eligible_jobs": 0
   },
-  "acceptance_review": "campaign.json#/acceptance_review"
+  "acceptance_review": "campaign.json#/acceptance_review",
+  "formal_evidence": "Results/PA02/18205943966.zip",
+  "formal_record": "campaign.json#/acceptance_review/formal_review",
+  "functional_record": "source-inventory.json#/current_correspondence/functional_review"
 }

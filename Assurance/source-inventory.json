@@ -1428,6 +1428,1633 @@
         },
         "basis": "Static message sizes from kex.c and profile 03 headers. The configuration field width is 42. No observed packet or independent endpoint vector is claimed."
       }
+    },
+    "functional_review": {
+      "native_tree": "f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10",
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "review_date": "2026-12-29",
+      "reviewer": "OpenAI Codex, internal implementation review with separate source and evidence challenge passes.",
+      "scope": "Public C interfaces and functional behavior, default native profile 03 unless otherwise stated. The groups identify all 222 definition names. Header declarations use the path inventories above. The conditional certificate verifier accounts for the additional form. File inclusion does not assert execution of an inactive configuration.",
+      "line_reference": "Inclusive, one-based current Source/QSTP lines and Source/QSC lines at the pin. PKI groups share the referenced header map. Original source metadata stays attached to the earlier comparison.",
+      "files": 20,
+      "definitions": 222,
+      "declarations": 153,
+      "groups": [
+        {
+          "functions": [
+            "kex_send_network_error",
+            "kex_read",
+            "kex_receive_record",
+            "kex_send_record"
+          ],
+          "source_lines": {
+            "kex.c": "64-85,90-104,697-786",
+            "qstp.c": "1155-1212",
+            "transport.h": "60-135"
+          },
+          "qsc_lines": {
+            "socketbase.h": "523,637"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-07",
+            "SR-08",
+            "SR-09",
+            "SR-11"
+          ],
+          "review": "Each normal receive reads the 21-byte header and then the exact body selected by the expected flag and length. The error packet path consumes the fixed error length and returns a generic failure. Successful header validation advances RX. A complete send with matching serialized length and byte count advances TX. The client and server use the same four body sizes, 58, 6227, 1568 and 32 bytes under profile 03.",
+          "limit": "The pre-key error is best effort. A callback supplies progress on the controlled path. This review assumes valid caller-owned buffers and synchronous transport contracts.",
+          "group": "G01"
+        },
+        {
+          "functions": [
+            "kex_client_reset",
+            "kex_dispose_private_key",
+            "kex_dispose_public_key",
+            "kex_initialize_cipher_keys",
+            "kex_server_reset",
+            "kex_buffer_dispose"
+          ],
+          "source_lines": {
+            "kex.c": "106-117,128-208,817-824",
+            "kex.h": "106-140"
+          },
+          "qsc_lines": {
+            "memutils.h": "152,176,394"
+          },
+          "sr_ids": [
+            "SR-03",
+            "SR-04",
+            "SR-09"
+          ],
+          "review": "The server owns its ephemeral pair. Reinitialization releases previous allocations, public-key allocation failure releases the new private key and server reset clears both pointers and copied credentials. Client reset clears its copied transcript and verification data. The two record buffers follow the allocated capacities to erase and free.",
+          "limit": "No assertion about compiler-level erasure, post-failure caller cleanup or unwritten memory. Reset of valid state follows the admitted path, distinct from argument rejection.",
+          "group": "G02"
+        },
+        {
+          "functions": [
+            "kex_client_connect_request",
+            "kex_server_serial_verify",
+            "kex_server_connect_response"
+          ],
+          "source_lines": {
+            "kex.c": "119-126,239-285,489-592",
+            "client.c": "173-188",
+            "server.c": "128-169",
+            "qstp.c": "96-106"
+          },
+          "qsc_lines": {
+            "acp.h": "138",
+            "intutils.h": "668",
+            "kyber.h": "258",
+            "dilithium.h": "231",
+            "memutils.h": "285"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-05",
+            "SR-06",
+            "SR-07",
+            "SR-08",
+            "SR-12"
+          ],
+          "review": "The cleared request buffer receives the serial followed by 41 bytes from the fixed profile field. The server compares the configured label prefix and serial, requires unexpired state, obtains an ephemeral pair and signs the digest of the serialized response header, certificate-pair seed and public key. It commits the digest only after the fixed signed-message length is returned. The peer credentials precede the request.",
+          "limit": "Profile matching refers to the compared field, not negotiation or a complete raw frame signature. The ideal profile symbol omits padding. No timing inference follows from the comparison API.",
+          "group": "G03"
+        },
+        {
+          "functions": [
+            "kex_client_exchange_request",
+            "kex_server_exchange_response"
+          ],
+          "source_lines": {
+            "kex.c": "82-85,302-423,610-687",
+            "qstp.h": "600-615"
+          },
+          "qsc_lines": {
+            "dilithium.h": "262",
+            "kyber.h": "219,234",
+            "sha3.h": "332,382,643,658",
+            "rcs.h": "257",
+            "acp.h": "138"
+          },
+          "sr_ids": [
+            "SR-02",
+            "SR-04",
+            "SR-05",
+            "SR-06",
+            "SR-07",
+            "SR-08",
+            "SR-12"
+          ],
+          "review": "The client checks signature recovery and digest size and compares the recomputed value before encapsulation. The server requires successful decapsulation. Both extend the prior transcript by the ciphertext and use the shared secret, 16-byte session name and 32-byte customization in the same cSHAKE-256 argument positions. Bytes 0–31 and 32–63 form the first key and nonce. Bytes 64–95 and 96–127 form the second. The client transmits with the first pair and the server receives with it. The next permutation supplies ratchet state. Local secret and output arrays go through secure erase. The server releases the ephemeral private key after successful decapsulation.",
+          "limit": "The ideal KEM models successful output correspondence. Real randomness, invalid ciphertext semantics, timing and machine-level memory effects remain outside the formal model.",
+          "group": "G04"
+        },
+        {
+          "functions": [
+            "kex_client_establish_verify"
+          ],
+          "source_lines": {
+            "kex.c": "432-468,661-665,888-896"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-06",
+            "SR-07",
+            "SR-08"
+          ],
+          "review": "After an exchange request the client accepts the expected response body only on equality with its public final digest. It then sets the established flag. Comparison failure selects authentication failure and clears the flag.",
+          "limit": "This establishes transcript agreement at the receiving client. Only a later incoming authenticated record supplies directional key possession evidence.",
+          "group": "G05"
+        },
+        {
+          "functions": [
+            "kex_timeout_begin",
+            "kex_timeout_end",
+            "qstp_kex_client_key_exchange",
+            "qstp_kex_client_key_exchange_transport"
+          ],
+          "source_lines": {
+            "kex.c": "793-811,826-918",
+            "kex.h": "157-192",
+            "qstp.c": "3531-3543"
+          },
+          "qsc_lines": {
+            "socketbase.h": "676,749",
+            "memutils.h": "152,285,394"
+          },
+          "sr_ids": [
+            "SR-02",
+            "SR-03",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-11",
+            "SR-13",
+            "SR-14"
+          ],
+          "review": "The client uses the larger of its two request and two response capacities for each buffer. Each step gates the next on success. Legacy mode saves both socket options, sets receive and send separately and restores both after success. A failed restore changes the outcome to connection failure. Controlled mode borrows exact I/O policy. Cleanup disposes both allocations and resets admitted KEX state before returning.",
+          "limit": "The exclusive caller owns the socket and disposes connection state on failure. No concurrent use or timeout-liveness guarantee.",
+          "group": "G06"
+        },
+        {
+          "functions": [
+            "qstp_kex_server_key_exchange",
+            "kex_server_exchange",
+            "qstp_kex_server_key_exchange_transport",
+            "qstp_kex_server_key_exchange_interruptible"
+          ],
+          "source_lines": {
+            "kex.c": "920-1039",
+            "kex.h": "141-158,191-212",
+            "server.c": "181-286"
+          },
+          "qsc_lines": {
+            "socketbase.h": "523,637",
+            "memutils.h": "152,285,394"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-03",
+            "SR-04",
+            "SR-07",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-11",
+            "SR-13",
+            "SR-14"
+          ],
+          "review": "The server allocates request storage before the first read and response storage only after the request succeeds. It sends the response before receiving the ciphertext. Success requires completion of the public acknowledgement send. The common exit clears frame and KEX storage and invalidates the exchange flag on failure. The interruptible entry requires both hooks and a running flag. The legacy wrapper supplies no transport.",
+          "limit": "The listener controls admission and worker ownership. KEX does not close the borrowed socket. No scheduling bound or exhaustive cancellation claim.",
+          "group": "G07"
+        },
+        {
+          "functions": [
+            "qstp_configuration_from_string",
+            "qstp_configuration_to_string",
+            "qstp_signature_scheme_from_string",
+            "qstp_signature_scheme_to_string",
+            "qstp_version_from_string",
+            "qstp_version_to_string"
+          ],
+          "source_lines": {
+            "qstp.c": "1-142,371-413,3545-3594,3677-3708",
+            "qstp.h": "1-475,792-795,928-932,1203-1223,1840-1856,1875-1892"
+          },
+          "qsc_lines": {
+            "stringutils.h": "171,242,251,282,376",
+            "rcs.h": "152-182",
+            "dilithium.h": "162-174"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-06",
+            "SR-14",
+            "SR-15"
+          ],
+          "review": "Profile 03 selects the fixed 42-byte protocol field and default Dilithium, Kyber and RCS interfaces. Full-length label matches index a 15-entry table including the null selection. Reverse lookup returns borrowed static text or NULL. The six signature scheme names have a separate enumeration. Certificate decoding checks the two hex digits after 0x before conversion.",
+          "limit": "Lookup is independent of build availability. The ID 04 legacy symbol does not override its recorded label. The QRCS-PREL notices are present. Editorial qualifications are listed separately.",
+          "group": "G08"
+        },
+        {
+          "functions": [
+            "qstp_certificate_text_consume",
+            "qstp_certificate_text_consume_newline",
+            "qstp_certificate_text_finish",
+            "qstp_certificate_text_read_base64",
+            "qstp_certificate_text_read_line",
+            "qstp_certificate_name_valid",
+            "qstp_certificate_time_encode",
+            "qstp_certificate_time_decode",
+            "qstp_certificate_write_line",
+            "qstp_certificate_write_base64"
+          ],
+          "source_lines": {
+            "qstp.c": "203-370,1715-1902",
+            "qstp.h": "475-571,1106-1201,1441-1479,1633-1671"
+          },
+          "qsc_lines": {
+            "encoding.h": "406-472",
+            "timestamp.h": "133,185,194",
+            "memutils.h": "152,176,225,285,448"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-09",
+            "SR-14"
+          ],
+          "review": "Literal reads first establish position within length. A successful line read commits the scanned count and next cursor only after LF and capacity checks. Base64 uses 48-byte input groups, 64 text columns and 65 bytes of temporary line storage. Both directions account for a blank line after a full last line. The decode temporary is cleared and freed. The finish rule allows no suffix or one trailing NUL. UTC text has a Z marker. Legacy unmarked dates use a local calendar round trip.",
+          "limit": "The text grammar assumes stable disjoint input and output. Legacy calendar conversion depends on host timezone and time_t. Structural decoding is separate from certificate validation.",
+          "group": "G09"
+        },
+        {
+          "functions": [
+            "session_lock",
+            "session_unlock",
+            "qstp_session_callback_mutex",
+            "qstp_session_attach",
+            "qstp_session_acquire",
+            "qstp_session_release",
+            "qstp_session_identity",
+            "qstp_session_is_open",
+            "qstp_session_request_close"
+          ],
+          "source_lines": {
+            "qstp.c": "414-621",
+            "qstp.h": "1046-1104",
+            "transport.h": "172-192",
+            "client.c": "347-375",
+            "server.c": "331-440"
+          },
+          "qsc_lines": {
+            "memutils.h": "152,176,186,217"
+          },
+          "sr_ids": [
+            "SR-03",
+            "SR-04",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-13",
+            "SR-14"
+          ],
+          "review": "Attach stores one owner reference and a borrowed state and mutex. Registry updates use SRW or pthread locking. Acquisition by active state or retained identity increases the count. The lazy aligned snapshot copies slot and peer metadata, replaces the descriptor with the invalid sentinel and leaves cipher storage zeroed. Closing blocks subsequent admission. The final reference unlinks before releasing snapshot and handle with their matching allocators.",
+          "limit": "The owner retains the state and cipher mutex until admitted operations drain. Workers must acquire while the callback identity is valid and release once per reference. The open query is a snapshot. No scheduler or liveness proof.",
+          "group": "G10"
+        },
+        {
+          "functions": [
+            "session_send_exact",
+            "qstp_session_send",
+            "qstp_session_detach"
+          ],
+          "source_lines": {
+            "qstp.c": "622-820",
+            "qstp.h": "1087-1104,598-647",
+            "transport.h": "179-201"
+          },
+          "qsc_lines": {
+            "async.h": "315,333",
+            "socketbase.h": "600,658,676,749",
+            "timerex.h": "121,128",
+            "memutils.h": "394"
+          },
+          "sr_ids": [
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-11",
+            "SR-13"
+          ],
+          "review": "Admission increments operations before releasing the registry lock. The write uses exactly header plus payload plus tag bytes. After taking the cipher mutex it checks the open state again. The write loop advances by actual send progress under the original timeout or a 30-second fallback and attempts timeout restoration. A failed managed transform or write closes both directions without a trailing notification. The allocated frame is erased and freed. Allocation failure and the normal tail both release the operation count. Detach withdraws state, waits outside the registry lock between checks, then decides notification.",
+          "limit": "A completed transform precedes socket delivery. A transmit error ends this stream. No rollback, wall-clock latency guarantee, peer acknowledgment or schedule exploration follows.",
+          "group": "G11"
+        },
+        {
+          "functions": [
+            "qstp_connection_close",
+            "qstp_connection_close_transport",
+            "qstp_connection_notify_transport",
+            "qstp_decrypt_error_message",
+            "qstp_connection_state_dispose",
+            "qstp_packet_clear",
+            "qstp_packet_error_message"
+          ],
+          "source_lines": {
+            "qstp.c": "821-984,1348-1379",
+            "qstp.h": "617-635,845-909,1046-1057,1225-1251,1391-1404",
+            "transport.h": "155-170"
+          },
+          "qsc_lines": {
+            "rcs.h": "240,261-304",
+            "socketbase.h": "400,409,637"
+          },
+          "sr_ids": [
+            "SR-04",
+            "SR-06",
+            "SR-07",
+            "SR-08",
+            "SR-09",
+            "SR-11",
+            "SR-12"
+          ],
+          "review": "Notification reserves the next sequence before transmission. Established closure uses the serialized header and a one-byte status with a tag. Earlier notification sends a one-byte status. The wire value is capped at 0x1B while local statuses extend to 0x20. Established receive requires the expected flag, sequence, time and tagged width and commits the counter only on successful transform. Owner disposal clears both cipher contexts, the ratchet seed, descriptor metadata, counters, slot ID and exchange flag.",
+          "limit": "Close notification, socket close, storage disposal and boundary EOF have separate meanings. The owner stops workers and closes the descriptor before disposal. No product-level observation or timing decision follows from status mapping.",
+          "group": "G12"
+        },
+        {
+          "functions": [
+            "qstp_decrypt_packet",
+            "qstp_encrypt_packet_internal",
+            "qstp_encrypt_packet",
+            "qstp_encrypt_packet_direction"
+          ],
+          "source_lines": {
+            "qstp.c": "985-1140",
+            "qstp.h": "137-146,598-647,1030-1057,1253-1279",
+            "transport.h": "190-201",
+            "client.c": "247-268",
+            "server.c": "355-385"
+          },
+          "qsc_lines": {
+            "rcs.h": "152-182,261-304"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-06",
+            "SR-07",
+            "SR-08",
+            "SR-10",
+            "SR-12"
+          ],
+          "review": "Transmit accepts 1 through 65,504 plaintext bytes with a 32-byte tag. Both directions require established state and guard UINT64_MAX before advancing. The authenticated header carries the tagged length. Receive checks the next sequence, time, flag and payload range before subtraction. A successful transform commits one increment. Failed receive authentication returns zero length. Failed transmit transform clears packet length and flag. The legacy entry also invalidates exchange state. The directional entry delegates termination to its owner.",
+          "limit": "QSC requires length excluding the tag and adequate buffers. Only exact in-place or disjoint transformation is covered. The contract requires ending a failed stream. This local transition argument supplies no independent packet trace, optimized-code result or persistent restart proof.",
+          "group": "G13"
+        },
+        {
+          "functions": [
+            "qstp_header_create",
+            "qstp_header_validate",
+            "qstp_packet_header_deserialize",
+            "qstp_packet_header_serialize",
+            "qstp_packet_set_utc_time",
+            "qstp_packet_time_valid",
+            "qstp_packet_to_stream"
+          ],
+          "source_lines": {
+            "qstp.c": "1155-1221,1615-1714",
+            "qstp.h": "565-571,617-674,1030-1037,1290-1311,1322-1336,1406-1430",
+            "kex.c": "741-779"
+          },
+          "qsc_lines": {
+            "intutils.h": "519,528,544,552",
+            "timestamp.h": "231"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-06",
+            "SR-08",
+            "SR-11",
+            "SR-14"
+          ],
+          "review": "Header serialization and parsing agree on flag, little-endian payload size, sequence and UTC seconds at offsets 0, 1, 5 and 13. Payload begins at 21. Timestamp comparison first bounds both endpoints of the inclusive 60-second window. The exchange validator checks the supplied expectation, increments receive state on header success and treats the error flag separately. This precedes the exchange payload decision.",
+          "limit": "Fixed-size helpers rely on caller-provided storage. A valid handshake header cannot alone indicate payload acceptance or acquisition of a traffic key.",
+          "group": "G14"
+        },
+        {
+          "functions": [
+            "qstp_error_to_string",
+            "qstp_log_error",
+            "qstp_log_message",
+            "qstp_log_status",
+            "qstp_log_system_error",
+            "qstp_log_write",
+            "qstp_get_error_description"
+          ],
+          "source_lines": {
+            "qstp.c": "143-202,1141-1154,1222-1347",
+            "qstp.h": "801-881,1281-1288,1313-1320,1350-1389",
+            "logger.c": "355"
+          },
+          "qsc_lines": {
+            "stringutils.h": "182,214"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-04",
+            "SR-09",
+            "SR-12"
+          ],
+          "review": "Lookup bounds are 19 message and 33 status entries. The status writer accepts optional non-secret operation context, checks composed length and reports the logger return value. Unknown statuses use fixed text. The legacy void interfaces discard write status.",
+          "limit": "The caller owns the diagnostic label. The test logger does not establish production file behavior. A string table alone supplies no product leakage measurement.",
+          "group": "G15"
+        },
+        {
+          "functions": [
+            "qstp_receive_exact_while",
+            "qstp_receive_exact_guarded",
+            "qstp_set_network_timeout",
+            "qstp_socket_wait_read",
+            "qstp_socket_error_is_fatal"
+          ],
+          "source_lines": {
+            "qstp.c": "1380-1551,3531-3544,3595-3676",
+            "qstp.h": "574-598,692-698,1830-1838,1858-1873",
+            "transport.h": "95-133",
+            "kex.c": "793-811"
+          },
+          "qsc_lines": {
+            "async.h": "125",
+            "socketbase.h": "676,749",
+            "timerex.h": "121,128"
+          },
+          "sr_ids": [
+            "SR-02",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-11",
+            "SR-13",
+            "SR-14"
+          ],
+          "review": "Each read is limited to remaining bytes or INT32_MAX. Positive progress restarts the socket inactivity clock. The separate handshake start and remaining-budget callback constrain the polling wait independently. The stop flag is observed before and after readiness. Windows select and POSIX poll map timeout to would-block. Zero-byte recv reports disconnection. The fatal-status helper enumerates six socket errors.",
+          "limit": "This establishes intended polling and progress semantics under one reader. Neither deadline precision nor cancellation on every platform has been measured.",
+          "group": "G16"
+        },
+        {
+          "functions": [
+            "qstp_receive_packet",
+            "qstp_receive_packet_transport"
+          ],
+          "source_lines": {
+            "qstp.c": "1552-1614",
+            "qstp.h": "617-680,887-909,1030-1037,1338-1348",
+            "transport.h": "74-94",
+            "client.c": "138-164,406-460"
+          },
+          "qsc_lines": {
+            "socketbase.h": "512-523"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-07",
+            "SR-08",
+            "SR-11",
+            "SR-13"
+          ],
+          "review": "The receiver first establishes capacity for 21 bytes and requires successful exact header progress. Only then does it subtract the header and compare the remaining capacity and 65,536-byte bound. It distinguishes data, a 64-byte tagged ratchet and a 33-byte tagged close. Exact body receipt publishes a borrowed payload pointer. On failure after admission the length and pointer are cleared. EOF before any header byte maps to channel down.",
+          "limit": "The frame check supplies no authentication. The caller retains frame storage through processing. Raw EOF does not count as an authenticated peer close.",
+          "group": "G17"
+        },
+        {
+          "functions": [
+            "qstp_root_certificate_compare",
+            "qstp_root_certificate_decode",
+            "qstp_root_certificate_encoded_size",
+            "qstp_root_certificate_encode",
+            "qstp_server_certificate_compare",
+            "qstp_server_certificate_decode",
+            "qstp_server_certificate_encoded_size",
+            "qstp_server_certificate_encode"
+          ],
+          "source_lines": {
+            "qstp.c": "1903-2073,2111-2219,2831-2976,3008-3100",
+            "qstp.h": "1106-1201,1432-1479,1624-1671"
+          },
+          "qsc_lines": {
+            "encoding.h": "406-472",
+            "stringutils.h": "282",
+            "memutils.h": "246"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-06",
+            "SR-09"
+          ],
+          "review": "The root and child readers consume field labels in order, check serial widths and protocol names, read signed hash and verification key blocks and require a complete footer. Child text adds the issuer root serial. Root authority fields are compile conditional. Comparators use individual fields including signatures. Encoders validate the current version, profile, issuer and dates, then return bytes used including NUL. A failed write leaves a nonempty supplied buffer as the empty string.",
+          "limit": "Encoded-size queries are allocation requirements. The actual length varies with the issuer and protocol label. Comparison is structural and does not decide trust.",
+          "group": "G18"
+        },
+        {
+          "functions": [
+            "qstp_root_certificate_deserialize",
+            "qstp_root_certificate_serialize",
+            "qstp_root_certificate_to_file",
+            "qstp_root_file_to_certificate",
+            "qstp_server_certificate_deserialize",
+            "qstp_server_certificate_serialize",
+            "qstp_server_certificate_to_file",
+            "qstp_server_file_to_certificate"
+          ],
+          "source_lines": {
+            "qstp.c": "2074-2110,2322-2380,2513-2537,2977-3007,3330-3403",
+            "qstp.h": "475-571,728-747,765-772,940-963,990-1004,1453-1459,1508-1524,1556-1564,1645-1651,1758-1784"
+          },
+          "qsc_lines": {
+            "dilithium.h": "162-174",
+            "intutils.h": "528,552",
+            "fileutils.h": "191,213,326"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-09",
+            "SR-14"
+          ],
+          "review": "Default ID 03 writes 4,659 signed bytes, 2,592 verification-key bytes, 32 issuer bytes, 16 serial bytes, two 8-byte little-endian times, algorithm and version. The root totals 7,317 bytes. A child adds its 16-byte issuing serial for 7,333 bytes. Both deserializers mirror that field order and clear records on invalid issuer padding. File reads check exact size and exact byte count and require a nonempty issuer after decoding.",
+          "limit": "Calculations concern serialized bytes. Neither in-memory struct layout nor the optional external-root variant is assigned those widths. Public certificate replacement is separate from the private-key writer.",
+          "group": "G19"
+        },
+        {
+          "functions": [
+            "qstp_root_certificate_extract_ex",
+            "qstp_root_certificate_extract",
+            "qstp_root_certificate_hash",
+            "qstp_root_certificate_verify",
+            "qstp_server_certificate_extract_ex",
+            "qstp_server_certificate_extract",
+            "qstp_server_certificate_hash",
+            "qstp_server_root_certificate_hash",
+            "qstp_server_root_certificate_sign_ex",
+            "qstp_server_root_certificate_sign",
+            "qstp_server_root_certificate_verify"
+          ],
+          "source_lines": {
+            "qstp.c": "2220-2321,2381-2429,3101-3309",
+            "qstp.h": "293-377,940-1004,1481-1506,1526-1554,1673-1741"
+          },
+          "qsc_lines": {
+            "dilithium.h": "218-231,251-262",
+            "acp.h": "138",
+            "sha3.h": "487,509",
+            "intutils.h": "552"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-04",
+            "SR-05",
+            "SR-06",
+            "SR-07",
+            "SR-08",
+            "SR-09"
+          ],
+          "review": "Checked extraction clears the output and enforces profile, version, issuer presence and a positive validity interval. The default root signs its digest and checks recovered length and value. The legacy external-root variant exports unsigned material. Child extraction is unsigned. Issuance may shorten expiry to the root limit, installs the root serial and checks the attached signature before returning success. Failure clears signature and issuing serial. Child verification checks both half-open validity intervals, containment, issuing serial, version and profile. Each digest omits the signature. The combined hash consumes root digest then child digest.",
+          "limit": "The caller separately provisions root trust. Legacy wrappers discard status or map success to a size. Successful issuance does not decide independent revocation policy.",
+          "group": "G20"
+        },
+        {
+          "functions": [
+            "qstp_signature_key_match",
+            "qstp_root_certificate_key_match",
+            "qstp_server_certificate_key_match"
+          ],
+          "source_lines": {
+            "qstp.c": "2430-2512,3310-3329",
+            "qstp.h": "1566-1578,1743-1756"
+          },
+          "qsc_lines": {
+            "acp.h": "122-138",
+            "dilithium.h": "218-231,251-262",
+            "memutils.h": "152,176,246,394"
+          },
+          "sr_ids": [
+            "SR-03",
+            "SR-04",
+            "SR-05",
+            "SR-06",
+            "SR-07",
+            "SR-09",
+            "SR-12"
+          ],
+          "review": "Root correspondence checks both validity endpoints for equality. The child permits a shortened expiry. Both compare profile, version, issuer, serial and verification key. A local domain-labelled challenge adds 32 bytes from the random provider. Generation, allocation, attached signing, recovered length and bytes each determine status. The allocated signed message is erased before free and challenge buffers are erased on exit.",
+          "limit": "This is a synchronous key correspondence decision. It supplies no current validity, issuer trust, empirical timing or code generation evidence.",
+          "group": "G21"
+        },
+        {
+          "functions": [
+            "qstp_root_file_to_key",
+            "qstp_root_get_issuer",
+            "qstp_root_key_deserialize",
+            "qstp_root_key_to_file",
+            "qstp_root_key_serialize",
+            "qstp_server_file_to_key",
+            "qstp_server_get_issuer",
+            "qstp_server_key_deserialize",
+            "qstp_server_key_to_file",
+            "qstp_server_key_serialize"
+          ],
+          "source_lines": {
+            "qstp.c": "2538-2614,2785-2830,3404-3530",
+            "qstp.h": "753-759,778-785,972-982,1013-1022,1580-1622,1786-1828"
+          },
+          "qsc_lines": {
+            "dilithium.h": "162-174",
+            "fileutils.h": "191,326",
+            "memutils.h": "285,394",
+            "netutils.h": "189,198",
+            "stringutils.h": "182,214"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-09",
+            "SR-14"
+          ],
+          "review": "The default root key record totals 7,554 bytes including issuer, serial, signing and verification keys, validity and two selectors. The server record inserts the 32-byte certificate hash after the issuer for 7,586 bytes. Readers require exact file length and count. Both readers erase the temporary and erase supplied output on failed reads. Both writers erase their temporary after persistence. Issuer labels combine host and domain information with a role-specific suffix.",
+          "limit": "Fixed-width codecs require stable, correctly sized, disjoint storage. File import alone does not verify key correspondence. Host naming depends on deployment.",
+          "group": "G22"
+        },
+        {
+          "functions": [
+            "qstp_private_file_create",
+            "qstp_private_file_write"
+          ],
+          "source_lines": {
+            "qstp.c": "2615-2784",
+            "qstp.h": "1606-1614,1820-1828"
+          },
+          "qsc_lines": {
+            "acp.h": "138",
+            "memutils.h": "152,176"
+          },
+          "sr_ids": [
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-05",
+            "SR-09",
+            "SR-11",
+            "SR-14"
+          ],
+          "review": "The temporary name uses 16 random bytes, a dot, 32 hexadecimal digits and a terminator after a checked directory prefix. Windows creates an exclusive file with an effective-user ACL and requires persistent ACL support, complete write, flush and close before replacement. POSIX requests owner-only permissions, handles partial writes and EINTR, syncs and closes before rename. Failed replacement triggers a cleanup attempt. The path allocation is released.",
+          "limit": "Platform APIs and filesystem semantics remain prerequisites. The source does not supply a crash-recovery or rollback qualification result.",
+          "group": "G23"
+        },
+        {
+          "functions": [
+            "qstp_test_root_certificate_encoding",
+            "qstp_test_root_certificate_serialization",
+            "qstp_test_server_certificate_encoding",
+            "qstp_test_server_certificate_serialization"
+          ],
+          "source_lines": {
+            "qstp.c": "3709-3807",
+            "qstp.h": "1894-1932"
+          },
+          "qsc_lines": {
+            "memutils.h": "152,176"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-03",
+            "SR-09",
+            "SR-14",
+            "SR-15"
+          ],
+          "review": "Four debug-only helpers compare text or binary round trips for root and server records. Text helpers allocate by capacity, decode using the reported length, compare field values and free the temporary. Binary helpers use the fixed serialization size.",
+          "limit": "Compile-conditional source inspection only. No new diagnostic run or verdict.",
+          "group": "G24"
+        },
+        {
+          "functions": [
+            "client_state_initialize",
+            "qstp_client_connect_ipv4",
+            "qstp_client_connect_ipv6"
+          ],
+          "source_lines": {
+            "client.h": "103-166",
+            "client.c": "173-188,469-775",
+            "kex.c": "106-117,898-918"
+          },
+          "qsc_lines": {
+            "socketclient.h": "142,153",
+            "socketbase.h": "400,409,736,756",
+            "memutils.h": "152,176,186,217,285",
+            "acp.h": "162"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-03",
+            "SR-06",
+            "SR-09",
+            "SR-14"
+          ],
+          "review": "Both address families require a nonzero port and callbacks, check the provisioned certificate pair before connecting and initialize the serial, verification key, expiry, digest and receive role before exchange. Only a successful exchange enters the callback path. The connection owner pairs the 64-byte aligned allocation with aligned free, frees the two ordinary allocations separately and releases acquired socket and log facilities. Connection and certificate failures have distinct return codes.",
+          "limit": "The generated socket instance is metadata. The source comparison provides no independent IPv6 or endpoint execution result.",
+          "group": "G25"
+        },
+        {
+          "functions": [
+            "client_receive_exact",
+            "client_receive_loop",
+            "client_run_callbacks"
+          ],
+          "source_lines": {
+            "client.h": "112-126,144-158",
+            "client.c": "66-76,198-383",
+            "transport.h": "172-190",
+            "qstp.c": "477-497,775-819,1380-1384,1557-1606"
+          },
+          "qsc_lines": {
+            "async.h": "125,138,296,306,315,333,382,479",
+            "memutils.h": "152,176,394"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-07",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-11"
+          ],
+          "review": "Attach precedes worker creation. The caller runs the sender, signals stop, consumes the receiver thread handle and reads status after the wait. A nonzero detach reason takes precedence. The receiver uses exact reads, holds the cipher mutex during transformation and calls the application outside the mutex only after success. It erases and frees the plaintext after the call or a failed transform. A stop request or closed session normalizes receive failure or channel down to local completion. Otherwise the worker requests close and leaves the descriptor to the owner.",
+          "limit": "The sender must return and the application must respect borrowed buffers. Lifecycle observations establish neither a shutdown deadline nor a schedule-independent result.",
+          "retained_case_refs": [
+            "01.04.006",
+            "01.04.007"
+          ],
+          "group": "G26"
+        },
+        {
+          "functions": [
+            "symmetric_ratchet",
+            "qstp_receive_symmetric_ratchet_request",
+            "qstp_send_symmetric_ratchet_request",
+            "qstp_send_symmetric_ratchet_request_transport"
+          ],
+          "source_lines": {
+            "client.h": "78-100",
+            "client.c": "81-171,387-467",
+            "transport.h": "147-152",
+            "qstp.h": "123-156,597-611,635,680,716",
+            "qstp.c": "460-476"
+          },
+          "qsc_lines": {
+            "acp.h": "138",
+            "sha3.h": "197,332,382,643,658",
+            "rcs.h": "257,272,285-304",
+            "socketbase.h": "627-637",
+            "memutils.h": "394"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-04",
+            "SR-05",
+            "SR-06",
+            "SR-07",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-11"
+          ],
+          "review": "For profile 03 an update carries a 32-byte token and 32-byte tag after the 21-byte header. Sending requires successful generation, transformation, a successful socket status and exact length before counter advance and local update. Transform or transfer failure clears the established flag. Receiving requires the next representable sequence and a successful transform before advance and update. The shared helper takes three 72-byte output blocks and assigns the first two 64-byte key and nonce pairs in complementary directions according to receiver role. It replaces the ratchet state and disposes of temporary material.",
+          "limit": "The caller supplies quiescence in both directions. Local send completion does not certify the remote transition, synchronization after interruption, erasure in generated code or any compromise property.",
+          "group": "G27"
+        },
+        {
+          "functions": [
+            "server_claim",
+            "server_release",
+            "qstp_server_pause",
+            "qstp_server_quit",
+            "qstp_server_resume",
+            "qstp_server_start_ipv4",
+            "qstp_server_start_ipv4_ex",
+            "qstp_server_start_ipv4_guarded",
+            "qstp_server_start_ipv6",
+            "qstp_server_start_ipv6_ex",
+            "qstp_server_start_ipv6_guarded"
+          ],
+          "source_lines": {
+            "server.h": "74-114,165-339",
+            "server.c": "89-122,743-1008"
+          },
+          "qsc_lines": {
+            "async.h": "125,138,170",
+            "socketbase.h": "333,382,393,400,409,454,464,736,749,756"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-03",
+            "SR-09",
+            "SR-10",
+            "SR-11",
+            "SR-14"
+          ],
+          "review": "The plain and extended entries forward to the guarded entry for each family. Both check the key digest, address, port and receive callback, then atomically claim the singleton. POSIX uses address reuse and the other branch requests exclusive address use. Both call bind, listen and nonblocking setup before the common listener. Pause and resume affect acceptance. Quit changes the run flag. The listener owner closes the socket, releases acquired facilities and clears the claim.",
+          "limit": "The quit request returns independently of worker completion. The observed public listener case is IPv4. Platform option semantics remain specific to each build.",
+          "retained_case_refs": [
+            "01.04.007"
+          ],
+          "group": "G28"
+        },
+        {
+          "functions": [
+            "server_shutdown_workers",
+            "server_close_worker",
+            "server_start"
+          ],
+          "source_lines": {
+            "server.c": "69-87,142-174,462-643",
+            "server.h": "79-114,175-186,253-265,315-327",
+            "connections.c": "286-330",
+            "qstp.h": "579"
+          },
+          "qsc_lines": {
+            "async.h": "296,306,315,333,382,479",
+            "socketbase.h": "333,352,409,658"
+          },
+          "sr_ids": [
+            "SR-02",
+            "SR-03",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-11",
+            "SR-13"
+          ],
+          "review": "The worker array, descriptor registry and pool use the same 100-slot bound. Readiness follows registry and pool initialization. In the accept loop the listener reserves a slot and waits for its previous thread before assigning the next generation and calling admission. A refusal releases the socket and slot. For admitted peers the listener handles terminal notification if worker setup fails. Otherwise the worker assumes that duty. The listener requests socket shutdown under the registry mutex, joins remaining workers and only then disposes of pool and registry.",
+          "limit": "The reusable slot ID and the process admission generation have different lifetimes. The observed listener lifecycle is no measure of capacity, generation exhaustion or scheduling under load.",
+          "retained_case_refs": [
+            "01.04.007"
+          ],
+          "group": "G29"
+        },
+        {
+          "functions": [
+            "server_admission_budget",
+            "server_receive_exact",
+            "server_send_exact"
+          ],
+          "source_lines": {
+            "server.h": "99-104",
+            "server.c": "180-285,591-596",
+            "transport.h": "66-132",
+            "qstp.h": "698",
+            "qstp.c": "1398-1550",
+            "kex.c": "950-959,1003-1017"
+          },
+          "qsc_lines": {
+            "timerex.h": "121,128",
+            "socketbase.h": "589-600,749",
+            "socketbase.c": "1209-1231,2067-2100"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-08",
+            "SR-09",
+            "SR-11",
+            "SR-13"
+          ],
+          "review": "The worker keeps one handshake start time. The receive helper checks cancellation and optional admission budget between partial reads. Receiving data restarts the idle interval only. Each handshake write caps the remaining 30000 ms budget by the host allowance, applies the send timeout and advances by the returned byte count. A zero budget expires. UINT32_MAX ends future host checks for that worker. The final status also checks elapsed time and the allowance.",
+          "limit": "The send primitive maps a platform error to zero at the pin. The adapter reports zero progress on that call as a connection error. This review establishes no measured end-to-end latency.",
+          "group": "G30"
+        },
+        {
+          "functions": [
+            "server_state_initialize",
+            "server_receive_loop"
+          ],
+          "source_lines": {
+            "server.h": "79-87,99-104",
+            "server.c": "128-137,291-449",
+            "client.c": "138-171",
+            "qstp.c": "525-550,775-819,1557-1606",
+            "kex.c": "1014-1039"
+          },
+          "qsc_lines": {
+            "async.h": "296,306,315,333",
+            "memutils.h": "152,176,285,394"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-06",
+            "SR-07",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-11"
+          ],
+          "review": "The worker copies the borrowed signing data into per-exchange storage and erases that storage before free. Successful exchange precedes session attachment. Once framing succeeds, ordinary plaintext is allocated at payload length minus tag length. Delivery requires transform success and remaining host allowance. The call borrows the plaintext. Erasure follows before release. Update and terminal records have distinct handling. The worker detaches any session before the optional terminal callback, releases its reference and destroys its mutex before closing and returning the slot.",
+          "limit": "Application callback completion and valid key storage through all joins are prerequisites. This inspection does not establish every failure schedule or a new callback execution.",
+          "retained_case_refs": [
+            "01.04.007"
+          ],
+          "group": "G31"
+        },
+        {
+          "functions": [
+            "qstp_server_expiration_check",
+            "qstp_server_certificate_print",
+            "qstp_server_key_generate_ex",
+            "qstp_server_key_generate"
+          ],
+          "source_lines": {
+            "server.h": "116-163",
+            "server.c": "645-741",
+            "qstp.h": "475,511,535,541,547"
+          },
+          "qsc_lines": {
+            "acp.h": "138",
+            "dilithium.h": "203",
+            "timestamp.h": "231",
+            "memutils.h": "152,176,285,394",
+            "consoleutils.h": "289"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-05",
+            "SR-06",
+            "SR-09"
+          ],
+          "review": "Checked generation clears the supplied output, widens days before multiplication and bounds the UTC addition. It distinguishes invalid period, serial generator failure and keypair failure. It sets issuer, validity, algorithm and version on success and clears non-null output on failure. The legacy adapter discards status. The expiration helper compares only the end time. Printing allocates by encoded size, calls the encoder and releases its temporary buffer.",
+          "limit": "The caller supplies a stable, full-width issuer separate from output. The expiration predicate alone is not complete credential validation.",
+          "retained_case_refs": [
+            "01.03.003",
+            "01.03.011",
+            "01.03.022",
+            "01.03.023"
+          ],
+          "group": "G32"
+        },
+        {
+          "functions": [
+            "qstp_connections_clear",
+            "qstp_connections_dispose",
+            "qstp_connections_initialize",
+            "qstp_connections_next",
+            "qstp_connections_reset"
+          ],
+          "source_lines": {
+            "connections.h": "77-81,116-145,171-192",
+            "connections.c": "56-68,115-165,234-330",
+            "server.c": "552-577,622-640"
+          },
+          "qsc_lines": {
+            "async.h": "296,306,315,333",
+            "memutils.h": "152,176,186,217,394",
+            "socketbase.h": "400"
+          },
+          "sr_ids": [
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-13"
+          ],
+          "review": "Initialization checks the slot count against the identifier width and SIZE_MAX divided by state size. It publishes only a fully initialized array and bitmap. Failure unwinds the aligned array and mutex as applicable. Under the pool mutex the first available slot is reserved. Owner reset disposes and erases the state, restores the ID and socket sentinel and only then releases the reservation. Disposal uses the corresponding aligned and ordinary deallocators.",
+          "limit": "Initialization and disposal are listener-exclusive. Clear and disposal require joined workers. A reserved worker must close its socket before slot release.",
+          "group": "G33"
+        },
+        {
+          "functions": [
+            "qstp_connections_active",
+            "qstp_connections_available",
+            "qstp_connections_full",
+            "qstp_connections_get",
+            "qstp_connections_index",
+            "qstp_connections_size"
+          ],
+          "source_lines": {
+            "connections.h": "84-114,147-169,194-202",
+            "connections.c": "70-113,167-232,332-346"
+          },
+          "qsc_lines": {
+            "async.h": "315,333"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-03",
+            "SR-10",
+            "SR-13"
+          ],
+          "review": "Active, available, full and size report snapshots taken under the pool mutex while initialized. An inactive pool reports false, zero, true and zero respectively. Get requires an active in-range ID, whereas index permits any in-range slot. Both release the mutex before returning a borrowed pointer.",
+          "limit": "A query does not transfer a reservation. The caller coordinates the returned lifetime with the owner and must not treat an ID as stable across reuse.",
+          "group": "G34"
+        },
+        {
+          "functions": [
+            "logger_gate_lock",
+            "logger_gate_unlock",
+            "logger_lock",
+            "logger_unlock",
+            "logger_default_path",
+            "qstp_logger_dispose",
+            "qstp_logger_initialize_ex",
+            "qstp_logger_initialize"
+          ],
+          "source_lines": {
+            "logger.h": "90-158",
+            "logger.c": "61-149,180-271",
+            "client.c": "488,586-589,645,738-741",
+            "server.c": "801,876-881,928,1000-1005"
+          },
+          "qsc_lines": {
+            "async.h": "138,170,296,306,315,333",
+            "folderutils.h": "118,214",
+            "stringutils.h": "182,214,376,430",
+            "fileutils.h": "364,464"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-09",
+            "SR-10",
+            "SR-14"
+          ],
+          "review": "The process gate serializes first acquisition, file mutex acquisition and final disposal. A compatible reinitialization increments the reference count below SIZE_MAX. The default path uses Windows application data or the documents directory elsewhere. Failed first initialization clears the path. Final release waits on the file mutex before destroying it. Both clients and both listeners pair successful checked acquisition with release.",
+          "limit": "The CMake regression target links test_logger.c instead, as shown in CMakeLists.txt lines 45 and 56. This is source evidence for the production logger only.",
+          "group": "G35"
+        },
+        {
+          "functions": [
+            "logger_reset",
+            "qstp_logger_exists",
+            "qstp_logger_print",
+            "qstp_logger_read",
+            "qstp_logger_reset",
+            "qstp_logger_size",
+            "qstp_logger_write"
+          ],
+          "source_lines": {
+            "logger.h": "82-113,160-211",
+            "logger.c": "154-178,273-380",
+            "qstp.c": "1222-1336"
+          },
+          "qsc_lines": {
+            "fileutils.h": "169,213,239,326,364,390-399,423-436",
+            "stringutils.h": "182,214,430",
+            "timestamp.h": "133,148"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-09",
+            "SR-10"
+          ],
+          "review": "The file mutex covers active queries, read, print, reset and append. Reset creates a timestamped header. Append checks a nonempty message of at most 256 bytes and returns the file helper result. Read forwards the supplied byte capacity and discards the count. Print requests successive zero-based lines until the helper reports nonpositive length. Inactive queries return zero or false and void operations have no success result.",
+          "limit": "Read is a byte-copy interface. Callers cannot infer string termination or complete transfer from its void return. No production file I/O, cross-process serialization or crash recovery was measured.",
+          "group": "G36"
+        },
+        {
+          "functions": [],
+          "source_lines": {
+            "transport.h": "59-201",
+            "client.c": "198-206,406-467",
+            "server.c": "209-285",
+            "qstp.c": "460-497,775-847,1136-1139,1380-1399,1557-1606"
+          },
+          "qsc_lines": {
+            "async.h": "296,315,333",
+            "socketbase.h": "627-637"
+          },
+          "sr_ids": [
+            "SR-01",
+            "SR-03",
+            "SR-07",
+            "SR-08",
+            "SR-09",
+            "SR-10",
+            "SR-11",
+            "SR-14"
+          ],
+          "review": "The internal interface borrows one operation context per synchronous call. Exact hooks report progress. Completed packets borrow the frame. Notification and final close are separate operations. The session mutex remains borrowed until detach. The separate directional encrypt entry delegates with invalidation disabled and assigns final termination to the owner.",
+          "limit": "Only declarations and these call boundaries are covered here. There is no independent SDK ABI, endpoint or resumable partial-read claim.",
+          "group": "G37"
+        },
+        {
+          "functions": [],
+          "source_lines": {
+            "qstpcommon.h": "52-136",
+            "server.h": "126,215,296",
+            "client.h": "130,162"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-14",
+            "SR-15"
+          ],
+          "review": "The common header imports QSC platform definitions, selects compiler-specific import and export syntax for DLL builds and otherwise leaves the API prefix empty. The assertion macro evaluates its expression in debug mode and expands to a void expression otherwise. The client and listener entry paths also have explicit argument checks.",
+          "limit": "No new compiler, exported symbol or binary compatibility measurement follows. Only the selected declarations and macro behavior are assessed.",
+          "group": "G38"
+        },
+        {
+          "functions": [],
+          "source_lines": {
+            "pki.h": "52-260"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-03",
+            "SR-06",
+            "SR-09",
+            "SR-10"
+          ],
+          "review": "The synchronous API distinguishes native root verification, request generation, detached authorization, provider signing and PKCS #8 signing. The policy borrows a decoded chain, anchor store and optional CRL options. Signature lengths and proof lengths use capacity on entry and actual bytes on success.",
+          "limit": "The caller supplies independent trust inputs, stable DER storage and distinct output buffers, and synchronizes shared provider and revocation state.",
+          "group": "G39"
+        },
+        {
+          "functions": [
+            "pki_signer_scheme",
+            "pki_signature_algorithm",
+            "pki_algorithm_allowed"
+          ],
+          "source_lines": {
+            "pki.c": "52-297"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-06"
+          ],
+          "review": "The scheme and verifier maps pair IDs 8 and 14 with ML-DSA-87 and SLH-DSA-SHAKE-256f. The default path requires PQ signatures. The compatibility flag admits the listed classical algorithms in the advanced interface. Signature IDs are independent of the native transport profile.",
+          "limit": "Only the two R03 signer families have fixture observations. The other identifiers are declaration and mapping evidence.",
+          "group": "G40"
+        },
+        {
+          "functions": [
+            "pki_utc_now",
+            "pki_der_valid",
+            "pki_signer_valid",
+            "pki_policy_verify"
+          ],
+          "source_lines": {
+            "pki.c": "299-418"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-06",
+            "SR-07",
+            "SR-13",
+            "SR-14"
+          ],
+          "review": "UTC conversion uses the selected platform interface. The policy checks chain and anchor counts, signer usage, independently configured DER digest, allowed algorithms and the terminal anchor before invoking QSC path verification. A non-null revocation policy must require valid CRLs.",
+          "limit": "A signer has digitalSignature usage, is not a CA and has absent or unrestricted extended usage. The historical tests use a two-certificate path. The required-CRL negative observation supplies no positive revocation evidence.",
+          "group": "G41"
+        },
+        {
+          "functions": [
+            "pki_file_read",
+            "pki_file_policy_dispose",
+            "pki_file_policy_load",
+            "pki_file_output_distinct"
+          ],
+          "source_lines": {
+            "pki.c": "420-572"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-04",
+            "SR-09",
+            "SR-13"
+          ],
+          "review": "File reads accept a nonzero bounded size and compare the copy count. Failed copies are erased and freed. The zeroed owner holds the decoded array, anchor and each backing DER buffer until disposal. The load helpers borrow these pointers. Every caller that attempts policy load reaches owner disposal on its return path.",
+          "limit": "The configured chain is 2 through 8 certificates of at most 65,536 bytes each. String comparisons cover output names. Stable paths, filesystem aliases and file serialization remain caller responsibilities.",
+          "group": "G42"
+        },
+        {
+          "functions": [
+            "pki_software_sign"
+          ],
+          "source_lines": {
+            "pki.c": "574-684"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-02",
+            "SR-05",
+            "SR-06",
+            "SR-09",
+            "SR-12"
+          ],
+          "review": "The software adapter matches scheme, size and key representation. For ML-DSA-87 it requests a signed message, checks 4,627 + 73 bytes, and copies only the signature prefix. SLH-DSA-SHAKE-256f requests a detached signature with empty context and checks 49,856 bytes. Both pass qsc_acp_generate and publish the length on success.",
+          "limit": "The review establishes interface and size correspondence only. Entropy quality, timing and generated instruction behavior remain outside this observation.",
+          "group": "G43"
+        },
+        {
+          "functions": [
+            "qstp_pki_native_root_verify",
+            "qstp_pki_root_request"
+          ],
+          "source_lines": {
+            "pki.c": "686-719"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-06"
+          ],
+          "review": "The default native check uses the compiled algorithm, version, validity interval and self-signature. The request concatenates QSTPPKI1, one scheme byte, the 32-byte native root digest and the 32-byte full signer DER digest. Its offsets 0, 8, 9 and 41 account for 73 bytes.",
+          "limit": "The self-signature establishes internal correspondence only. Provenance comes from enrollment. The optional external-root macro selects a different native contract.",
+          "group": "G44"
+        },
+        {
+          "functions": [
+            "qstp_pki_root_verify",
+            "qstp_pki_root_attach"
+          ],
+          "source_lines": {
+            "pki.c": "721-801"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-03",
+            "SR-06",
+            "SR-07",
+            "SR-09"
+          ],
+          "review": "The proof envelope uses an eight-byte marker, scheme, two-byte little-endian length and signer digest before the signature. The exact size and rebuilt request precede scoped policy and signature checks. Verification scratch is freed after use. Attachment checks capacity, publishes a length only after verification and clears a constructed proof on failed verification.",
+          "limit": "The QSC maximum of 49,856 bytes fits the unsigned 16-bit signature length. Header plus signature gives 4,670 or 49,899 bytes for the two recorded families. These are layout calculations, not bounded model checking.",
+          "group": "G45"
+        },
+        {
+          "functions": [
+            "qstp_pki_root_sign"
+          ],
+          "source_lines": {
+            "pki.c": "803-848"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-03",
+            "SR-06",
+            "SR-07",
+            "SR-09",
+            "SR-10"
+          ],
+          "review": "The signing callback receives a borrowed 73-byte request only after the policy check. A nonzero in-range returned length leads to attachment and verification. The callback context remains caller-owned and verification scratch is released on return.",
+          "limit": "The fixture callback returns the stored signature for a matching request. The historical result does not qualify a hardware or remote provider.",
+          "group": "G46"
+        },
+        {
+          "functions": [
+            "qstp_pki_root_verify_file",
+            "qstp_pki_root_request_file",
+            "qstp_pki_root_attach_file",
+            "qstp_pki_sign_root_certificate_provider"
+          ],
+          "source_lines": {
+            "pki.c": "850-965"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-03",
+            "SR-07",
+            "SR-09"
+          ],
+          "review": "The file wrappers separate request generation from proof attachment and verification. They keep signer DER alive through decode and request generation, route output through the corresponding memory API and use its result before the final file write. The primary provider sets the PQ policy explicitly.",
+          "limit": "The observed file effects apply to the selected paths. The fixture results supply no general filesystem durability or failure-atomicity guarantee.",
+          "group": "G47"
+        },
+        {
+          "functions": [
+            "qstp_pki_sign_root_certificate",
+            "qstp_pki_sign_root_certificate_file",
+            "qstp_pki_verify_root_certificate"
+          ],
+          "source_lines": {
+            "pki.c": "967-1045"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-03",
+            "SR-04",
+            "SR-06",
+            "SR-07",
+            "SR-09",
+            "SR-12"
+          ],
+          "review": "The signing entry bounds the PKCS #8 input, loads the PQ path, decodes the private key and checks the public component if present. The decoded private object is erased before release. The file wrapper erases its own input allocation before publishing the proof. The primary verifier selects PQ-only verification.",
+          "limit": "The caller retains responsibility for borrowed memory and key files. No quantitative erasure, binary or timing evidence follows.",
+          "group": "G48"
+        },
+        {
+          "functions": [],
+          "source_lines": {
+            "root.h": "52-192"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-03",
+            "SR-04",
+            "SR-14",
+            "SR-15"
+          ],
+          "review": "The checked entry points specify borrowed fixed-width issuer and signing inputs, caller-owned outputs and synchronous operation. The declarations use QSTP_EXPORT_API. The debug prototype uses (void).",
+          "limit": "Editorial scope. The overview at lines 63–69 mentions revocation and internal-only functions. The declarations carry the build-dependent export macro and expose no revocation operation. Treat the declarations and qstpcommon.h lines 83–113 as authoritative. Root signing here covers server issuance, without an authenticated client role.",
+          "group": "G49"
+        },
+        {
+          "functions": [
+            "qstp_root_certificate_export"
+          ],
+          "source_lines": {
+            "root.c": "52-137"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-01",
+            "SR-02",
+            "SR-09",
+            "SR-14"
+          ],
+          "review": "The export helper checks an existing directory, bounds the issuer scan and excludes nonportable characters, reserved device stems and disallowed endings. Capacity includes delimiter and terminator before delegation to native certificate output.",
+          "limit": "The caller selects the directory. No dedicated cross-platform export result is inferred.",
+          "group": "G50"
+        },
+        {
+          "functions": [
+            "qstp_root_key_generate_ex",
+            "qstp_root_key_generate"
+          ],
+          "source_lines": {
+            "root.c": "139-198"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-02",
+            "SR-04",
+            "SR-05",
+            "SR-06",
+            "SR-09"
+          ],
+          "review": "The checked key generator widens days before converting to seconds, bounds the validity and checks addition against UINT64_MAX. Serial generation and key generation have distinct statuses. The output is cleared before use and erased on failure. The legacy wrapper discards status.",
+          "limit": "01.03.001, 010, 012, 020 and 021 provide selected generation and error observations. The fixed-width input must remain stable and disjoint.",
+          "group": "G51"
+        },
+        {
+          "functions": [
+            "qstp_root_certificate_external_sign"
+          ],
+          "source_lines": {
+            "root.c": "200-230"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-04",
+            "SR-06",
+            "SR-09"
+          ],
+          "review": "In the external-root configuration the caller selects the active scheme and passes a signing callback. The function populates the authority fields, computes the native digest, checks returned size and clears the signature on callback failure.",
+          "limit": "This conditional configuration is outside the recorded default. The detached PKI tests do not exercise it.",
+          "group": "G52"
+        },
+        {
+          "functions": [
+            "qstp_root_certificate_print",
+            "qstp_root_server_certificate_print"
+          ],
+          "source_lines": {
+            "root.c": "232-282"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-03",
+            "SR-04",
+            "SR-09"
+          ],
+          "review": "The two display routines allocate by the corresponding encoded certificate size, clear the buffer, invoke the matching encoder, print the certificate representation and release the temporary allocation.",
+          "limit": "Void display routines provide no persistence status or private-key handling evidence.",
+          "group": "G53"
+        },
+        {
+          "functions": [
+            "qstp_root_sign_certificate_ex",
+            "qstp_root_sign_certificate"
+          ],
+          "source_lines": {
+            "root.c": "284-313"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-06",
+            "SR-07",
+            "SR-09"
+          ],
+          "review": "The checked issuer reads the existing server certificate, dispatches native issuance and attempts replacement only on success. It distinguishes read, issue and write status. The Boolean wrapper tests for qstp_error_none.",
+          "limit": "01.03.018, 028, 029 and 02.01.020 cover selected outcomes. The caller serializes access to the existing certificate file.",
+          "group": "G54"
+        },
+        {
+          "functions": [
+            "qstp_root_certificate_signing_test"
+          ],
+          "source_lines": {
+            "root.c": "315-362"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-06",
+            "SR-14",
+            "SR-15"
+          ],
+          "review": "The debug-only diagnostic selects native self-signature verification or the external authority variant at compile time. The checked-in default and external branches each assign the result independently.",
+          "limit": "Inspection only. No diagnostic invocation is inferred.",
+          "group": "G55"
+        },
+        {
+          "functions": [],
+          "source_lines": {
+            "asymmetric.h": "52-755"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-06",
+            "SR-14",
+            "SR-15"
+          ],
+          "review": "Compile-time KEM and signature aliases require both selectors. The header lists ten KEM and nine signature alternatives. No current public native source includes this selector header. The active profile registry is in qstp.h.",
+          "limit": "No support or execution credit follows for a listed alternative.",
+          "group": "G56"
+        },
+        {
+          "functions": [],
+          "source_lines": {
+            "doxymain.h": "52-115"
+          },
+          "qsc_lines": {},
+          "sr_ids": [
+            "SR-06",
+            "SR-14",
+            "SR-15"
+          ],
+          "review": "The overview distinguishes server authentication from application client authorization. It separates provisioned root and server identity, the optional authorization proof, transcript acknowledgement and first authenticated response. It identifies ID 03, the 100-slot limit and matching QSC configuration.",
+          "limit": "Documentation only. No independent endpoint or simultaneous-client capacity result follows.",
+          "group": "G57"
+        }
+      ],
+      "pki_header_lines": {
+        "acp.h": [
+          138
+        ],
+        "timestamp.h": [
+          231
+        ],
+        "memutils.h": [
+          152,
+          176,
+          285,
+          394
+        ],
+        "intutils.h": [
+          510,
+          536
+        ],
+        "fileutils.h": [
+          191,
+          213
+        ],
+        "x509types.h": [
+          178
+        ],
+        "x509cert.h": [
+          102
+        ],
+        "x509key.h": [
+          280,
+          409
+        ],
+        "x509store.h": [
+          108
+        ],
+        "x509verify.h": [
+          415
+        ],
+        "x509sigver.h": [
+          186
+        ],
+        "dilithium.h": [
+          102,
+          456,
+          461,
+          466,
+          495,
+          520
+        ],
+        "sphincsplus.h": [
+          1347,
+          1352,
+          1357,
+          1399,
+          1468
+        ]
+      },
+      "documentation_decisions": [
+        {
+          "source": "kex.h 62–85,141–177 and kex.c 239–249,302–383,489–545",
+          "decision": "Use the actual pinned server verification key and certificate-pair digest. The request carries serial and configured label. The response carries the signed commitment and ephemeral key. Treat the older cookie, extracted long-term key and session lifetime descriptions as historical shorthand."
+        },
+        {
+          "source": "root.h 63–69 and exported declarations",
+          "decision": "The public declarations determine export scope. The listed interface has no revocation operation. Deployment policy owns revocation."
+        },
+        {
+          "source": "qstp.h 1831–1838 and qstp.c 3531–3543",
+          "decision": "The public helper accepts a borrowed socket and sets the receive timeout only. The key exchange explicitly saves, sets and restores the send timeout separately in kex.c 793–811. Read the two-direction comment as describing the surrounding exchange."
+        },
+        {
+          "source": "qstp.h 1841–1847 and qstp.c 3545–3559",
+          "decision": "The return type and implementation specify a signature scheme enum with a none sentinel. The return description referring to an 8-bit version belongs to the distinct version conversion API."
+        },
+        {
+          "source": "qstp.h 1474–1479, 1666–1671 and qstp.c 2111–2218, 3008–3099",
+          "decision": "Use the parameterless encoded-size queries to allocate capacity. Use the successful encode return for the actual byte count including the terminator."
+        },
+        {
+          "source": "server.h 211, 292 and 261, 323",
+          "decision": "For both legacy starts use the guarded contract. An admission refusal releases a reservation without a terminal callback. Terminal notification applies to admitted peers, including failure to start the worker. See server.c 552–619."
+        },
+        {
+          "source": "client.h 82–89",
+          "decision": "Read the update statement within the formal analysis assumptions concerning state evolution, erasure and quiescence. The source supplies no general guarantee of recovery after compromise."
+        },
+        {
+          "source": "connections.h 73–75 and logger.h 76–77",
+          "decision": "No corresponding manual self-test declarations or definitions appear in the reviewed native files. Exclude both descriptions from execution evidence."
+        },
+        {
+          "source": "server.h 64, 70 and qstpcommon.h 63, 127",
+          "decision": "The product and macro labels in the overviews are editorial. Use the QSTP declarations and QSTP_EXPORT_API expansion for interface identification. Export behavior depends on the build."
+        },
+        {
+          "source": "Pinned QSC socketbase.h 589–600 and socketbase.c 1209–1231",
+          "decision": "The header describes a terminator. The implementation sends at most the supplied count without appending a byte. Interpret the handshake count against that implementation only."
+        }
+      ],
+      "challenge": [
+        "Checked the inventory in both directions against the group assignments, the header declarations and the current function locations. The debug-only declaration and both conditional root signatures remain in scope.",
+        "Compared caller ownership against the session registry and thread joins. Separated an admitted peer from a reserved slot, controlled hooks from legacy timeout handling, and the production file logger from the test substitute.",
+        "Compared pre-key counters with the first encrypted sequence. Checked both directions before and after a serialized update. Separated the public digest comparison from the first authenticated inbound response.",
+        "Compared the external signer cases against the two historical paths, including the selected parameter templates and detached entry points. Applied credit only to the retained observable assertions."
+      ],
+      "disposition": "scoped_accepted",
+      "limit": "Functional source review only. No independent security certification, blanket coding-standard attestation, optimized-code finding or empirical measurement. Outstanding acceptance criteria remain in the campaign register."
     }
   }
 }
