@@ -888,5 +888,356 @@
       "decision": "Historical preparation only. The 119 API mappings for 118 names were pending. All five design claims and 13 definitions were blocked. No measured coverage or qualification execution. The earlier lock supplies no current signoff."
     },
     "rule": "This additional register lists earlier public log members separately from the 47 AP08B, AP08C and AP09 records. A missing exit code stays null. No suite footer can replace a missing exit, source match or endpoint pairing."
+  },
+  "recovered_public_fixtures": {
+    "scope": "Public Linux x64 results for native profile 03. Historical bench results stay outside the GitHub Actions totals. Evidence review on 2026-12-29.",
+    "protocol": "dilithium-s5_kyber-s5_rcs-256_sha3-256",
+    "R02": {
+      "member": "native-results.csv",
+      "sha256": "285ca2cc403075188e0f2daec47a08ae065fba8537e68c8f7e199cec5e082562",
+      "filter": "project equals public",
+      "configurations": [
+        "scalar",
+        "avx-aesni",
+        "avx2-aesni",
+        "avx512-aesni"
+      ],
+      "fixtures": [
+        "native",
+        "ML-DSA-87",
+        "SLH-DSA-SHAKE-256f"
+      ],
+      "rows": 12,
+      "observed": "All 12 exited zero. Native rows report 3/3 suites with two skips. Each fixture row reports 4/4 with zero skips and 86 PASS lines including five summaries. These are aggregate records only.",
+      "provenance": "R02-QUALIFICATION.md sections 3 and 4 report GCC 14.2.0 and OpenSSL 3.5.9. Disposable chains, independent construction and signing of the 73-byte authorization request and a distinct negative key are specific to that preparation. R03 log identity does not establish identical fixture bytes or tools."
+    },
+    "baseline": {
+      "manifest_member": "baseline-manifest.sha256",
+      "manifest_sha256": "401d18d090b6ef39faf4f43586ba87a90cb778c5fefe035e5dacdf46068a4eb2",
+      "source_archives_sha256": {
+        "QSTP-Public-Core-Reorganized.zip": "a8ea0aac117b7fce2617e3b3868d0f13d26f03badf09a7d22518f78c31f0971a",
+        "QSTP-Stage6-Final-Changed-Files.zip": "f0af125355091ec186dd0af6b47b7ec1ed5380f9b11b04deec1191ca6d01c003",
+        "QSTP-Public-Complete-Tests.zip": "31a9d59d1fa6e70528340cf36e99149c5cfd01ca697240ede42f4b4145baede9",
+        "QSC.zip": "05452bfbea34b4285665b1c97cc61b62f6b68b1bbc1a48460ed81cd4657a879b",
+        "QSC-X509-Changed-Files.zip": "fc6d7967dad5ef139c36fd46b6623cc58285272fc283d945c2b16e6ed7075684",
+        "QSC-Audit-Repairs-Changed-Files.zip": "ae023ac5e4774e83920176f7c3db2f5ab6abe41130dd67487736fd99c63380bd",
+        "QSC-SLH-DSA-X509-Changed-Files.zip": "37f36ffdb95429558f4cd5c511f62200ae8724236fc26765c1a7b03da4e7f61a"
+      },
+      "method": "R03 records reconstruction of the R02 public source baseline. Matched each original C and header file by basename and SHA-256 against the archive members and the R02 manifest. The SLH-DSA X.509 supplement is bound by file digests. For each group the index hashes the sorted basename to SHA-256 JSON object using the manifest encoding. Compare overlapping paths against the recorded Git trees. Only CRLF to LF is normalized in the second comparison.",
+      "native_tree": "f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10",
+      "test_tree": "8bf4e7630f7aada0698217c51ce2759e0574a4fa",
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "added_native_headers": [
+        "asymmetric.h"
+      ],
+      "comparison": {
+        "core": {
+          "original_files": 19,
+          "sha256_identity": 9,
+          "line_endings_only": 0,
+          "remaining_differences": [
+            "client.c",
+            "connections.c",
+            "doxymain.h",
+            "kex.c",
+            "pki.c",
+            "qstp.c",
+            "qstp.h",
+            "root.c",
+            "root.h",
+            "server.c"
+          ],
+          "index_sha256": "3fabae5cfc396ac66dc8163cd0df169e1d02046e0023080c0d3d1fbf11a6a731",
+          "original_sha256": {
+            "client.c": "afb6587175abb81d984df0a6f6f126826ca629122dcf7829832641a14215b9d4",
+            "client.h": "81bd9ee6142d5a5a90a629eb8733e31ddecf3e15a09313c3a81fc13fa0c89820",
+            "connections.c": "e19322ea8c9f24c928c0ee03c68c2b5f54a0cbaf4b01207511745128b77248f9",
+            "connections.h": "ac525ede144c9b097f4936b3385fdf7cb2aaaa3fbcfc220c7f335405cbb4d565",
+            "doxymain.h": "c2031826d43e0496c3e8bf20604cfa6223a7e8cf50259224f34f62f6b7fdd163",
+            "kex.c": "97a9b6af90b7c46528e795c02de8a8dee3c9233698483fd4a85609e4cd287e61",
+            "kex.h": "f0a8340d27c06226e525f31e0cb8edf5f55eadb51f2816aa59f31b37301db53e",
+            "logger.c": "9e7cf14aa3a6084d2b527b3f8eb50f65640391a4e7c457102fe5a49416153c96",
+            "logger.h": "6c98435600d3158dac37da86fe8df251fad0ec56f959e56b3dac692f6eaf153b",
+            "pki.c": "c95d8ef0bd53abf070124c3c07f786a55ca5362a68acb610e88b2bbf2afe06ce",
+            "pki.h": "d5be1d6311d00962f2f6882bdae1d0c30d8d570acf6522cfaec8bbbc39ae83d3",
+            "qstp.c": "ccc2b43c99f501e90763c642829c167c4326e4062501d6528d5cdafa7f9389df",
+            "qstp.h": "3aad35542d67b177a3271e76222ebf8f73f2bfcdd7d93ee3fecf9ac05ddd7ae7",
+            "qstpcommon.h": "d73fb0ddad5b4cda4893e4cd4429a1719df3bae87a01fd813bfb941146b7bf1c",
+            "root.c": "4a1c1eaa18857eb272939451fa0cb68cbc24d8dc3345c841eb60feb57df45963",
+            "root.h": "70ee4b2c818f01fc3a93fd09c765568f7e19c2cc263fc6d34a2ff08dd80f3a8a",
+            "server.c": "d4ff266c2ddaf1f56e1b122245db0401f84ba2626164170e96ac29c489d559ad",
+            "server.h": "8a45e02bf9b88e18a7ab70d7049f8e385740f77ee8fd35544cca6bca263b6fcf",
+            "transport.h": "50f7fea22268fc5c2ba2c7fc7f1898728269f9b90c729feae537d0c21fea4510"
+          }
+        },
+        "tests": {
+          "original_files": 7,
+          "sha256_identity": 7,
+          "line_endings_only": 0,
+          "remaining_differences": [],
+          "index_sha256": "9ed5b06b4a5e23cf4c1a680c9199ed4fa1e35a3e6474050447bd8eaff1080109",
+          "original_sha256": {
+            "error_test.c": "bc8358852c20ac566861c341463d8e4ebcda9b9db0d38e96cce0a0c5f0221965",
+            "pki_test.c": "54bd1e0ab92527609b356655f6777d5aec51eb056eed7bb313d24bc99334c86c",
+            "provisioning_test.c": "1039cb024f5d4b8544df57724d867f23ad8e203f14243f7ff408e5e093fd2484",
+            "qstptest.c": "209af684f234216ef104fba8ffb3f40dc8494099ae253e6ac44477ff00ca88eb",
+            "qstptest.h": "797a31f047c8fde835c0c7b96ebed799ba0e0afa8d15512f7ee8adca95442113",
+            "test_logger.c": "cf8fec32e95b2b44af56b7232beb055555cccfad859a03891d42052e8760df19",
+            "transport_test.c": "b5bf7e8606887d9adbea8f6436c4fb333b2ef6129dcffc91f3425801724cbfd3"
+          }
+        },
+        "QSC": {
+          "original_files": 341,
+          "sha256_identity": 277,
+          "line_endings_only": 42,
+          "remaining_differences": [
+            "dilithium.h",
+            "doxymain.h",
+            "qmac.c",
+            "qmac.h",
+            "socketclient.c",
+            "socketclient.h",
+            "sphincsplus.c",
+            "sphincsplus.h",
+            "tlslimits.h",
+            "tlssigalgs.c",
+            "tlssigalgs.h",
+            "tlssignerdefault.c",
+            "tlssignerdefault.h",
+            "tlssocket.c",
+            "tlstypes.h",
+            "x509csr.c",
+            "x509key.c",
+            "x509pem.c",
+            "x509sig.c",
+            "x509sigver.c",
+            "x509spki.c",
+            "x509spki.h"
+          ],
+          "index_sha256": "b9a81377035d82c5864e415d9d4429992b56eeadfd07a2c81377b379bac3aba6"
+        }
+      }
+    },
+    "R03": {
+      "date": "2026-12-06",
+      "configuration": "Linux x64 scalar",
+      "members": [
+        {
+          "member": "Qualification/Linux-x64-Scalar/public-native.txt",
+          "sha256": "1803245baac818cb3a5b335f680ad8fca6032296ddc7f7761f9d3e28e2905a00",
+          "bytes": 6074,
+          "fixture": "native",
+          "summary": "3/3",
+          "exit_code": null,
+          "pass_leaf_count": 48,
+          "leaf_set": "native"
+        },
+        {
+          "member": "Qualification/Linux-x64-Scalar/public-ML-DSA-87.txt",
+          "sha256": "c947995c2207049d312250e9fc9b23fe639729071e7db60cf4c735826029ba2e",
+          "bytes": 8156,
+          "fixture": "ML-DSA-87",
+          "summary": "4/4",
+          "exit_code": null,
+          "pass_leaf_count": 81,
+          "leaf_set": "native_and_additional"
+        },
+        {
+          "member": "Qualification/Linux-x64-Scalar/public-SLH-DSA-SHAKE-256f.txt",
+          "sha256": "4f212094d5f8da472af54870ac2c75afe0c166b47622dbc7ca09edb39b7af0bc",
+          "bytes": 8156,
+          "fixture": "SLH-DSA-SHAKE-256f",
+          "summary": "4/4",
+          "exit_code": null,
+          "pass_leaf_count": 81,
+          "leaf_set": "native_and_additional"
+        }
+      ],
+      "method": "Only line-leading PASS records with a three-part numeric ID count. Exclude every .999 summary. Each fixture log has 81 unique leaves, 4/4 suites and no failure or skip verdict. The two files have different workspace labels. Family names come from the member paths and the contemporaneous qualification report. Member logs contain no separate process exit code.",
+      "native_pass_ids_in_all_three_logs": [
+        "01.03.001",
+        "01.03.002",
+        "01.03.003",
+        "01.03.004",
+        "01.03.005",
+        "01.03.006",
+        "01.03.007",
+        "01.03.008",
+        "01.03.009",
+        "01.03.010",
+        "01.03.011",
+        "01.03.012",
+        "01.03.013",
+        "01.03.014",
+        "01.03.015",
+        "01.03.016",
+        "01.03.017",
+        "01.03.018",
+        "01.03.019",
+        "01.03.030",
+        "01.03.031",
+        "01.04.001",
+        "01.04.002",
+        "01.04.003",
+        "01.04.004",
+        "01.04.005",
+        "01.04.006",
+        "01.04.007",
+        "02.01.001",
+        "02.01.002",
+        "02.01.003",
+        "02.01.004",
+        "02.01.005",
+        "02.01.006",
+        "02.01.007",
+        "02.01.008",
+        "02.01.009",
+        "02.01.010",
+        "02.01.011",
+        "02.01.012",
+        "02.01.013",
+        "02.01.014",
+        "02.01.015",
+        "02.01.016",
+        "02.01.017",
+        "02.01.018",
+        "02.01.019",
+        "02.01.020"
+      ],
+      "additional_passing_leaves_in_each_fixture_log": {
+        "02.01.021": "Offline request file equals canonical in-memory request.",
+        "02.01.022": "Offline signature attachment and independent proof validation.",
+        "02.01.023": "Tampered offline signature rejected without writing a proof.",
+        "02.01.024": "Malformed signer DER rejected without writing a request.",
+        "02.02.001": "Native root integrity.",
+        "02.02.002": "Authorized proof and complete certification path.",
+        "02.02.003": "Reject altered proof version.",
+        "02.02.004": "Reject unsupported proof scheme.",
+        "02.02.005": "Reject different signer fingerprint.",
+        "02.02.006": "Reject corrupted external signature.",
+        "02.02.007": "Reject absent proof in PKI mode.",
+        "02.02.008": "Reject truncated proof.",
+        "02.02.009": "Reject trailing proof bytes.",
+        "02.02.010": "Reject corrupted native self-signature.",
+        "02.02.011": "Reject proof replay against independently generated root.",
+        "02.02.012": "Restricted TLS signer is ineligible for a QSTP root request.",
+        "02.02.013": "Unrestricted EKU permits a pinned root signer.",
+        "02.02.014": "Reject signer outside authorized fingerprint policy.",
+        "02.02.015": "Reject path without configured anchor.",
+        "02.02.016": "Post-quantum-only policy matches expected fixture.",
+        "02.02.017": "Reject unavailable required CRL evidence.",
+        "02.02.018": "External callback produces verified proof.",
+        "02.02.019": "Unauthorized policy never invokes signer.",
+        "02.02.020": "Reject insufficient proof capacity.",
+        "02.02.021": "Primary verification requires PQ authorization.",
+        "02.02.022": "Primary provider signs and verifies PQ proof.",
+        "02.02.023": "Software API produces independently verified PQ proof.",
+        "02.02.024": "Software signing rejects insufficient proof capacity.",
+        "02.02.025": "Software signing rejects truncated PKCS #8 key.",
+        "02.02.026": "Software signing rejects nonmatching private key.",
+        "02.02.027": "Reject oversized record before encryption.",
+        "02.02.028": "Propagate rejected cipher state without advancing sequence.",
+        "02.02.029": "Reject sequence wrap before encryption."
+      },
+      "scope": "All 33 additional IDs and descriptions match the current tests. The 48 other results in each fixture log repeat the native set. The earlier native run supplies no fault-only IDs."
+    },
+    "correspondence": {
+      "method": "Compare complete function definitions as raw bytes from the declaration line through the closing brace. Use the default self-signed definition where two alternatives exist. Compare the listed dependency files allowing only line-ending conversion.",
+      "matching_function_sha256": {
+        "qstp_encrypt_packet": "d9262ebfc15f6b72554a90f77bc76525710f351517d3e02db3ff9cced9cd98dd",
+        "qstp_encrypt_packet_internal": "4ca64a50a4ca0073f48d5b0cab7e64749c927073b7cbf2f9ab73488a1e39bc54",
+        "qstp_root_certificate_hash": "fd60431947841ecf9c9f82ca156ceb5c0f84a2e4031ff87fb3506ee01b841873",
+        "qstp_root_certificate_verify": "31b766ea6fe15db44ec8bf3d69421deb33ba0e74e987a5f785750a2c0fe7069b",
+        "qstp_pki_native_root_verify": "8f711b7f54aae348a3cd1f06f0910b916f53f9e6ceb56090526e51f54ee2da9d",
+        "qstp_pki_root_request_file": "246c4c99a55041744c52e96ebdf12c1f83591da1c8927e38134be2265053b986"
+      },
+      "matching_dependency_files": [
+        "rcs.c",
+        "rcs.h",
+        "qsccommon.h",
+        "asn1.c",
+        "asn1.h",
+        "x509cert.c",
+        "x509cert.h",
+        "fileutils.c",
+        "fileutils.h",
+        "timestamp.c",
+        "timestamp.h",
+        "async.c",
+        "async.h",
+        "memutils.c",
+        "memutils.h",
+        "intutils.c",
+        "intutils.h",
+        "sha3.c",
+        "sha3.h",
+        "dilithium.c",
+        "dilithiumbase.c"
+      ],
+      "decisions": [
+        {
+          "ids": [
+            "02.02.027",
+            "02.02.028",
+            "02.02.029"
+          ],
+          "disposition": "scoped_accepted",
+          "basis": "pki_test.c lines 267–282, qstp.c lines 1063–1138 and the profile 03 payload and tag definitions agree. The assertions observe oversized input rejection, rejected cipher state with zero message length and unchanged sequence, and refusal to advance UINT64_MAX. No inference about receive, restart, bound exploration or valid maximum traffic."
+        },
+        {
+          "ids": [
+            "02.01.024"
+          ],
+          "disposition": "scoped_accepted",
+          "basis": "The test, request-file entry, file reads and DER decoder correspond. The observed result is rejection without a request file. No specific internal error or complete parser disposition follows."
+        },
+        {
+          "ids": [
+            "02.02.001"
+          ],
+          "disposition": "scoped_accepted",
+          "basis": "The native root wrapper, active verifier, certificate hash and default Dilithium verification interface agree. The first 277 lines of dilithium.h match after line-ending normalization. Cursor movement at root decoding concerns the inactive external-root option. This verifies only the historical native root fixture at its recorded time."
+        },
+        {
+          "ids": [
+            "02.01.021",
+            "02.01.022",
+            "02.01.023",
+            "02.02.002",
+            "02.02.003",
+            "02.02.004",
+            "02.02.005",
+            "02.02.006",
+            "02.02.007",
+            "02.02.008",
+            "02.02.009",
+            "02.02.010",
+            "02.02.011",
+            "02.02.012",
+            "02.02.013",
+            "02.02.014",
+            "02.02.015",
+            "02.02.016",
+            "02.02.017",
+            "02.02.018",
+            "02.02.019",
+            "02.02.020",
+            "02.02.021",
+            "02.02.022",
+            "02.02.023",
+            "02.02.024",
+            "02.02.025",
+            "02.02.026"
+          ],
+          "families": [
+            "ML-DSA-87",
+            "SLH-DSA-SHAKE-256f"
+          ],
+          "disposition": "pending",
+          "basis": "Keep 28 cases per signer as historical outcomes. External API names and adapters changed from mldsa and slhdsa to dilithium and sphincsplus. Dependency changes include X.509 key, signature and verification units. Identical test text cannot establish which changed paths were active or equivalent for each case. Current build and fixture equivalence remains unestablished."
+        }
+      ],
+      "limits": "Five shared observations support functional reuse at profile 03. All other recovered outcomes retain their original scope. Prepared OpenSSL 3.5.5 inputs carry no product result. No timing, binary, sanitizer, formal, release or new hosted execution credit."
+    }
   }
 }

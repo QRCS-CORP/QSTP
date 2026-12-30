@@ -16,7 +16,8 @@
     "raw_archives_available": true,
     "current_commit_mapping": "different_source_baseline",
     "archive_register": "Results/historical.json",
-    "reuse": "historical_only"
+    "reuse": "historical_only",
+    "fixture_record": "Results/historical.json#/recovered_public_fixtures"
   },
   "release_approval": false,
   "engineering_review": {
@@ -60,11 +61,13 @@
     "scope_status": "frozen",
     "dispatch_allowed": false,
     "source_revision": "71abc54064abb3c9cb0f358b2706dd446434d445",
-    "sha256": "8cc1bce31a32e4e19f21a7f1a29fcf1d7a18235759feaf35894a05cb01171e68",
-    "properties_sha256": "af7257b68441b43d88b32fe322010891b41bf771461b860631f90fefb77da7ca",
+    "sha256": "3b961de38d3ad4f5fc4570919c13f0c407f5e31ca8905b57d31698aaeba09646",
+    "properties_sha256": "b214d803aa45b9fe60eb8695e8196d4ad0612e7f017444e49e1d4062d897a995",
     "encoding": "Hash each referenced JSON value independently with UTF-8, recursive key sorting, literal non-ASCII characters, comma and colon separators, and no whitespace or trailing newline.",
-    "version": 3,
-    "preparation_record": "campaign.json#/residual_execution_manifest/preflight/record"
+    "version": 4,
+    "preparation_record": "campaign.json#/residual_execution_manifest/preflight/record",
+    "eligibility_record": "campaign.json#/residual_execution_manifest/repeat_prevention",
+    "eligible_jobs": 0
   },
   "acceptance_review": "campaign.json#/acceptance_review"
 }

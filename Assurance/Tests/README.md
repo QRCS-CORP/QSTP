@@ -6,12 +6,12 @@ The [CMake project](../../CMakeLists.txt) builds one public runner. The [main en
 |---|---|
 | [error_test.c](../../Source/Tests/error_test.c) | 01.03.001–019 and 030–031 cover credentials, serialization, error reporting and legacy status mapping. Fault-enabled builds also select 01.03.020–029 for entropy, signing and file operations. |
 | [transport_test.c](../../Source/Tests/transport_test.c) | 01.04.001–007 cover fragmented records, size limits, partial headers and bodies, EOF, closure and listener reuse. |
-| [provisioning_test.c](../../Source/Tests/provisioning_test.c) | 02.01.001–020 cover native root and server key correspondence, field consistency and issuance. External provisioning was skipped. |
-| [pki_test.c](../../Source/Tests/pki_test.c) | 02.02 is fixture-dependent. No current hosted result is counted. |
+| [provisioning_test.c](../../Source/Tests/provisioning_test.c) | 02.01.001–020 cover native root and server key correspondence, field consistency and issuance. Hosted runs skipped external provisioning. [R03](../Results/README.md#public-fixture-results) retains 02.01.021–024. |
+| [pki_test.c](../../Source/Tests/pki_test.c) | R03 retains 02.02.001–029 with each external signer. No current hosted result is counted. |
 | [test_logger.c](../../Source/Tests/test_logger.c) | Test substitute for the file logger. |
 | [qstptest.h](../../Source/Tests/qstptest.h) | Shared declarations for the runner. |
 
-The reports count each three-part ID once per invocation, excluding 01.03.999, 01.04.999, 02.01.999 and 99.01.999. The ten fault checks belong to a single instrumented invocation. Suites, cases, CTest targets and workflow jobs are distinct units.
+The reports count each three-part ID once per invocation, excluding 01.03.999, 01.04.999, 02.01.999, 02.02.999 and 99.01.999. The ten fault checks belong to a single instrumented invocation. Suites, cases, CTest targets and workflow jobs are distinct units.
 
 ## Reproduction inputs
 

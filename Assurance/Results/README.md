@@ -71,6 +71,20 @@ The [December 7 CI table](CI-20261207.csv) and [CTest excerpts](CI-20261207-CTES
 
 All 47 public log members reported exit zero. Twelve of the 20 native source and header hashes in the AP09 public baseline differ from the current comparison by raw bytes. That comparison includes formatting. The archived selector set and dependency identity also differ from what the current evidence establishes. These records remain historical. The full mixed-edition archives stay outside this public distribution.
 
+## Public fixture results
+
+The [historical register](historical.json) separates two Linux x64 cohorts. R02 records 12 public process outcomes across four processor configurations. Each configuration passed the native suite selection and both external signer selections. R03 preserves the individual verdicts for the scalar build under protocol ID 03.
+
+| R03 public log | Selected suites | Distinct passing cases |
+|---|---:|---:|
+| Native | 3/3 | 48 |
+| ML-DSA-87 signer | 4/4 | 81 |
+| SLH-DSA-SHAKE-256f signer | 4/4 | 81 |
+
+Each signer log contains the same 48 native cases and 33 additional checks. The original plan assigns five shared checks once and 28 checks to each signer. That accounts for all **61 selected pairs**. Counting the two logs independently would count the five shared cases twice. R03 records suite outcomes without a separate process exit code.
+
+All seven test files match the current tests byte for byte. The [source comparison](../SourceReview.md#historical-functional-correspondence) limits reuse across the changed implementation and dependency. These records contribute no new hosted executions or coverage. The two fixture families use different external signatures with the same native protocol.
+
 ## Verification
 
 From the repository root with Git line endings preserved, run `sha256sum -c Assurance/SHA256SUMS.txt`. The manifest excludes itself. For an individual job, match the recorded artifact ID, archive length and digest, then inspect its environment and test or analyzer output. The three nonverbose native jobs retain the named results in `build/Testing/Temporary/LastTest.log`. The remaining native jobs use `ctest.log` or `native.log`. Original GitHub expiry dates apply only to the hosted copies. The repository retains all 18 original archives.

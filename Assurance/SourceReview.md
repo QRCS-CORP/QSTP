@@ -1,6 +1,6 @@
 # QSTP native source and design review
 
-**Review date** 28 December 2026 · [Original comparison](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8/Source/QSTP) · [File and function inventory](source-inventory.json)
+**Review date** 29 December 2026 · [Original comparison](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8/Source/QSTP) · [File and function inventory](source-inventory.json)
 
 The [maintenance source](https://github.com/QRCS-CORP/QSTP/tree/8c5b8f22575f11c081829a22d08b344fec7ddaba/Source/QSTP) changes ten of the 20 C and header files. The original comparison matched the December 11 implementation. See [maintenance verification](#maintenance-verification) for the current inputs. The comparison uses the public Git history, the CMake compilation list and the archived workflow inputs. Build flags and resulting binaries require separate comparison.
 
@@ -22,7 +22,7 @@ The [specification](https://qrcscorp.ca/documents/specification/qstp_specificati
 | Area | Source contract | Observed evidence and limit |
 |---|---|---|
 | Provisioning | [root.c](../Source/QSTP/root.c), [root.h](../Source/QSTP/root.h) and [qstp.c](../Source/QSTP/qstp.c) create, issue, serialize and check native credentials. | Native credential checks cover identity fields, signing-key correspondence, file replacement and status propagation. External proof processing has its own entry points. |
-| Root policy | [pki.c](../Source/QSTP/pki.c) and [pki.h](../Source/QSTP/pki.h) separate native verification from detached external authorization, policy and signer-provider operations. | The native coverage capture reaches one of 24 PKI functions. No current offline fixture verdict was recovered. |
+| Root policy | [pki.c](../Source/QSTP/pki.c) and [pki.h](../Source/QSTP/pki.h) separate native verification from detached external authorization, policy and signer-provider operations. | The native coverage capture reaches one of 24 PKI functions. The [R03 results](Results/README.md#public-fixture-results) cover earlier offline fixtures. Current external-signing equivalence remains open. |
 | Client | [client.c](../Source/QSTP/client.c) and [client.h](../Source/QSTP/client.h) take a provisioned root and expected server certificate. Both address-family entry points validate the pair before connection. | The public listener lifecycle case exercises IPv4. IPv6 support is visible in source. The public case does not establish IPv6 execution. |
 | Establishment | [kex.c](../Source/QSTP/kex.c) and [kex.h](../Source/QSTP/kex.h) implement the connect and exchange pairs. The initial digest combines the root and server certificate digests. The signed commitment includes the response header, current digest and ephemeral public key. The ciphertext updates the transcript. | Both sides use cSHAKE-256 with the name `QSTP-1.4-SESSION` and final transcript as customization. The final response acknowledges that digest. Section 6.5 places directional key confirmation at the first authenticated inbound record. |
 | Record processing | [qstp.h](../Source/QSTP/qstp.h) and [qstp.c](../Source/QSTP/qstp.c) define a 21-byte header, exact next-sequence checks, timestamp policy, record limits and RCS processing with the header as associated data. | Fragmentation, oversized header, truncation, EOF and close have direct result IDs. These cases do not cover every state transition. |
@@ -30,6 +30,24 @@ The [specification](https://qrcscorp.ca/documents/specification/qstp_specificati
 | Ownership | [transport.h](../Source/QSTP/transport.h) defines synchronous borrowed hooks. The session registry in [qstp.c](../Source/QSTP/qstp.c) manages acquired references, operations, closure and detachment. | Callback state is borrowed. Worker use requires a retained reference and matching release. The native lifecycle and TSan records cover the selected scenario only. |
 | Listener | [server.c](../Source/QSTP/server.c), [server.h](../Source/QSTP/server.h), [connections.c](../Source/QSTP/connections.c) and [connections.h](../Source/QSTP/connections.h) manage admission, reservations, worker shutdown and slot reuse. | The configured maximum is 100. Listener reuse has a named verdict. No throughput or simultaneous-user rating follows from the limit. |
 | Logging and portability | [logger.c](../Source/QSTP/logger.c), [logger.h](../Source/QSTP/logger.h) and [qstpcommon.h](../Source/QSTP/qstpcommon.h) cover file logging and platform definitions. | The CMake test target substitutes [test_logger.c](../Source/Tests/test_logger.c). Production file logging is outside the captured coverage and Clang translation-unit set. |
+
+## Historical functional correspondence
+
+The [R03 public logs and reconstructed baseline](Results/historical.json) support five limited observations for default profile 03. All seven test files match. Nine of 19 original native files and 277 of 341 QSC files match by raw bytes. Converting CRLF to LF accounts for another 42 QSC files. The historical record identifies the definitions and interfaces compared for each decision.
+
+| Case | Observation carried forward | Limit |
+|---|---|---|
+| 02.01.024 | The malformed signer input produced no request file. | No inference about the internal cause or other encodings. |
+| 02.02.001 | The native root passed the self-signed verification path at the recorded time. | The result grants no external signer approval. |
+| 02.02.027–029 | The transmit checks rejected oversized input, an invalid cipher state and sequence wrap. Each checked the counter after rejection. | Receive exhaustion, restart and cross-session behavior remain open. |
+
+The other 28 checks per signer retain their original results. Software signing now calls the Dilithium and SPHINCS+ interfaces. QSC key and X.509 processing also changed. The historical tests alone cannot establish current behavior on those paths. The current source signoff remains open. The earlier [engineering closure](EngineeringReview.md) covered distribution and documentation.
+
+## Dependency decision
+
+[QSC build 48874052353](https://github.com/QRCS-CORP/QSC/actions/runs/48874052353) at the exact pin passed its aggregate smoke target on Windows, Ubuntu and macOS. The selected FULL baseline build included the fixed ML-KEM-1024 round trip. The build configuration and return condition establish subcase inclusion. The logs report one aggregate verdict per platform.
+
+The original QSTP profile 03 coverage capture separately records ten entries each into the default reference key generation, encapsulation and decapsulation functions. The [dependency record](dependencies.json) accepts functional reliance for that configuration only. All 20 inspected QSA-07A execution indexes use another revision. Their results stay at that revision. Neither the smoke target nor the entry counts establish independent vectors, timing or binary behavior.
 
 ## Profile inventory
 

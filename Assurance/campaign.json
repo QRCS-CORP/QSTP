@@ -16,7 +16,7 @@
     "PA-04": "not_started",
     "PA-05": "blocked"
   },
-  "stage_note": "Technical evidence reviewed. The three isolated jobs remain prepared and held. This review used retained records and source inspection only. No product, toolchain or private dispatch.",
+  "stage_note": "PA-02 remains blocked. Evidence reconciliation found previous verdicts for all three selections. No eligible public jobs. No public or private execution.",
   "review_method": "Internal engineering correspondence and evidence review by OpenAI Codex. Separate file inventory, dependency and historical evidence checks were reconciled against the source and public results. No external audit opinion or risk acceptance.",
   "register_references": {
     "SOURCE": "SourceReview.md",
@@ -439,15 +439,16 @@
       "requirement_id": "DR-05",
       "scope": "Nonce/counter uniqueness, initialization, exhaustion and restart behavior",
       "applicable": true,
-      "rationale": "The design describes directional sequence state. No named exhaustion verdict is present.",
+      "rationale": "The source describes directional sequence state. R03 contains a named transmit exhaustion result.",
       "evidence_ids": [
         "SOURCE",
         "DESIGN",
-        "FILES"
+        "FILES",
+        "HISTORY"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
-      "residual_gap": "No current exhaustion verdict. Restart policy and uniqueness across sessions remain unverified.",
+      "residual_gap": "Cross-session uniqueness, receive exhaustion and restart remain open.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.6–6.8",
       "source_review_topic": "Record processing",
@@ -460,7 +461,14 @@
         "record",
         "update"
       ],
-      "scoped_observation": "Ordinary record transmit and receive guard the maximum sequence value. Connection disposal resets the counters."
+      "scoped_observation": "Ordinary record transmit and receive guard the maximum sequence value. Connection disposal resets the counters.",
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.02.029"
+        ],
+        "scope": "Historical send-side refusal to wrap."
+      }
     },
     {
       "property_id": "QSTP-DR-06",
@@ -472,11 +480,12 @@
         "SOURCE",
         "NATIVE",
         "DESIGN",
-        "FILES"
+        "FILES",
+        "HISTORY"
       ],
       "reuse_decision": "inherited",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
-      "residual_gap": "External PKI was skipped.",
+      "residual_gap": "The hosted builds skipped external PKI. The historical external proof paths do not establish current signer and revocation behavior.",
       "analytical_disposition": "scoped_accepted",
       "spec_sections": "5.1, 5.7 and 5.9",
       "source_review_topic": "Provisioning and root policy",
@@ -510,7 +519,15 @@
       "contract_refs": [
         "enrollment",
         "authorization"
-      ]
+      ],
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.01.024",
+          "02.02.001"
+        ],
+        "scope": "Malformed signer input and native root integrity under the historical configuration."
+      }
     },
     {
       "property_id": "QSTP-DR-07",
@@ -580,7 +597,8 @@
         "SOURCE",
         "NATIVE",
         "DESIGN",
-        "FILES"
+        "FILES",
+        "HISTORY"
       ],
       "reuse_decision": "inherited",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -607,7 +625,16 @@
       "contract_refs": [
         "record",
         "ownership"
-      ]
+      ],
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.02.027",
+          "02.02.028",
+          "02.02.029"
+        ],
+        "scope": "Rejection and transmit-side state assertions only."
+      }
     },
     {
       "property_id": "QSTP-DR-10",
@@ -702,7 +729,8 @@
         "NATIVE",
         "SOURCE",
         "DESIGN",
-        "FILES"
+        "FILES",
+        "HISTORY"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -736,7 +764,15 @@
       "contract_refs": [
         "framing",
         "authorization"
-      ]
+      ],
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.01.024",
+          "02.02.027"
+        ],
+        "scope": "Observed rejection of malformed signer DER and oversized payload."
+      }
     },
     {
       "property_id": "QSTP-SR-02",
@@ -747,7 +783,8 @@
       "evidence_ids": [
         "SOURCE",
         "FILES",
-        "DESIGN"
+        "DESIGN",
+        "HISTORY"
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -770,7 +807,15 @@
         "framing",
         "record"
       ],
-      "scoped_observation": "For profile 03, 65,504 plaintext bytes plus the 32-byte tag fit the 65,536-byte payload. The receive path checks frame capacity before subtracting the 21-byte header."
+      "scoped_observation": "For profile 03, 65,504 plaintext bytes plus the 32-byte tag fit the 65,536-byte payload. The receive path checks frame capacity before subtracting the 21-byte header.",
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.02.027",
+          "02.02.029"
+        ],
+        "scope": "Two observed limits. No bounded verification credit."
+      }
     },
     {
       "property_id": "QSTP-SR-03",
@@ -939,7 +984,7 @@
         "QSTP-PKI-ML",
         "QSTP-PKI-SLH"
       ],
-      "scoped_observation": "The ID 03 capture identifies active QSC entry points in 22 C units. The named observations include KMAC and the RCS-256 bitsliced transform. No QMAC runtime credit.",
+      "scoped_observation": "The ID 03 capture identifies active QSC entry points in 22 C units. The named observations include KMAC and the RCS-256 bitsliced transform. No QMAC runtime credit. Rely on the reference ML-KEM-1024 integration only within the profile 03 decision in dependencies.json.",
       "counter_record": {
         "source": "#/residual_execution_manifest/coverage/function_observations",
         "member": "evidence/all.info",
@@ -1004,7 +1049,8 @@
       "evidence_ids": [
         "SOURCE",
         "DESIGN",
-        "FILES"
+        "FILES",
+        "HISTORY"
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -1031,7 +1077,16 @@
         "record",
         "update"
       ],
-      "scoped_observation": "The normal encrypted record paths advance their direction counter on successful transformation. The receive path checks the next sequence value."
+      "scoped_observation": "The normal encrypted record paths advance their direction counter on successful transformation. The receive path checks the next sequence value.",
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.02.027",
+          "02.02.028",
+          "02.02.029"
+        ],
+        "scope": "Only the specified send-side postconditions."
+      }
     },
     {
       "property_id": "QSTP-SR-09",
@@ -1168,7 +1223,7 @@
       "requirement_id": "SR-12",
       "scope": "Secret-dependent branches, accesses and observable errors",
       "applicable": true,
-      "rationale": "The selected source references identify interface use. The dependency catalogue and shared controls provide no product measurement.",
+      "rationale": "The selected references identify interface use. The exact-pin functional results and shared tool controls supply no QSTP timing or binary measurement.",
       "evidence_ids": [
         "DEPENDENCY",
         "DESIGN",
@@ -1326,7 +1381,8 @@
       "rationale": "The retained cases cover valid credential operations, a completed framed read and listener reuse.",
       "evidence_ids": [
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "HISTORY"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset. See maintenance_job_ids for supporting records. Verification job 162247302951 adds no test cases.",
@@ -1356,7 +1412,16 @@
         "RECORDS",
         "INSTRUMENTATION",
         "QSTP-BOUNDS"
-      ]
+      ],
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.02.027",
+          "02.02.028",
+          "02.02.029"
+        ],
+        "scope": "Three historical transmit boundaries. No maximum valid payload result."
+      }
     },
     {
       "property_id": "QSTP-AT-02",
@@ -1366,7 +1431,8 @@
       "rationale": "01.04.002–004 cover oversized and incomplete records.",
       "evidence_ids": [
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "HISTORY"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset.",
@@ -1381,7 +1447,14 @@
       "obligation_refs": [
         "RECORDS",
         "PARSER_EVIDENCE"
-      ]
+      ],
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.02.027"
+        ],
+        "scope": "Oversized input rejection only."
+      }
     },
     {
       "property_id": "QSTP-AT-03",
@@ -1455,7 +1528,7 @@
       ],
       "reuse_decision": "inspection",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset.",
-      "residual_gap": "No distinct replay verdict mapped.",
+      "residual_gap": "No public transport replay verdict mapped. Historical 02.02.011 concerns a detached proof on another root.",
       "analytical_disposition": "pending",
       "spec_sections": "6.6",
       "obligation_refs": [
@@ -1664,11 +1737,12 @@
       "rationale": "Text round trips, POSIX file modes and issuance preservation have direct verdicts.",
       "evidence_ids": [
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "HISTORY"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset. See maintenance_job_ids for supporting records. Verification job 162247302951 adds no test cases.",
-      "residual_gap": "The offline and rollback cases remain outside those observations.",
+      "residual_gap": "Current external credentials and persistent rollback remain unqualified.",
       "analytical_disposition": "scoped_accepted",
       "maintenance_job_ids": [
         162246113872,
@@ -1691,35 +1765,50 @@
         "INSTRUMENTATION",
         "QSTP-PKI-ML",
         "QSTP-PKI-SLH"
-      ]
+      ],
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.01.024"
+        ],
+        "scope": "Observed refusal to write the request for malformed input."
+      }
     },
     {
       "property_id": "QSTP-AT-14",
       "requirement_id": "AT-14",
       "scope": "Counter exhaustion and restart",
       "applicable": true,
-      "rationale": "The source declares 02.02.029. The current entry point reaches it only with offline fixtures.",
+      "rationale": "Both R03 fixture logs contain the same signer-independent sequence-limit assertion. The corresponding test and both encryption function definitions are identical.",
       "evidence_ids": [
         "TESTS",
-        "DESIGN"
+        "DESIGN",
+        "HISTORY"
       ],
-      "reuse_decision": "inspection",
+      "reuse_decision": "inherited",
       "change_impact": "Reuse case-level verdicts only at the recorded configuration. The two maintenance logs cover the recorded default subset.",
-      "residual_gap": "No retained sequence-limit verdict. Restart behavior is a separate obligation.",
-      "analytical_disposition": "pending",
+      "residual_gap": "No current hosted exhaustion verdict. Receive exhaustion, restart and persistence remain separate obligations.",
+      "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.6–6.8",
       "obligation_refs": [
         "RECORDS",
         "BOUNDED_EVIDENCE",
         "QSTP-BOUNDS"
-      ]
+      ],
+      "historical_evidence": {
+        "source": "Results/historical.json#/recovered_public_fixtures",
+        "case_ids": [
+          "02.02.029"
+        ],
+        "scope": "Credit only the observed error and unchanged UINT64_MAX transmit counter on the default native path."
+      }
     },
     {
       "property_id": "QSTP-AT-15",
       "requirement_id": "AT-15",
       "scope": "Independent wire fixtures and peer interoperability",
       "applicable": true,
-      "rationale": "The public record demonstrates loopback using one implementation.",
+      "rationale": "The public transport record demonstrates loopback with one implementation. Independently prepared R02 authorization proofs are credential fixtures, outside the wire exchange.",
       "evidence_ids": [
         "NATIVE",
         "DESIGN"
@@ -2369,7 +2458,7 @@
     }
   ],
   "new_dispatches": 0,
-  "execution_policy": "Public GitHub-hosted execution only. All completed tests remain excluded. The original jobs array preserves maintenance history. The three residual job records are unchanged from version 2 and no run number is authorized.",
+  "execution_policy": "Public GitHub-hosted execution only. Preserve all completed results. The three frozen job definitions are retained for traceability and excluded from dispatch under repeat_prevention. No authorized run number.",
   "recovered_run_ids": [
     51724099012,
     51724709643,
@@ -2392,8 +2481,8 @@
       "basis": "The contract references cover all 20 files and the recorded source and design topics. Complete security signoff, the open SR-12 evidence and the documented residual scope of other properties remain outstanding."
     },
     {
-      "discipline": "Dependency",
-      "basis": "The selected ML-DSA comparison is limited to scalar source correspondence. No matching ML-KEM record at the pin or authorized reliance decision was established."
+      "discipline": "Credential evidence",
+      "basis": "The five signer-independent assertions have scoped correspondence. The remaining 28 checks per family have historical results only. Current signing and X.509 paths require an applicability disposition."
     },
     {
       "discipline": "Analytical evidence",
@@ -2401,7 +2490,7 @@
     },
     {
       "discipline": "Authorization",
-      "basis": "PA-02 remains blocked. No public qualification job has a release authorization. Retain the existing case selection and do not repeat any completed execution."
+      "basis": "No frozen public job is eligible. All 61 pairs have historical verdicts. Dispatch cannot supply the missing source and analytical decisions."
     }
   ],
   "acceptance": {
@@ -2492,10 +2581,10 @@
     "recorded_workflow_runs": 2
   },
   "residual_execution_manifest": {
-    "version": 3,
+    "version": 4,
     "stage": "PA-02",
     "scope_status": "frozen",
-    "readiness": "prepared_dispatch_held",
+    "readiness": "held_historical_overlap",
     "dispatch_allowed": false,
     "baseline": {
       "repository": "QRCS-CORP/QSTP",
@@ -2517,8 +2606,8 @@
     "runner_minutes_consumed": 0,
     "counting_rule": "Dispatch and runner-minute counters apply to this review only. The prior preparation run remains in preflight.record. Scoped evidence applies to the described observation. No test coverage or execution is attributed to inspection.",
     "property_counts": {
-      "scoped_accepted": 43,
-      "pending": 24,
+      "scoped_accepted": 44,
+      "pending": 23,
       "not_applicable": 3
     },
     "applicable_properties": 67,
@@ -2619,9 +2708,10 @@
         "bytes": 6081,
         "scope": "Earlier QSC(7) compatibility check, native-only 3/3 suites on an archive source baseline. Provenance only. No current execution or offline PKI credit."
       },
-      "history_rule": "Do not add AP08, AP09, summary CSVs, platform smoke summaries, compatibility logs, shared tool controls or verifier jobs to the named execution totals.",
+      "history_rule": "Do not add AP08, AP09, summary CSVs, platform smoke summaries, compatibility logs, shared tool controls or verifier jobs to the named execution totals. Keep the R02 public summaries and R03 Linux logs outside the hosted counts.",
       "earlier_native_members_screened": 60,
-      "historical_public_logs_scope": "The 47 previously indexed members cover AP08B, AP08C and AP09. The separate screening of 60 earlier complete public log members provides no new leaf ID. Neither group is added to current executions."
+      "historical_public_logs_scope": "The 47 previously indexed members cover AP08B, AP08C and AP09. The separate screening of 60 earlier complete public log members provides no new leaf ID. Neither group is added to current executions.",
+      "public_fixture_recovery": "Results/historical.json#/recovered_public_fixtures"
     },
     "profile_scope": {
       "standard_observed": [
@@ -2769,7 +2859,7 @@
       },
       {
         "discipline": "Native behavior",
-        "retained": "58 distinct observed cases. Nine AT rows have scoped observations.",
+        "retained": "58 unique hosted cases and 33 additional historical IDs. Ten AT rows have scoped observations including transmit exhaustion. Outcomes across cohorts do not constitute a single qualified build.",
         "open_refs": [
           "QSTP-BOUNDS",
           "QSTP-PKI-ML",
@@ -3398,13 +3488,14 @@
           "SOURCE",
           "PROFILES",
           "NATIVE",
-          "FILES"
+          "FILES",
+          "HISTORY"
         ],
         "gap": "The endpoint, restart and compromise assumptions remain conditional. No alternative profile or formal claim follows from the design comparison.",
         "closure_criterion": "Review assumptions, implementation correspondence and the residual gap stated for every applicable design and threat row. Keep operational trust and revocation with the operator.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "All nine threat and eleven design rows have traceable contract references. Profile, transcript, framing, enrollment and application responsibilities are reconciled for the default native build. DR-05 covers only the inspected sequence guards.",
+        "review_basis": "All nine threat and eleven design rows have traceable contract references. Profile, transcript, framing, enrollment and application responsibilities are reconciled for the default native build. DR-05 covers inspected sequence guards and the historical send-limit assertion.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3437,11 +3528,11 @@
           "NATIVE",
           "HISTORY"
         ],
-        "gap": "SR-12 has no qualifying product measurement. Other SR credits have the stated limits. The separate evidence challenge does not supply independent source security signoff or exhaustive path coverage.",
+        "gap": "The historical comparisons support five functional observations. No complete substantive SR-01 through SR-15 signoff was identified for the current native tree, including production logging, callbacks, ownership and SR-12. The challenge review covers correspondence only.",
         "closure_criterion": "Require a review disposition for each applicable source contract, including callbacks, the production logger and the affected configurations. Retain reviewer identity and the separate challenge review.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "At the native tree, the 20-file inventory matches 154 declaration forms and 222 definition names. The contract review covers source-level observations for each SR row. The production logger is inspected separately from its test substitute. Original counters cover 205 names. Twelve function texts changed, eight with positive original counts.",
+        "review_basis": "At the native tree, the 20-file inventory matches 154 declaration forms and 222 definition names. The contract review covers source-level observations for each SR row. The production logger is inspected separately from its test substitute. Original counters cover 205 names. Twelve function texts changed, eight with positive original counts. Verified six matching function definitions and the associated dependency interfaces for five historical checks. See the correspondence record in HISTORY.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3463,14 +3554,17 @@
           "NATIVE",
           "FILES"
         ],
-        "gap": "ML-KEM source correspondence remains incomplete for the default profile. The component catalogue retains limits on implementation and design acceptance. No authority has accepted additional reliance on these records.",
+        "gap": "No transfer of QSA-07A qualification. No reliance beyond the recorded configurations, including timing or optimized binary behavior.",
         "closure_criterion": "Record configuration-specific upstream reliance or an authorized disposition for each affected subject. No primitive execution in QSTP.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "The selected files for 13 subjects match at the pin. The ML-DSA-87 scalar comparison supports reference source correspondence. Withhold ML-KEM-1024 transfer. Keep McEliece at alternate integration scope. All 22 QSC units with positive coverage counts are mapped.",
+        "review_basis": "Selected files for 13 subjects match. ML-DSA-87 has selected scalar source correspondence. QSC run 48874052353 and the measured QSTP reference API entries support a limited functional decision for ML-KEM-1024 under profile 03. McEliece retains only observed alternate integration credit.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
-        "acceptance_gate": "blocked"
+        "acceptance_gate": "scoped_accepted",
+        "decision_ref": "dependencies.json#/components/10/reliance_decision",
+        "decision_sha256": "a3299e1d4f8ac17837d6fcc6efdd59be8d45229e866434a2999c66b80d7363f7",
+        "upstream_build_sha256": "bf0eafd8d4c505a963b48befb113439b48fd5f564b3529995e9e1e323b3d9839"
       },
       {
         "id": "DIAGNOSTICS",
@@ -3520,13 +3614,14 @@
           "SOURCE",
           "NATIVE",
           "PROFILES",
-          "FILES"
+          "FILES",
+          "HISTORY"
         ],
         "gap": "No complete public disposition for record ordering, replay, role selection, release of data and restart. The three selected boundary cases cover only their own assertions.",
         "closure_criterion": "Retain a matching state and outcome record for every uncovered contract or a justified, authorized applicability decision. Do not repeat 01.03 or 01.04.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "01.04.001 through 01.04.006 cover framing, truncation, EOF and incomplete close. The 19 entries each into packet encryption and decryption in DR-10 supply no additional state verdict. The ordinary data transform and callback branches are documented in the record trace. Runtime ordering and restart remain open.",
+        "review_basis": "01.04.001 through 01.04.006 cover framing, truncation, EOF and incomplete close. The 19 entries each into packet encryption and decryption in DR-10 supply no additional state verdict. The ordinary data transform and callback branches are documented in the record trace. Runtime ordering and restart remain open. The R03 logs supply scoped results for 02.02.027 through 029. The detached proof replay check is unrelated to transport ordering.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3593,7 +3688,7 @@
         "closure_criterion": "Require an authenticated exchange between distinct processes, matching application data in both directions, relevant update and close outcomes, and independently retained endpoint logs. Keep implementation independence separate.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "The public archives include no current two-process exchange with retained results at both endpoints. Platform smoke tests, preflight credentials and earlier single-process runs cannot establish interoperability.",
+        "review_basis": "The public archives include no current two-process exchange with retained results at both endpoints. Platform smoke tests, preflight credentials and earlier single-process runs cannot establish interoperability. R02 records independently constructed credential fixtures. Neither these nor the R03 authorization results are paired transport endpoints.",
         "evidence_decision": "insufficient_for_product_credit",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3846,21 +3941,79 @@
     "authorized_run_number": null,
     "product_dispatches": 0,
     "revision": {
-      "previous_commit": "a629bad22613147abaaf155f0537d3e686e74256",
-      "previous_sha256": "5ed2a2c2ee1de226e1636b8a1996f42da6f89e7002f575320b746fe40c666f6a",
-      "previous_properties_sha256": "e47a1d3b7ca42e16c244c71e6f7a0b293172850a2c85b57000d42e3dbb59a7e6",
-      "reason": "Record the source, design, historical and upstream evidence decisions. Change only evidence and review metadata. Preserve every execution input, job, exclusion, command, limit and release hold.",
-      "selection_sha256": "2c0ab70889a6f575b6b855909839640bb5720470428f07dedfceea797116f0df",
+      "previous_commit": "db5d5ff8cca4f8def51d4b28fd8e354df53f665f",
+      "previous_sha256": "8cc1bce31a32e4e19f21a7f1a29fcf1d7a18235759feaf35894a05cb01171e68",
+      "previous_properties_sha256": "af7257b68441b43d88b32fe322010891b41bf771461b860631f90fefb77da7ca",
+      "reason": "Recover historical Linux fixture results and the exact-pin QSC build. Freeze the evidence decisions and hold all three selections against repeat execution. Preserve inputs, commands, budgets, run history and workflow gates.",
+      "selection_sha256": "cd9e29d2b266313ba43f5640de80832b015ca6244f6197409b82fee7697d3216",
       "jobs_sha256": "a8d500ce8d08810c7f939a75ad86e5e34870d7554ffebad3635e4fde6dc30b90"
     },
     "review_decision_counts": {
       "retain_with_limits": 8,
       "insufficient_for_product_credit": 6,
       "threshold_unmet": 1
+    },
+    "at_index_scope": "The direct native and missing direct verdict lists refer only to the 19 hosted native invocations. QSTP-AT-14 now has one historical scoped observation outside that cohort.",
+    "repeat_prevention": {
+      "precedence": "This decision supersedes the original unobserved counts, rerun rationales and planning readiness for dispatch. The selection, jobs, preflight and budget remain immutable records of the original plan. Readiness of a command grants no eligibility.",
+      "source": "Results/historical.json#/recovered_public_fixtures",
+      "source_sha256": "425351ca3bf7aec4b412fa36d2723962ec94086e83d25485a48b643ac2ce2a33",
+      "encoding": "Use the residual manifest canonical JSON encoding for the referenced value.",
+      "case_identity": "For the two external families, match the assigned R03 log by family name, native profile and exact case ID. Count the five shared cases once. Bounds were observed inside both fixture suites. Fixture bytes, tool versions and the executed commit are distinct from the prepared GitHub configurations.",
+      "comparison": [
+        {
+          "job_id": "QSTP-BOUNDS",
+          "matches": 3,
+          "members": [
+            "ML-DSA-87",
+            "SLH-DSA-SHAKE-256f"
+          ],
+          "functional_reuse": [
+            "02.02.027",
+            "02.02.028",
+            "02.02.029"
+          ],
+          "historical_only_count": 0,
+          "eligible": false
+        },
+        {
+          "job_id": "QSTP-PKI-ML",
+          "matches": 30,
+          "members": [
+            "ML-DSA-87"
+          ],
+          "functional_reuse": [
+            "02.01.024",
+            "02.02.001"
+          ],
+          "historical_only_count": 28,
+          "eligible": false
+        },
+        {
+          "job_id": "QSTP-PKI-SLH",
+          "matches": 28,
+          "members": [
+            "SLH-DSA-SHAKE-256f"
+          ],
+          "functional_reuse": [],
+          "historical_only_count": 28,
+          "eligible": false
+        }
+      ],
+      "historical_occurrences_in_two_full_logs": 66,
+      "distinct_additional_ids": 33,
+      "matching_frozen_pairs": 61,
+      "functional_reuse_pairs": 5,
+      "historical_only_pairs": 56,
+      "previously_observed_ids_across_cohorts": 91,
+      "unseen_ids": [],
+      "eligible_jobs": [],
+      "authorized_jobs": 0,
+      "decision": "Do not dispatch any frozen job. Keep all recovered cases excluded from repetition. Resolve the 56 family-specific applicability decisions from retained evidence. No additional work or alternative threshold is authorized."
     }
   },
   "acceptance_review": {
-    "reviewed_commit": "a629bad22613147abaaf155f0537d3e686e74256",
+    "reviewed_commit": "db5d5ff8cca4f8def51d4b28fd8e354df53f665f",
     "scope": "Public default profile 03 and retained configuration-specific evidence only.",
     "contract_ref_base": "source-inventory.json#/current_correspondence/contract_review/traces",
     "document_precedence": [
@@ -3906,7 +4059,9 @@
         "Cross-checked the original declaration and definition lists against the current native tree and declaration forms. Matched archived LCOV counts against the baseline containing the measured functions. Twelve changed function texts prevent a direct coverage transfer.",
         "Compared both endpoint assignments, stated message widths and public API return contracts with the pinned headers. Four handshake payload sizes refer to the fixed build only. No live exchange is inferred.",
         "Checked component execution manifests against their own revisions. The scalar comparison and upstream acceptance labels limit inheritance separately. No QSC jobs were added.",
-        "Verified all 22 public GitHub artifact identities, archive sizes, SHA-256 digests and ZIP integrity. Recovered earlier log members without introducing additional cases. Only the public records and their digests are referenced."
+        "Verified all 22 public GitHub artifact identities, archive sizes, SHA-256 digests and ZIP integrity. Recovered earlier log members without introducing additional cases. Only the public records and their digests are referenced.",
+        "Reconstructed 19 native and seven test files and 341 QSC sources from an earlier baseline. Matched the R03 public log IDs and wording to the unchanged tests. Reviewed the five shared cases separately from the two sets of 28 signer-specific decisions.",
+        "Verified the three QSC build jobs against the exact pin and the enabled smoke subcase. Compared all 20 later ML-KEM execution indexes with the selected QSC revision and retained their original scope."
       ]
     },
     "formal_review": {
@@ -3928,7 +4083,20 @@
       "PA-03": "not_started",
       "authority": null,
       "jobs_authorized": 0,
-      "basis": "The three frozen jobs assign 33 distinct checks to 61 case and configuration pairs. They cannot supply the outstanding source security signoff, component applicability decision or formal acceptance. No new execution, alternative threshold or waiver was inferred."
+      "basis": "Profile 03 ML-KEM functional reliance is resolved within the stated limits. Five historical functional observations are reusable. Other family-specific cases require correspondence. No frozen job is eligible to repeat. Source signoff and mandatory analytical acceptance remain outstanding."
+    },
+    "source_signoff": {
+      "native_tree": "f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10",
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "reviewer": "OpenAI Codex, internal functional correspondence and evidence review",
+      "date": "2026-12-29",
+      "functional_correspondence": "scoped_accepted",
+      "record": "Results/historical.json#/recovered_public_fixtures/correspondence",
+      "security_signoff": "pending",
+      "signatory": null,
+      "signed_record": null,
+      "basis": "The prior engineering closure concerns the distribution and documentation. The public history, available reviews, release records and earlier archive reports supplied no substantive signoff bound to the present native tree. A separate challenge comparison is recorded above.",
+      "required": "A substantive review disposition against all 20 production files and SR-01 through SR-15, with reviewed functions, findings, configuration limits and challenge record. Retain the SR-12 measurement decision separately."
     }
   }
 }

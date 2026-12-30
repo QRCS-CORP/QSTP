@@ -266,8 +266,8 @@
           "evidence": "e944d4d3bdefe1fdc2b38ee07d890708439e1b70"
         }
       },
-      "inheritance": "historical_only",
-      "basis": "The AVX2 change is outside the scalar build. A difference in kyberbase.c remains outside the ARM guard. Reject transfer of the ML-KEM-1024 execution to the pin. Preserve QSTP integration evidence separately. No product or primitive verdict is added.",
+      "inheritance": "partial",
+      "basis": "Accept profile 03 functional integration with the pinned scalar ML-KEM-1024 interface. The exact-pin upstream smoke result supports the fixed interface. Keep QSA-07A historical and separate.",
       "scalar_comparison": {
         "run_id": 49878394454,
         "attempt": 1,
@@ -328,7 +328,155 @@
       "measured_units": [
         "kyber.c",
         "kyberbase.c"
-      ]
+      ],
+      "exact_pin_build": {
+        "run_id": 48874052353,
+        "head_sha": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+        "attempt": 1,
+        "conclusion": "success",
+        "jobs": [
+          {
+            "id": 150297910334,
+            "name": "Build windows-latest",
+            "conclusion": "success",
+            "html_url": "https://github.com/QRCS-CORP/QSC/actions/runs/48874052353/job/150297910334",
+            "log_excerpt": [
+              "2026-12-11T20:56:58.3942474Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+              "2026-12-11T20:57:03.2746183Z ##[group]Run cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_PROFILE=FULL -DQSC_CPU_TARGET=BASELINE -DQSC_ENABLE_TESTS=ON -DQSC_ENABLE_QSCTEST=ON",
+              "2026-12-11T20:57:12.2532981Z -- QSC profile=FULL type=STATIC sources=181 library=D:/a/QSC/QSC/Source/QSC",
+              "2026-12-11T20:57:24.0298876Z [64/285] Building C object Source\\CMakeFiles\\qsc.dir\\QSC\\kyber.c.obj",
+              "2026-12-11T20:57:24.4167295Z [66/285] Building C object Source\\CMakeFiles\\qsc.dir\\QSC\\kyber1024.c.obj",
+              "2026-12-11T20:57:25.1640628Z [71/285] Building C object Source\\CMakeFiles\\qsc.dir\\QSC\\kyberbase.c.obj",
+              "2026-12-11T20:57:50.0416520Z [182/285] Building C object Source\\CMakeFiles\\qsc_profile_smoke.dir\\cmake\\tests\\qsc_profile_smoke.c.obj",
+              "2026-12-11T20:58:01.6047027Z ##[group]Run ctest --test-dir build --output-on-failure --no-tests=error",
+              "2026-12-11T20:58:02.4665767Z 1/1 Test #1: qsc_profile_smoke ................   Passed    0.02 sec",
+              "2026-12-11T20:58:02.4728697Z 100% tests passed out of 1"
+            ]
+          },
+          {
+            "id": 150297910879,
+            "name": "Build ubuntu-latest",
+            "conclusion": "success",
+            "html_url": "https://github.com/QRCS-CORP/QSC/actions/runs/48874052353/job/150297910879",
+            "log_excerpt": [
+              "2026-12-11T20:56:52.8440174Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+              "2026-12-11T20:57:01.8010171Z ##[group]Run cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_PROFILE=FULL -DQSC_CPU_TARGET=BASELINE -DQSC_ENABLE_TESTS=ON -DQSC_ENABLE_QSCTEST=ON",
+              "2026-12-11T20:57:02.9952718Z -- QSC profile=FULL type=STATIC sources=181 library=/home/runner/work/QSC/QSC/Source/QSC",
+              "2026-12-11T20:57:19.2144446Z [63/285] Building C object Source/CMakeFiles/qsc.dir/QSC/kyber.c.o",
+              "2026-12-11T20:57:22.0013913Z [68/285] Building C object Source/CMakeFiles/qsc.dir/QSC/kyber1024.c.o",
+              "2026-12-11T20:57:23.4585859Z [74/285] Building C object Source/CMakeFiles/qsc.dir/QSC/kyberbase.c.o",
+              "2026-12-11T20:57:51.0864461Z [193/285] Building C object Source/CMakeFiles/qsc_profile_smoke.dir/cmake/tests/qsc_profile_smoke.c.o",
+              "2026-12-11T20:58:03.2264996Z ##[group]Run ctest --test-dir build --output-on-failure --no-tests=error",
+              "2026-12-11T20:58:03.6829018Z 1/1 Test #1: qsc_profile_smoke ................   Passed    0.00 sec",
+              "2026-12-11T20:58:03.6881618Z 100% tests passed out of 1"
+            ]
+          },
+          {
+            "id": 150297911207,
+            "name": "Build macos-latest",
+            "conclusion": "success",
+            "html_url": "https://github.com/QRCS-CORP/QSC/actions/runs/48874052353/job/150297911207",
+            "log_excerpt": [
+              "2026-12-11T21:01:56.6459220Z 1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+              "2026-12-11T21:01:58.9113100Z ##[group]Run cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_PROFILE=FULL -DQSC_CPU_TARGET=BASELINE -DQSC_ENABLE_TESTS=ON -DQSC_ENABLE_QSCTEST=ON",
+              "2026-12-11T21:02:01.7930800Z -- QSC profile=FULL type=STATIC sources=181 library=/Users/runner/work/QSC/QSC/Source/QSC",
+              "2026-12-11T21:02:11.5933730Z [63/285] Building C object Source/CMakeFiles/qsc.dir/QSC/kyber.c.o",
+              "2026-12-11T21:02:12.6883530Z [67/285] Building C object Source/CMakeFiles/qsc.dir/QSC/kyber1024.c.o",
+              "2026-12-11T21:02:14.4679890Z [74/285] Building C object Source/CMakeFiles/qsc.dir/QSC/kyberbase.c.o",
+              "2026-12-11T21:02:28.5061730Z [181/285] Building C object Source/CMakeFiles/qsc_profile_smoke.dir/cmake/tests/qsc_profile_smoke.c.o",
+              "2026-12-11T21:02:36.3967620Z ##[group]Run ctest --test-dir build --output-on-failure --no-tests=error",
+              "2026-12-11T21:02:36.6029190Z 1/1 Test #1: qsc_profile_smoke ................   Passed    0.01 sec",
+              "2026-12-11T21:02:36.6049180Z 100% tests passed out of 1"
+            ]
+          }
+        ],
+        "repository": "QRCS-CORP/QSC",
+        "run_url": "https://github.com/QRCS-CORP/QSC/actions/runs/48874052353",
+        "configuration": "CMake Release, FULL, BASELINE, static library, 181 sources. One CTest target per job.",
+        "artifact_count": 0,
+        "source_blobs": {
+          ".github/workflows/build.yml": "2a2b7dcab09abf9b133e8a0ddda79b55b9610791",
+          "CMakeLists.txt": "d4592be4e643b9dbe6f29b8172822fb1b27ad869",
+          "Source/CMakeLists.txt": "05a099a1159a9ca2a3ea5a8b902ce5a77ebb0bbc",
+          "Source/QSC/kyber.c": "ce9f1ceb6c7c030f24179da22a40889dbc684559",
+          "Source/QSC/kyber1024.c": "ea133651955bafa42803d2cf28f70d59e9a0dfe4",
+          "Source/QSC/kyber_parameter_impl.h": "56f9cf23bd93fae1c046675f37a4b4cb651f0a4a",
+          "Source/QSC/kyberbase.c": "bd7b3a8cecac3d034dc28659bdb856fc52c08c40",
+          "Source/QSC/kyberbase_avx2.c": "697587253896728269804a04fd5f91d8edbc1206",
+          "Source/cmake/QSCFeatures.h.in": "9154d99d71b7f523da670105eac7207f4cbecd85",
+          "Source/cmake/QSCProfiles.cmake": "fc8e094b1382474405d96a6c058518b441cbebc6",
+          "Source/cmake/QSCSources.cmake": "0ee26bcbff95fe110a00a9517a2ee185c8f8b5e8",
+          "Source/cmake/QSCTests.cmake": "7a81aa0904298c491ba29620b664578cc1a9c8b8",
+          "Source/cmake/tests/qsc_profile_smoke.c": "1ab4b6972c70171175c1cc2a093368c33eb15875"
+        },
+        "scope": "The logs directly establish the aggregate CTest result. The subcase is inferred from the matching source, build selection and return condition. No individual PASS line was emitted by CTest.",
+        "selection": "FULL selects QSC_ALL_SOURCES including kyber1024.c. Source/CMakeLists.txt lines 164–178 and Source/cmake/QSCFeatures.h.in line 93 enable QSC_CMAKE_HAS_KYBER1024. Source/cmake/QSCTests.cmake registers qsc_profile_smoke.",
+        "functional_observation": "QSC-CMAKE-004 in Source/cmake/tests/qsc_profile_smoke.c lines 153–187, 360–365 and 385 requires seeded key generation and encapsulation followed by successful decapsulation and equal shared secrets. A false result forces a nonzero process exit.",
+        "reliance": "Accept this fixed-interface round-trip observation at the exact pin only. kyber1024.c selects QSC_KYBER_S5K4P1024. kyber_parameter_impl.h lines 75–104 compile common backend and wrapper sources with separate symbols. QSTP uses the default API with a random provider. Its measured integration stands separately. No transfer of the later QSA-07A results, independent vector, binary, timing or full primitive assurance. No QSTP execution credit."
+      },
+      "reliance_decision": {
+        "date": "2026-12-29",
+        "reviewer": "OpenAI Codex, internal engineering evidence review",
+        "disposition": "scoped_accepted",
+        "profile": 3,
+        "qsc_commit": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+        "basis": "The fixed-interface CTest subcase and the default-interface QSTP integration are complementary observations. The original profile 03 capture in Results/Hosted/17824276897.zip, evidence/all.info, records ten entries each to reference key generation, encapsulation and decapsulation. See QSTP-SR-06. Counts identify the exercised interface. They are not ten independent known-answer cases.",
+        "comparison": "All 20 inspected QSA-07A execution indexes bind to the later component source_commit. The earlier upstream functional counts stay at that revision. No transfer of QSA-07A qualification.",
+        "execution_indexes": {
+          "17036143514": "72943daebb89226ac7342b320c589f30f99294c1",
+          "17036413103": "efd7580b155fa9734f4166414a89a6309452a0f4",
+          "17036634048": "af437802ca7371900e910e4cb1cd0c2eb1ead22e",
+          "17036824595": "1a92596c54eb208395f554049af6fc293a907fe1",
+          "17036968793": "edd7d914a5ed11c76d9bc5d0c8cf7eca8c2404ea",
+          "17037012391": "69956d6e4f46a643b5b068e3da9246847566db12",
+          "17037102300": "4cc4ed18147db6bfd78d13906dcd6c3a4ca96e2e",
+          "17037107784": "59c3969668c128537408784bc9efb8419ed22d1b",
+          "17037276946": "91d753b4b90afa037758360faa8a4c16371d672c",
+          "17037426998": "9d60b8d02cf2e49acfed7760738cc9ce0b4ed790",
+          "17037591970": "76084f41bc8eb96fa04d2ccd82724603cb78ef22",
+          "17037616628": "26ff08a447b48f5d7adc16fc26491122acef2c74",
+          "17037623041": "c6f083b1b8cdd808f70d8c3861678c2ca71bcd28",
+          "17037698090": "a5f518cab3a30fc0eb2b83ea74dae59ec2154c11",
+          "17037991526": "c5a3d1beecc7a9a7150a4364c9f08a6e2a8842a8",
+          "17038036808": "6b3dd4577f286e7e84cd174ad3c2e333c668a02b",
+          "17038081283": "9fa5629d0c4d98c145b1910b6917b22892590980",
+          "17038176070": "645dc9e18db36b61e1494db5e69c8e5b237161b4",
+          "17038452955": "8b3c1058f1fb3c97efd33ad036d0b708a7c1e0db",
+          "17038505154": "9259371f4e565fde3f4ec17f3f38da30e52d921b"
+        },
+        "scalar_function": {
+          "file": "kyberbase.c",
+          "name": "kyber_poly_from_msg",
+          "pin_omissions": [
+            [
+              59,
+              103
+            ],
+            [
+              448,
+              460
+            ]
+          ],
+          "component_omissions": [
+            [
+              1,
+              51
+            ],
+            [
+              110,
+              154
+            ],
+            [
+              499,
+              526
+            ]
+          ],
+          "remaining_bytes_sha256": "d53c623565f9e31786e4c69a9c1a38cdd74b1d07c091eec4bf28d61d230ecead",
+          "header_sha256": "682c6271a537ae8e89eeec5e91993c34e347ff9b12055294e087668884fac13a",
+          "inspection": "Omit the listed inclusive ranges using the scalar comparison method. Outside the notice and inactive ARM section the differing block implements one conversion. With the common header constants and valid separate arrays, both definitions map each of the 256 input bits to the same index and coefficient, 0 for zero or 1665 for one. The unsigned conversion and register constraint preserve these values. This source observation makes no assertion about generated instructions."
+        },
+        "excludes": "Other parameter sets, other backends, independent vectors, certification, primitive assurance, protocol timing, optimized binaries and formal properties. This technical decision grants no waiver or risk acceptance."
+      }
     },
     {
       "subject": "ML-DSA",
@@ -713,6 +861,6 @@
       },
       "basis": "All 22 QSC translation units with positive function counts map to component source lists. Three hash functions share sha3.c. A unit count includes test setup and library internals. It establishes neither caller identity nor equivalence across platforms."
     },
-    "acceptance": "Use only the upstream disposition at each measured configuration. The published reference comparison supports selected ML-DSA-87 source correspondence. No transfer of ML-KEM-1024 qualification across the remaining source difference. No new primitive execution, change to the QSC pin or extension of McEliece support."
+    "acceptance": "Accept profile 03 scalar ML-KEM-1024 functional reliance under the component record. Preserve the separate ML-DSA-87 source comparison and each original upstream scope. Keep McEliece at the observed integration scope. No pin change, primitive execution or broader qualification."
   }
 }
