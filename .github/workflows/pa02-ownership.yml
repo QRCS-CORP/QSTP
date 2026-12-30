@@ -1,0 +1,104 @@
+name: QSTP PA-02 resource ownership
+on:
+  push:
+    branches: [assurance/pa02-ownership-ceea5d6]
+permissions:
+  contents: read
+jobs:
+  ownership:
+    name: ${{ matrix.scope }}
+    if: github.repository == 'QRCS-CORP/QSTP' && github.event.created == true && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [pool, shared]
+    env:
+      OBSERVATION: ${{ matrix.scope }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: qsc-dependency
+          persist-credentials: false
+      - name: Verify inputs and build only the selected observation
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git rev-parse HEAD:Source/QSTP)" = f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10
+          test "$(git rev-parse HEAD:Source/Tests)" = 8bf4e7630f7aada0698217c51ce2759e0574a4fa
+          test "$(git -C qsc-dependency rev-parse HEAD)" = 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          sha256sum --quiet -c Assurance/SHA256SUMS.txt
+          sha256sum Assurance/Tests/Ownership/* .github/workflows/pa02-ownership.yml Assurance/campaign.json > evidence/inputs.sha256
+          { git rev-parse HEAD HEAD:Source/QSTP HEAD:Source/Tests; git -C qsc-dependency rev-parse HEAD; uname -a; gcc-13 --version; gcov-13 --version; cmake --version; ninja --version; python3 --version; echo "$ImageOS $ImageVersion $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT $OBSERVATION"; } > evidence/host.txt
+          flags="-O1 -g -fno-omit-frame-pointer -fno-pie"
+          if [[ "$OBSERVATION" == pool ]]; then
+            flags="$flags -fsanitize=address,undefined -fno-sanitize-recover=all"
+          else
+            flags="$flags -fsanitize=thread"
+          fi
+          cmake -S Assurance/Tests/Ownership -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON "-DCMAKE_C_FLAGS=$flags" -DCMAKE_EXE_LINKER_FLAGS=-no-pie -DQSC_PROFILE=FULL -DQSC_ENABLE_TESTS=OFF -DQSC_ENABLE_QSCTEST=OFF "-DOBSERVATION=$OBSERVATION" 2>&1 | tee evidence/configure.log
+          cmake --build build --target owners --parallel 4 2>&1 | tee evidence/build.log
+          gzip -c build/compile_commands.json > evidence/commands.json.gz
+          ninja -C build -t commands owners | tail -n 1 > evidence/link.txt
+          sha256sum build/owners > evidence/image.sha256
+      - name: Observe setup cleanup and capacity
+        if: matrix.scope == 'pool'
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
+          timeout 60 ./build/owners "$port" "$RUNNER_TEMP/owned-pool.log" 2>&1 | tee evidence/outcome.log
+          grep -Fx 'Summary 5/5' evidence/outcome.log
+          grep -Fx 'Listener status=0 decisions=3 terminal=2 launch=1 valid=1' evidence/outcome.log
+      - name: Observe four concurrent production file owners
+        if: matrix.scope == 'shared'
+        env:
+          TSAN_OPTIONS: halt_on_error=1:exitcode=66
+        run: |
+          set -euo pipefail
+          timeout 60 ./build/owners "$RUNNER_TEMP/owners.log" 2>&1 | tee evidence/outcome.log
+          grep -Fx 'Summary 1/1' evidence/outcome.log
+          cp "$RUNNER_TEMP/owners.log" evidence/markers.log
+          python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('evidence/markers.log').read_text().splitlines()
+          actual = sorted(line.split()[-1] for line in lines if 'OWN04-slot-' in line)
+          if actual != ['OWN04-slot-0', 'OWN04-slot-1', 'OWN04-slot-2', 'OWN04-slot-3']:
+              raise SystemExit("marker correspondence failed")
+          print("Four distinct file markers confirmed")
+          PY
+      - name: Retain per-unit counters without merging
+        if: always() && hashFiles('build/**/*.gcda') != ''
+        run: |
+          set -euo pipefail
+          mkdir evidence/gcov
+          cd evidence/gcov
+          mapfile -t notes < <(find ../../build/CMakeFiles/owners.dir -name '*.c.gcno' ! -name 'staff.c.gcno' ! -name 'ownership.c.gcno' | sort)
+          test "${#notes[@]}" = 8
+          for note in "${notes[@]}"; do
+            gcov-13 -b -c -j "$note" >> ../gcov.log 2>&1
+          done
+          test "$(find . -name '*.gcov.json.gz' | wc -l)" = 8
+      - name: Seal retained observations
+        if: always()
+        run: |
+          set -euo pipefail
+          cd evidence
+          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          sha256sum --quiet -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pa02-${{ matrix.scope }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90

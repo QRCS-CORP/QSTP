@@ -5757,6 +5757,75 @@
         "Compared each public header and marker in both endpoint logs against its role, stream and generation. The paired exchange establishes scoped process interoperability. Session overlap is distinct from worker concurrency. A local cancellation before transfer covers no partial-delivery case.",
         "Kept the two coverage denominators separate. The peer program is a debug instrumented image. Its digest and elapsed time carry no optimized-binary or timing credit."
       ]
+    },
+    "ownership_precommit": {
+      "revision": "ceea5d6937c124a9de0f837677781a5fcace83be",
+      "native_tree": "f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10",
+      "tests_tree": "8bf4e7630f7aada0698217c51ce2759e0574a4fa",
+      "qsc": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "profile": 3,
+      "residual_sha256": "f6faa5a124e1d1ebeac0682d5d999c07d84f4861d29fd02700e7e3eff6305793",
+      "protected_jobs_sha256": "a8d500ce8d08810c7f939a75ad86e5e34870d7554ffebad3635e4fde6dc30b90",
+      "workflow": ".github/workflows/pa02-ownership.yml",
+      "branch": "assurance/pa02-ownership-ceea5d6",
+      "inputs_sha256": {
+        ".github/workflows/pa02-ownership.yml": "a8c66072826c704ada06e4581573081d1d7f3b1781c66a1e3be8cd023ddc7c97",
+        "Assurance/Tests/Ownership/CMakeLists.txt": "f879886e0c43f5be900e843acb925f576641281e3c1d90a444b5d78d438bb972",
+        "Assurance/Tests/Ownership/ownership.c": "3fbc729cbaf2711fd5a286c9e21a6c1e3e690a1fc6ec590f90177f491f47bc14",
+        "Assurance/Tests/Ownership/staff.c": "5dbdbbeeb8b081f4ebff94bfe155f383c4ba09c481694540f05cb76a37c3e7bb"
+      },
+      "venue": "Public QSTP on Ubuntu 24.04 x86-64. One push on branch creation, first attempt only, two disjoint jobs. No PA-03 release.",
+      "preflight": "Read-only token, pinned actions and QSC, checked workflow, shell and C syntax. GCC 13, GNU linker, Ninja, static QSC FULL. Both targets include eight native units. Only pool uses test-only GNU link substitutions. No existing runner, test file or production input changes.",
+      "reason": "No prior result establishes pool startup unwind at the three ownership boundaries, full in-memory reservation with one interior release, admitted worker setup failure accounting or simultaneous in-process production file logger ownership.",
+      "exclusions": "01.03 and 01.04, earlier lifecycle, fault, PKI and platform jobs, all frozen selections, prior process pair, formal results and shared controls. No primitive tests, traffic payloads, credentials or private execution.",
+      "gates": [
+        "LIFECYCLE",
+        "FAULT",
+        "INSTRUMENTATION",
+        "COVERAGE"
+      ],
+      "minutes_estimate": 4,
+      "minutes_maximum": 20,
+      "artifacts": "pa02-{scope}-{run_id}-1 with compile commands, link command, input and binary digests, host record, log, per-unit gcov counts, marker log for shared, SHA256SUMS. No counter merger.",
+      "jobs": {
+        "pool": {
+          "property_ids": [
+            "SR-03",
+            "SR-09",
+            "SR-13",
+            "AT-10",
+            "AT-12"
+          ],
+          "minutes": 10,
+          "command_step": "Observe setup cleanup and capacity",
+          "timeout_seconds": 60,
+          "flags": "GCC 13 ASan, UBSan, no recovery, leak detection. Coverage on QSTP. Local IPv4 and a non-key public hash sentinel. Worker launch always declined.",
+          "cases": {
+            "OWN-01A": "Mutex unavailable, pool remains unpublished.",
+            "OWN-01B": "Aligned state allocation unavailable, pool remains unpublished.",
+            "OWN-01C": "Reservation map unavailable, pool remains unpublished.",
+            "OWN-02": "Recover to all 100 in-memory slots. Full and zero available. One reset, clean reacquisition, disposal.",
+            "OWN-03": "Receiver allocation failure then worker launch failure and policy refusal. Three decisions, two generation-matched terminal callbacks, one declined launch, three EOFs, no delivery or pool left."
+          },
+          "accept": "Each of five outcomes exactly once, summary 5/5, expected listener counts, zero exit, no sanitizer report."
+        },
+        "shared": {
+          "property_ids": [
+            "SR-03",
+            "SR-04",
+            "SR-10",
+            "AT-11"
+          ],
+          "minutes": 10,
+          "command_step": "Observe four concurrent production file owners",
+          "timeout_seconds": 60,
+          "flags": "GCC 13 TSan, halt on error. Coverage on QSTP. No substitutions.",
+          "cases": {
+            "OWN-04": "Four overlapping production file references on four distinct reserved slots. All markers once each in the shared file, all slots retired after joining and logger inactive."
+          },
+          "accept": "One outcome and summary 1/1, four expected distinct file markers, zero exit, no TSan report."
+        }
+      }
     }
   }
 }
