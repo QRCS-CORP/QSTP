@@ -822,5 +822,612 @@
       "git_blob": "e835ec432c6519aca7e5ed9a6389acbb488a1164",
       "cmake_role": "header"
     }
-  ]
+  ],
+  "current_correspondence": {
+    "source_commit": "8c5b8f22575f11c081829a22d08b344fec7ddaba",
+    "native_tree": "f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10",
+    "identity_rule": "Original metadata and symbol lists remain in files. For the ten changed paths use campaign.json#/maintenance/changed_native_files for the current hashes and line counts. All other native paths match byte for byte. All 20 original C and header blobs match each of the five original hosted run checkouts before any workflow edits.",
+    "comparison": "Lexical comparison across compile alternatives. Ignore comments and spacing, retain identifiers, literals, directives and punctuation. Function matching covers the signature and body. The comparison does not establish preprocessing, binary or behavioral equivalence.",
+    "file_counts": {
+      "byte_identical": 10,
+      "comments_only": 5,
+      "implementation": 4,
+      "prototype": 1
+    },
+    "symbols": "All 222 definition names, 153 declaration names and 58 direct test call names remain in the recorded inventory. The 154 declaration forms match definitions after removing the export marker and accounting for five parameter name differences. Both conditional qstp_root_certificate_verify forms are included. Only the debug qstp_root_certificate_signing_test signature changed to explicit void.",
+    "parameter_name_only": [
+      "qstp_connections_reset",
+      "qstp_get_error_description",
+      "qstp_root_key_serialize",
+      "qstp_session_callback_mutex",
+      "qstp_test_server_certificate_serialization"
+    ],
+    "notice_check": "All 20 source and header notices match the project text in server.h after removing trailing spaces. Five retain one trailing space on the contact line.",
+    "contact_line_spacing": [
+      "asymmetric.h",
+      "pki.c",
+      "pki.h",
+      "qstp.h",
+      "transport.h"
+    ],
+    "coverage_source": "campaign.json#/residual_execution_manifest/coverage/function_observations",
+    "coverage_rule": "Historical profile 03 only. Both LCOV members agree on every native function count. Recounting raw line, branch and function entries reproduces Results/hosted.json. Each entry_counts pair gives names with positive counters and names measured. Counters in changed_functions_original_hits predate maintenance. No current execution or coverage is inferred.",
+    "function_correspondence": {
+      "same": {
+        "positive": 127,
+        "zero": 66,
+        "absent": 17
+      },
+      "changed": {
+        "positive": 8,
+        "zero": 4,
+        "absent": 0
+      }
+    },
+    "absent": "The CMake test logger substitutes the nine logger entry points. All 15 production logger functions lie outside the capture. The Windows-only file helper and the external-root signing function are outside this capture.",
+    "scope": "Source identity, declared interfaces, documented roles and evidence correspondence only. No full security review or independent acceptance follows.",
+    "files": {
+      "asymmetric.h": {
+        "change": "byte_identical",
+        "contract": "Legacy selector declarations outside the active include graph."
+      },
+      "client.c": {
+        "change": "comments_only",
+        "contract": "IPv4 and IPv6 connection paths, receive callbacks and key update. IPv4 has a lifecycle verdict. No separate key update verdict.",
+        "entry_counts": [
+          5,
+          10
+        ]
+      },
+      "client.h": {
+        "change": "byte_identical",
+        "contract": "Connection entry points and borrowed callback lifetime."
+      },
+      "connections.c": {
+        "change": "comments_only",
+        "contract": "Slot reservation, state lookup, reset and disposal. Listener reuse is observed in one scenario.",
+        "entry_counts": [
+          6,
+          11
+        ]
+      },
+      "connections.h": {
+        "change": "byte_identical",
+        "contract": "Pool ownership, indexing and active or available slot queries."
+      },
+      "doxymain.h": {
+        "change": "comments_only",
+        "contract": "Enrollment, exchange, profile and listener guidance. Documentation only."
+      },
+      "kex.c": {
+        "change": "implementation",
+        "contract": "Connect and exchange message handling and final digest acknowledgment. Recorded call counts establish entry only.",
+        "changed_functions_original_hits": {
+          "kex_server_connect_response": 10
+        },
+        "entry_counts": [
+          22,
+          24
+        ]
+      },
+      "kex.h": {
+        "change": "byte_identical",
+        "contract": "Endpoint key exchange entry points and transport parameters."
+      },
+      "logger.c": {
+        "change": "comments_only",
+        "contract": "File logger and shared state. The regression target substitutes test_logger.c."
+      },
+      "logger.h": {
+        "change": "byte_identical",
+        "contract": "Logging entry points shared with the inactive test logger."
+      },
+      "pki.c": {
+        "change": "byte_identical",
+        "contract": "Native verification, detached authorization and provider interfaces. Only qstp_pki_native_root_verify was entered in the capture.",
+        "entry_counts": [
+          1,
+          24
+        ]
+      },
+      "pki.h": {
+        "change": "byte_identical",
+        "contract": "Detached proof, signer and path policy declarations. Fixture generation is separate from product validation."
+      },
+      "qstp.c": {
+        "change": "implementation",
+        "contract": "Credential encoding, session registry, framing and transport. The capture does not identify individual session histories.",
+        "changed_functions_original_hits": {
+          "qstp_certificate_text_read_line": 13,
+          "qstp_decrypt_error_message": 10,
+          "qstp_receive_exact_guarded": 113,
+          "qstp_root_certificate_deserialize": 0,
+          "qstp_root_certificate_serialize": 1,
+          "qstp_root_key_deserialize": 0,
+          "qstp_root_key_serialize": 5,
+          "qstp_server_certificate_serialize": 1
+        },
+        "entry_counts": [
+          79,
+          105
+        ],
+        "outside_capture": [
+          "qstp_private_file_create"
+        ]
+      },
+      "qstp.h": {
+        "change": "comments_only",
+        "contract": "Profile identifiers, record layout, session and credential declarations."
+      },
+      "qstpcommon.h": {
+        "change": "byte_identical",
+        "contract": "Compiler, platform and common definitions."
+      },
+      "root.c": {
+        "change": "implementation",
+        "contract": "Native root generation, certificate export and signature helper. The external-root branch is distinct from detached PKI.",
+        "changed_functions_original_hits": {
+          "qstp_root_certificate_signing_test": 0
+        },
+        "entry_counts": [
+          4,
+          8
+        ],
+        "outside_capture": [
+          "qstp_root_certificate_external_sign"
+        ]
+      },
+      "root.h": {
+        "change": "prototype",
+        "contract": "Native root interfaces and debug-only signing prototype."
+      },
+      "server.c": {
+        "change": "implementation",
+        "contract": "Listener admission, workers and shutdown. A listener reuse verdict does not establish a load rating.",
+        "changed_functions_original_hits": {
+          "qstp_server_start_ipv4_guarded": 3,
+          "qstp_server_start_ipv6_guarded": 0
+        },
+        "entry_counts": [
+          18,
+          23
+        ]
+      },
+      "server.h": {
+        "change": "byte_identical",
+        "contract": "Listener interfaces, borrowed callbacks and admission budgets."
+      },
+      "transport.h": {
+        "change": "byte_identical",
+        "contract": "Synchronous borrowed hooks, operation budgets and session references."
+      }
+    },
+    "contract_review": {
+      "scope": "Public native profile 03. These are source and header observations at the identified Git objects. Each reference is a one-based line in the current native tree or the pinned QSC Source/QSC directory. No compiled test or ABI execution is inferred.",
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "qsc_header_blobs": {
+        "acp.h": "97b795f42c5fd477e97141a7a9eabeb8cc41f217",
+        "async.h": "431fcba94c55090db4cc12249faaf2d94f0c04ba",
+        "dilithium.h": "bcaaa40a7aae78aa4ca6011915d5d68a7ff03728",
+        "intutils.h": "2625ccb78b16f9b578e0b46e8fbaba92cf109591",
+        "kyber.h": "50f27c6583bdf2b022e5fbcb4374a0b561d136ce",
+        "memutils.h": "52bc4232f1b62c9065c33fc8f9ebaa085917ed09",
+        "rcs.h": "facd835e374c2624b432194932edc60a918c0936",
+        "sha3.h": "679e3c307e38e5b7d50224b327b6eb01a63bd65d",
+        "socketbase.h": "f26f8820af5e6dc3f2f7ac7482bd8452dd031212",
+        "x509cert.h": "df6654cf03395c30d50a13137d42ef21083cc8ba"
+      },
+      "traces": {
+        "profile": {
+          "source_lines": {
+            "qstp.h": [
+              89,
+              156,
+              299,
+              314,
+              370,
+              493,
+              547
+            ],
+            "qstp.c": [
+              102
+            ],
+            "kex.c": [
+              267,
+              520,
+              65,
+              69,
+              73,
+              77
+            ]
+          },
+          "qsc_header_lines": {
+            "kyber.h": [
+              144,
+              156
+            ],
+            "dilithium.h": [
+              174
+            ]
+          },
+          "observed": "The frozen build uses ID 03 and one fixed profile string. The request carries the serial and configuration field. The server compares the selected label.",
+          "boundary": "The numeric identifier alone cannot authorize a peer, a different build or an alternate signer."
+        },
+        "enrollment": {
+          "source_lines": {
+            "client.c": [
+              175,
+              492,
+              649
+            ],
+            "qstp.c": [
+              2289,
+              3144,
+              3170,
+              3176,
+              3180,
+              3181,
+              3256
+            ],
+            "root.c": [
+              139,
+              159,
+              161,
+              188
+            ]
+          },
+          "qsc_header_lines": {
+            "acp.h": [
+              138
+            ],
+            "dilithium.h": [
+              262
+            ]
+          },
+          "observed": "Both connection entry points use the provisioned certificate pair. The pair digest takes the root digest first and the server digest second. Root creation checks random generation and key creation status.",
+          "boundary": "Enrollment, trust distribution, clock quality and storage custody belong to the operator."
+        },
+        "authorization": {
+          "source_lines": {
+            "pki.c": [
+              362,
+              516,
+              686,
+              703,
+              709,
+              721,
+              745
+            ],
+            "root.c": [
+              202
+            ]
+          },
+          "qsc_header_lines": {
+            "x509cert.h": [
+              102
+            ]
+          },
+          "observed": "DER decoding uses ASN.1 status. The offline request depends on native verification and identifies the signing certificate. The detached proof is a separate policy path.",
+          "boundary": "External signing at native root creation, detached authorization and a native signature profile are separate decisions. OpenSSL generation supplied no QSTP verdict."
+        },
+        "offer": {
+          "source_lines": {
+            "kex.c": [
+              332,
+              338,
+              344,
+              346,
+              524,
+              536,
+              538,
+              545
+            ]
+          },
+          "qsc_header_lines": {
+            "dilithium.h": [
+              231,
+              262
+            ],
+            "intutils.h": [
+              668
+            ],
+            "kyber.h": [
+              234,
+              258
+            ]
+          },
+          "observed": "The offer signs the digest over the serialized response header, prior certificate digest and ephemeral public key. Verification returns a message and length. The client checks the recovered length and zero comparison result before encapsulation.",
+          "boundary": "This traces the normal call contract. It cannot establish an authentication theorem."
+        },
+        "derivation": {
+          "source_lines": {
+            "kex.c": [
+              83,
+              346,
+              357,
+              362,
+              363,
+              375,
+              383,
+              445,
+              630,
+              639,
+              640,
+              650,
+              658,
+              661,
+              663
+            ]
+          },
+          "qsc_header_lines": {
+            "kyber.h": [
+              219,
+              234
+            ],
+            "sha3.h": [
+              643,
+              658
+            ]
+          },
+          "observed": "Encapsulation writes a local secret and a transmitted ciphertext. Each endpoint commits that ciphertext before cSHAKE-256 with QSTP-1.4-SESSION as the name and the final digest as customization. Client transmit pairs with server receive and the converse. Digest agreement acknowledges the transcript.",
+          "boundary": "Directional confirmation requires authenticated inbound traffic. This trace supplies no independent transcript or key vector."
+        },
+        "cleanup": {
+          "source_lines": {
+            "kex.c": [
+              136,
+              151,
+              201,
+              419,
+              420,
+              637,
+              683,
+              684
+            ],
+            "qstp.c": [
+              765,
+              968,
+              976
+            ]
+          },
+          "qsc_header_lines": {
+            "memutils.h": [
+              176,
+              394
+            ]
+          },
+          "observed": "The exchange has explicit erase sites for temporary material and a private key disposal call after decapsulation. Session disposal erases ratchet state. The send path erases its temporary frame.",
+          "boundary": "Call sites establish intent only. Erasure in optimized code and all exceptional paths remain unqualified."
+        },
+        "framing": {
+          "source_lines": {
+            "qstp.h": [
+              629,
+              635,
+              641,
+              647,
+              659
+            ],
+            "qstp.c": [
+              1564,
+              1578,
+              1580,
+              1581,
+              1590,
+              1593,
+              1595,
+              1615,
+              1634
+            ],
+            "transport.h": [
+              138
+            ]
+          },
+          "qsc_header_lines": {
+            "socketbase.h": [
+              523
+            ]
+          },
+          "observed": "The 21-byte header encodes flag, length, sequence and time in widths 1, 4, 8 and 8. Multi-byte fields use little-endian order. The receive path checks header capacity before subtraction, bounds the declared payload and exposes the borrowed payload on an exact receive.",
+          "boundary": "This is a source calculation for the native record interface. It does not measure parser coverage or establish bounded verification."
+        },
+        "record": {
+          "source_lines": {
+            "qstp.h": [
+              598,
+              608,
+              716
+            ],
+            "qstp.c": [
+              978,
+              979,
+              1004,
+              1010,
+              1015,
+              1019,
+              1021,
+              1026,
+              1076,
+              1081,
+              1085,
+              1087,
+              1089
+            ],
+            "client.c": [
+              255,
+              260
+            ],
+            "server.c": [
+              363,
+              366,
+              371,
+              373
+            ]
+          },
+          "qsc_header_lines": {
+            "rcs.h": [
+              182,
+              257,
+              272,
+              304
+            ],
+            "async.h": [
+              315,
+              333
+            ]
+          },
+          "observed": "RCS takes the serialized header as associated data and a payload length excluding the 32-byte tag. Both ordinary data counters are guarded before adding one. Each advances in the successful transform branch. Client and server deliver the borrowed plaintext after success, with an additional admission check on the server.",
+          "boundary": "This applies to ordinary encrypted records. It does not establish durable state, restart, all control messages, nonce uniqueness or cross-session behavior."
+        },
+        "update": {
+          "source_lines": {
+            "client.c": [
+              88,
+              90,
+              147,
+              148,
+              149,
+              154,
+              158,
+              161,
+              162,
+              167,
+              417,
+              432,
+              439,
+              447
+            ],
+            "transport.h": [
+              148
+            ],
+            "qstp.h": [
+              680
+            ]
+          },
+          "qsc_header_lines": {
+            "sha3.h": [
+              643,
+              658
+            ],
+            "rcs.h": [
+              304
+            ]
+          },
+          "observed": "The separate ratchet uses cSHAKE-512. The receive path requires an established session and a 32-byte token plus a 32-byte tag. The local update follows successful transformation. The transport contract requires quiescent directions.",
+          "boundary": "No synchronized peer trace, recovery property or interruption outcome is supplied."
+        },
+        "ownership": {
+          "source_lines": {
+            "qstp.h": [
+              1059,
+              1066,
+              1071
+            ],
+            "qstp.c": [
+              477,
+              498,
+              525,
+              775
+            ],
+            "client.c": [
+              347,
+              367
+            ],
+            "server.c": [
+              331,
+              432
+            ],
+            "transport.h": [
+              173
+            ]
+          },
+          "qsc_header_lines": {
+            "async.h": [
+              315,
+              333
+            ]
+          },
+          "observed": "A callback borrows connection state. Worker use follows acquire and release. Detach clears the live state pointer and waits for active operations. The session owner controls socket closure.",
+          "boundary": "Aggregate counters cannot establish per-object reference balance, cancellation or scheduling progress."
+        },
+        "capacity": {
+          "source_lines": {
+            "qstp.h": [
+              579,
+              698
+            ],
+            "server.c": [
+              467,
+              484,
+              552,
+              575,
+              629,
+              633
+            ],
+            "connections.c": [
+              234,
+              286,
+              312
+            ],
+            "kex.c": [
+              797
+            ]
+          },
+          "qsc_header_lines": {
+            "async.h": [
+              315,
+              333
+            ],
+            "memutils.h": [
+              394
+            ]
+          },
+          "observed": "The server sizes the worker table and pool from the 100-slot limit. Reservation and reset use the pool mutex. Reset disposes the connection and clears the slot before reuse. The owner waits for workers before pool disposal. Exchange I/O uses the defined timeout.",
+          "boundary": "The slot count and timeout configuration supply no service capacity or stress claim."
+        },
+        "logger": {
+          "source_lines": {
+            "logger.c": [
+              180,
+              201,
+              355,
+              367,
+              374
+            ],
+            "logger.h": [
+              70
+            ]
+          },
+          "qsc_header_lines": {
+            "async.h": [
+              315,
+              333
+            ]
+          },
+          "observed": "The production logger has a process-wide path, lifecycle guard and file mutex. Its write function bounds the input length and returns the append outcome.",
+          "boundary": "The CMake target links test_logger.c. No production logger runtime, fault, concurrency or coverage claim follows."
+        }
+      },
+      "layout_bytes": {
+        "header": 21,
+        "field_widths": [
+          1,
+          4,
+          8,
+          8
+        ],
+        "tag": 32,
+        "payload_limit_including_tag": 65536,
+        "maximum_plaintext": 65504,
+        "maximum_frame": 65557,
+        "handshake_payloads": {
+          "connect_request": 58,
+          "connect_response": 6227,
+          "exchange_request": 1568,
+          "exchange_response": 32
+        },
+        "basis": "Static message sizes from kex.c and profile 03 headers. The configuration field width is 42. No observed packet or independent endpoint vector is claimed."
+      }
+    }
+  }
 }

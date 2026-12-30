@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "campaign_id": "QSTP-PA",
   "edition": "public",
-  "review_date": "2026-12-28",
+  "review_date": "2026-12-29",
   "standard": "QRCS-PSAAS-1.1 with hosted controls and Amendment 01",
   "baseline": {
     "public_commit": "dc32e5a6fbbfb70011f2aa42282f947871312be8",
@@ -16,8 +16,8 @@
     "PA-04": "not_started",
     "PA-05": "blocked"
   },
-  "stage_note": "The public runner build and fixture preflight passed. No residual product case has run. The PA-02 review remains blocked on the recorded evidence requirements. PA-03 has no execution authorization.",
-  "review_method": "Internal comparison of retained verdicts, coverage counters, build flags, documented function mappings and capability records. The preparation job covers build and fixture readiness only. Independent source signoff and owner risk acceptance remain outstanding.",
+  "stage_note": "Technical evidence reviewed. The three isolated jobs remain prepared and held. This review used retained records and source inspection only. No product, toolchain or private dispatch.",
+  "review_method": "Internal engineering correspondence and evidence review by OpenAI Codex. Separate file inventory, dependency and historical evidence checks were reconciled against the source and public results. No external audit opinion or risk acceptance.",
   "register_references": {
     "SOURCE": "SourceReview.md",
     "FILES": "source-inventory.json",
@@ -53,7 +53,8 @@
       "rationale": "Native records, ephemeral material, traffic state and application data are distinct assets.",
       "evidence_ids": [
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
@@ -63,6 +64,11 @@
       "source_review_topic": "Provisioning, establishment and record processing",
       "obligation_refs": [
         "DESIGN"
+      ],
+      "contract_refs": [
+        "enrollment",
+        "cleanup",
+        "ownership"
       ]
     },
     {
@@ -73,7 +79,8 @@
       "rationale": "Enrollment, endpoint code, host services and QSC form separate trust boundaries.",
       "evidence_ids": [
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
@@ -83,6 +90,11 @@
       "source_review_topic": "Provisioning, root policy, transport ownership and logging",
       "obligation_refs": [
         "DESIGN"
+      ],
+      "contract_refs": [
+        "enrollment",
+        "authorization",
+        "ownership"
       ]
     },
     {
@@ -94,7 +106,8 @@
       "evidence_ids": [
         "SOURCE",
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
@@ -111,6 +124,11 @@
       ],
       "obligation_refs": [
         "DESIGN"
+      ],
+      "contract_refs": [
+        "offer",
+        "record",
+        "framing"
       ]
     },
     {
@@ -122,7 +140,8 @@
       "evidence_ids": [
         "SOURCE",
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
@@ -136,6 +155,10 @@
       "obligation_refs": [
         "DESIGN",
         "LIFECYCLE"
+      ],
+      "contract_refs": [
+        "ownership",
+        "capacity"
       ]
     },
     {
@@ -147,7 +170,8 @@
       "evidence_ids": [
         "PAPER",
         "DESIGN",
-        "SOURCE"
+        "SOURCE",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
@@ -157,6 +181,11 @@
       "source_review_topic": "Establishment and key update",
       "obligation_refs": [
         "DESIGN"
+      ],
+      "contract_refs": [
+        "enrollment",
+        "cleanup",
+        "update"
       ]
     },
     {
@@ -170,7 +199,8 @@
         "DEPENDENCY",
         "NATIVE",
         "DESIGN",
-        "SOURCE"
+        "SOURCE",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
@@ -188,6 +218,11 @@
       "obligation_refs": [
         "DESIGN",
         "DEPENDENCY"
+      ],
+      "contract_refs": [
+        "profile",
+        "enrollment",
+        "derivation"
       ]
     },
     {
@@ -199,7 +234,8 @@
       "evidence_ids": [
         "SOURCE",
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
@@ -217,6 +253,10 @@
       "obligation_refs": [
         "DESIGN",
         "LIFECYCLE"
+      ],
+      "contract_refs": [
+        "framing",
+        "capacity"
       ]
     },
     {
@@ -228,7 +268,8 @@
       "evidence_ids": [
         "SOURCE",
         "DESIGN",
-        "NATIVE"
+        "NATIVE",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
@@ -246,6 +287,11 @@
       "obligation_refs": [
         "DESIGN",
         "LIFECYCLE"
+      ],
+      "contract_refs": [
+        "authorization",
+        "record",
+        "update"
       ]
     },
     {
@@ -257,7 +303,8 @@
       "evidence_ids": [
         "DESIGN",
         "PAPER",
-        "SOURCE"
+        "SOURCE",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "Retain the stated threat boundary and assumptions only. Maintenance changes do not extend the trust model.",
@@ -267,6 +314,11 @@
       "source_review_topic": "Client and establishment",
       "obligation_refs": [
         "DESIGN"
+      ],
+      "contract_refs": [
+        "profile",
+        "enrollment",
+        "ownership"
       ]
     },
     {
@@ -281,7 +333,8 @@
         "HISTORY",
         "PROFILES",
         "DESIGN",
-        "DEPENDENCY"
+        "DEPENDENCY",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -295,6 +348,9 @@
       "obligation_refs": [
         "DESIGN",
         "DEPENDENCY"
+      ],
+      "contract_refs": [
+        "profile"
       ]
     },
     {
@@ -305,7 +361,8 @@
       "rationale": "Pre-enrolled certificates bind the server identity. The handshake acknowledges the transcript.",
       "evidence_ids": [
         "DESIGN",
-        "SOURCE"
+        "SOURCE",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -316,6 +373,11 @@
       "obligation_refs": [
         "DESIGN",
         "INTEROP"
+      ],
+      "contract_refs": [
+        "enrollment",
+        "offer",
+        "derivation"
       ]
     },
     {
@@ -327,7 +389,8 @@
       "evidence_ids": [
         "SOURCE",
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -337,6 +400,10 @@
       "source_review_topic": "Establishment and key update",
       "obligation_refs": [
         "DESIGN"
+      ],
+      "contract_refs": [
+        "derivation",
+        "update"
       ]
     },
     {
@@ -347,7 +414,8 @@
       "rationale": "Certificate digests, the signed commitment and the ciphertext form the transcript.",
       "evidence_ids": [
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -359,6 +427,11 @@
         "DESIGN",
         "RECORDS",
         "INTEROP"
+      ],
+      "contract_refs": [
+        "offer",
+        "derivation",
+        "framing"
       ]
     },
     {
@@ -369,19 +442,25 @@
       "rationale": "The design describes directional sequence state. No named exhaustion verdict is present.",
       "evidence_ids": [
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
-      "residual_gap": "Sequence limits and restart behavior remain open.",
-      "analytical_disposition": "pending",
+      "residual_gap": "No current exhaustion verdict. Restart policy and uniqueness across sessions remain unverified.",
+      "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.6–6.8",
       "source_review_topic": "Record processing",
       "obligation_refs": [
         "DESIGN",
         "RECORDS",
         "QSTP-BOUNDS"
-      ]
+      ],
+      "contract_refs": [
+        "record",
+        "update"
+      ],
+      "scoped_observation": "Ordinary record transmit and receive guard the maximum sequence value. Connection disposal resets the counters."
     },
     {
       "property_id": "QSTP-DR-06",
@@ -392,7 +471,8 @@
       "evidence_ids": [
         "SOURCE",
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -426,6 +506,10 @@
         "DESIGN",
         "QSTP-PKI-ML",
         "QSTP-PKI-SLH"
+      ],
+      "contract_refs": [
+        "enrollment",
+        "authorization"
       ]
     },
     {
@@ -437,7 +521,8 @@
       "evidence_ids": [
         "SOURCE",
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -448,6 +533,10 @@
       "obligation_refs": [
         "DESIGN",
         "LIFECYCLE"
+      ],
+      "contract_refs": [
+        "update",
+        "cleanup"
       ]
     },
     {
@@ -460,7 +549,8 @@
         "SOURCE",
         "DESIGN",
         "PROFILES",
-        "NATIVE"
+        "NATIVE",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -474,6 +564,10 @@
       "obligation_refs": [
         "DESIGN",
         "RECORDS"
+      ],
+      "contract_refs": [
+        "profile",
+        "record"
       ]
     },
     {
@@ -485,7 +579,8 @@
       "evidence_ids": [
         "SOURCE",
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -508,6 +603,10 @@
         "DESIGN",
         "RECORDS",
         "QSTP-BOUNDS"
+      ],
+      "contract_refs": [
+        "record",
+        "ownership"
       ]
     },
     {
@@ -521,7 +620,8 @@
         "PAPER",
         "DEPENDENCY",
         "DESIGN",
-        "NATIVE"
+        "NATIVE",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -553,7 +653,13 @@
           "qstp_header_validate": 40,
           "qstp_connection_state_dispose": 23
         }
-      }
+      },
+      "contract_refs": [
+        "profile",
+        "offer",
+        "derivation",
+        "record"
+      ]
     },
     {
       "property_id": "QSTP-DR-11",
@@ -564,7 +670,8 @@
       "evidence_ids": [
         "SOURCE",
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "The wire identifiers, labels, selected algorithms and exchange contract are unchanged. Execution credit follows each measured build.",
@@ -579,6 +686,10 @@
       "obligation_refs": [
         "DESIGN",
         "LIFECYCLE"
+      ],
+      "contract_refs": [
+        "capacity",
+        "framing"
       ]
     },
     {
@@ -590,7 +701,8 @@
       "evidence_ids": [
         "NATIVE",
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -620,6 +732,10 @@
         "BOUNDED_EVIDENCE",
         "QSTP-PKI-ML",
         "QSTP-PKI-SLH"
+      ],
+      "contract_refs": [
+        "framing",
+        "authorization"
       ]
     },
     {
@@ -635,8 +751,8 @@
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "No bounded arithmetic acceptance record.",
-      "analytical_disposition": "pending",
+      "residual_gap": "The arithmetic is specific to the recorded layout. No product bounded verification or comprehensive conversion review.",
+      "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.7 and 7.1",
       "source_review_topic": "Record processing and provisioning",
       "file_refs": [
@@ -649,7 +765,12 @@
         "PARSER_EVIDENCE",
         "BOUNDED_EVIDENCE",
         "QSTP-BOUNDS"
-      ]
+      ],
+      "contract_refs": [
+        "framing",
+        "record"
+      ],
+      "scoped_observation": "For profile 03, 65,504 plaintext bytes plus the 32-byte tag fit the 65,536-byte payload. The receive path checks frame capacity before subtracting the 21-byte header."
     },
     {
       "property_id": "QSTP-SR-03",
@@ -694,7 +815,10 @@
           "qstp_session_release": 42,
           "qstp_connection_state_dispose": 23
         }
-      }
+      },
+      "contract_refs": [
+        "ownership"
+      ]
     },
     {
       "property_id": "QSTP-SR-04",
@@ -705,7 +829,8 @@
       "evidence_ids": [
         "SOURCE",
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -735,6 +860,10 @@
         "LIFECYCLE",
         "INSTRUMENTATION",
         "COVERAGE"
+      ],
+      "contract_refs": [
+        "cleanup",
+        "logger"
       ]
     },
     {
@@ -746,7 +875,8 @@
       "evidence_ids": [
         "NATIVE",
         "DESIGN",
-        "SOURCE"
+        "SOURCE",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -770,6 +900,10 @@
         "SOURCE",
         "FAULT",
         "COVERAGE"
+      ],
+      "contract_refs": [
+        "enrollment",
+        "offer"
       ]
     },
     {
@@ -782,7 +916,8 @@
         "SOURCE",
         "DEPENDENCY",
         "DESIGN",
-        "NATIVE"
+        "NATIVE",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -820,7 +955,13 @@
           "qsc_dilithium_ref_sign": 23,
           "qsc_dilithium_ref_verify": 38
         }
-      }
+      },
+      "contract_refs": [
+        "offer",
+        "derivation",
+        "record",
+        "authorization"
+      ]
     },
     {
       "property_id": "QSTP-SR-07",
@@ -830,12 +971,13 @@
       "rationale": "The record API checks the transform result before successful return.",
       "evidence_ids": [
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "No exhaustive delivery or error-path evidence.",
-      "analytical_disposition": "pending",
+      "residual_gap": "No complete fault-path, control-record or concurrent delivery disposition.",
+      "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.6 and 6.9",
       "source_review_topic": "Record processing",
       "file_refs": [
@@ -847,7 +989,11 @@
         "SOURCE",
         "RECORDS",
         "COVERAGE"
-      ]
+      ],
+      "contract_refs": [
+        "record"
+      ],
+      "scoped_observation": "The ordinary receive paths call the application after a successful data transform. Both clear the temporary buffer after use."
     },
     {
       "property_id": "QSTP-SR-08",
@@ -857,12 +1003,13 @@
       "rationale": "Record and session counters appear in the source contract.",
       "evidence_ids": [
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "Lifecycle and transition qualification remains partial.",
-      "analytical_disposition": "pending",
+      "residual_gap": "Separate replay, cross-session, interruption and restart outcomes are absent.",
+      "analytical_disposition": "scoped_accepted",
       "spec_sections": "6.8",
       "source_review_topic": "Record processing and key update",
       "file_refs": [
@@ -879,7 +1026,12 @@
         "PARSER_EVIDENCE",
         "BOUNDED_EVIDENCE",
         "QSTP-BOUNDS"
-      ]
+      ],
+      "contract_refs": [
+        "record",
+        "update"
+      ],
+      "scoped_observation": "The normal encrypted record paths advance their direction counter on successful transformation. The receive path checks the next sequence value."
     },
     {
       "property_id": "QSTP-SR-09",
@@ -890,7 +1042,8 @@
       "evidence_ids": [
         "SOURCE",
         "NATIVE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -913,6 +1066,10 @@
         "FAULT",
         "INSTRUMENTATION",
         "COVERAGE"
+      ],
+      "contract_refs": [
+        "ownership",
+        "cleanup"
       ]
     },
     {
@@ -924,7 +1081,8 @@
       "evidence_ids": [
         "NATIVE",
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -953,6 +1111,11 @@
         "FAULT",
         "INSTRUMENTATION",
         "COVERAGE"
+      ],
+      "contract_refs": [
+        "ownership",
+        "capacity",
+        "logger"
       ]
     },
     {
@@ -964,7 +1127,8 @@
       "evidence_ids": [
         "NATIVE",
         "DESIGN",
-        "SOURCE"
+        "SOURCE",
+        "FILES"
       ],
       "reuse_decision": "inherited",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -993,6 +1157,10 @@
         "LIFECYCLE",
         "FAULT",
         "COVERAGE"
+      ],
+      "contract_refs": [
+        "framing",
+        "capacity"
       ]
     },
     {
@@ -1000,11 +1168,12 @@
       "requirement_id": "SR-12",
       "scope": "Secret-dependent branches, accesses and observable errors",
       "applicable": true,
-      "rationale": "Dependency catalogue and infrastructure control references only.",
+      "rationale": "The selected source references identify interface use. The dependency catalogue and shared controls provide no product measurement.",
       "evidence_ids": [
         "DEPENDENCY",
         "DESIGN",
-        "SOURCE"
+        "SOURCE",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
@@ -1023,6 +1192,10 @@
         "COVERAGE",
         "TIMING_EVIDENCE",
         "BINARY_EVIDENCE"
+      ],
+      "contract_refs": [
+        "offer",
+        "record"
       ]
     },
     {
@@ -1033,12 +1206,13 @@
       "rationale": "Listener slot allocation follows the configured capacity.",
       "evidence_ids": [
         "SOURCE",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "File association is a review index. No file receives full source-review acceptance from an inventory or a smoke result.",
-      "residual_gap": "A resource stress disposition is missing.",
-      "analytical_disposition": "pending",
+      "residual_gap": "No measured service capacity, saturation or cancellation result.",
+      "analytical_disposition": "scoped_accepted",
       "spec_sections": "7.5",
       "source_review_topic": "Listener",
       "file_refs": [
@@ -1053,7 +1227,11 @@
         "INSTRUMENTATION",
         "COVERAGE",
         "BOUNDED_EVIDENCE"
-      ]
+      ],
+      "contract_refs": [
+        "capacity"
+      ],
+      "scoped_observation": "The slot array and pool initialization share the limit of 100. Reset clears the slot before making it available."
     },
     {
       "property_id": "QSTP-SR-14",
@@ -1097,6 +1275,10 @@
         "INTEROP",
         "COVERAGE",
         "BINARY_EVIDENCE"
+      ],
+      "contract_refs": [
+        "profile",
+        "capacity"
       ]
     },
     {
@@ -1130,6 +1312,10 @@
         "SOURCE",
         "DIAGNOSTICS",
         "COVERAGE"
+      ],
+      "contract_refs": [
+        "profile",
+        "logger"
       ]
     },
     {
@@ -1555,16 +1741,24 @@
       "rationale": "Executability requires model evidence. A native transcript is a functional observation.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Detailed State Machine",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "offer",
+        "derivation",
+        "record"
+      ],
+      "paper_section_line": 487,
+      "paper_evidence": "state description"
     },
     {
       "property_id": "QSTP-FP-02",
@@ -1574,16 +1768,23 @@
       "rationale": "The design authenticates the enrolled server to the client.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Authentication Analysis",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "enrollment",
+        "offer"
+      ],
+      "paper_section_line": 347,
+      "paper_evidence": "conditional theorem"
     },
     {
       "property_id": "QSTP-FP-03",
@@ -1593,13 +1794,19 @@
       "rationale": "The base protocol supplies unilateral server authentication.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "not_applicable",
       "change_impact": "Outside the stated design claim.",
       "residual_gap": null,
       "analytical_disposition": "not_applicable",
-      "paper_section": "Roles"
+      "paper_section": "Roles",
+      "contract_refs": [
+        "enrollment"
+      ],
+      "paper_section_line": 112,
+      "paper_evidence": "non-goal"
     },
     {
       "property_id": "QSTP-FP-04",
@@ -1609,16 +1816,23 @@
       "rationale": "The manuscript describes secrecy under conditional assumptions.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Session-Key Security",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "derivation",
+        "cleanup"
+      ],
+      "paper_section_line": 368,
+      "paper_evidence": "conditional theorem"
     },
     {
       "property_id": "QSTP-FP-05",
@@ -1628,16 +1842,23 @@
       "rationale": "The manuscript distinguishes transcript acknowledgement and directional key confirmation.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Transcript Acknowledgement and the Scope of Key Confirmation",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "derivation",
+        "record"
+      ],
+      "paper_section_line": 775,
+      "paper_evidence": "acknowledgement lemma"
     },
     {
       "property_id": "QSTP-FP-06",
@@ -1647,16 +1868,22 @@
       "rationale": "The design describes in-connection replay handling.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Replay, Freshness, and Ordering",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "record"
+      ],
+      "paper_section_line": 401,
+      "paper_evidence": "ordering argument"
     },
     {
       "property_id": "QSTP-FP-07",
@@ -1666,16 +1893,23 @@
       "rationale": "The specification assigns identity to enrolled server credentials.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Authentication Analysis",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "enrollment",
+        "offer"
+      ],
+      "paper_section_line": 347,
+      "paper_evidence": "authentication argument"
     },
     {
       "property_id": "QSTP-FP-08",
@@ -1685,16 +1919,23 @@
       "rationale": "The manuscript describes its active network model.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Formal Model",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "offer",
+        "derivation"
+      ],
+      "paper_section_line": 290,
+      "paper_evidence": "model definition"
     },
     {
       "property_id": "QSTP-FP-09",
@@ -1704,16 +1945,23 @@
       "rationale": "Identity binding is a design objective.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Certificate and Transcript Construction",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "enrollment",
+        "offer"
+      ],
+      "paper_section_line": 157,
+      "paper_evidence": "design binding"
     },
     {
       "property_id": "QSTP-FP-10",
@@ -1723,13 +1971,19 @@
       "rationale": "The base client has no protocol-level long-term identity key for mutual key-compromise impersonation. Server compromise boundaries remain under FP-19.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "not_applicable",
       "change_impact": "Outside the stated design claim.",
       "residual_gap": null,
       "analytical_disposition": "not_applicable",
-      "paper_section": "Roles"
+      "paper_section": "Roles",
+      "contract_refs": [
+        "enrollment"
+      ],
+      "paper_section_line": 112,
+      "paper_evidence": "non-goal"
     },
     {
       "property_id": "QSTP-FP-11",
@@ -1739,16 +1993,22 @@
       "rationale": "The paper conditions forward secrecy on ephemeral state handling.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Forward Secrecy and Compromise Analysis",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "cleanup"
+      ],
+      "paper_section_line": 407,
+      "paper_evidence": "conditional theorem"
     },
     {
       "property_id": "QSTP-FP-12",
@@ -1758,13 +2018,19 @@
       "rationale": "Recovery during continuing endpoint compromise is outside the stated ratchet claim.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "not_applicable",
       "change_impact": "Outside the stated design claim.",
       "residual_gap": null,
       "analytical_disposition": "not_applicable",
-      "paper_section": "Non-Goals"
+      "paper_section": "Non-Goals",
+      "contract_refs": [
+        "update"
+      ],
+      "paper_section_line": 761,
+      "paper_evidence": "non-goal"
     },
     {
       "property_id": "QSTP-FP-13",
@@ -1774,16 +2040,23 @@
       "rationale": "The design describes transcript inputs.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Handshake Transcript",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "offer",
+        "derivation"
+      ],
+      "paper_section_line": 177,
+      "paper_evidence": "transcript definition"
     },
     {
       "property_id": "QSTP-FP-14",
@@ -1793,16 +2066,22 @@
       "rationale": "The KDF description assigns directional outputs.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Key Derivation and Directional Channel State",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "derivation"
+      ],
+      "paper_section_line": 243,
+      "paper_evidence": "direction assignment"
     },
     {
       "property_id": "QSTP-FP-15",
@@ -1812,16 +2091,22 @@
       "rationale": "The paper describes epoch evolution and its assumptions.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Ratchet Security",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "update"
+      ],
+      "paper_section_line": 421,
+      "paper_evidence": "conditional theorem"
     },
     {
       "property_id": "QSTP-FP-16",
@@ -1831,16 +2116,23 @@
       "rationale": "State synchronization is relevant to this stateful channel.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Detailed State Machine",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "ownership",
+        "update"
+      ],
+      "paper_section_line": 487,
+      "paper_evidence": "state description"
     },
     {
       "property_id": "QSTP-FP-17",
@@ -1851,16 +2143,22 @@
       "evidence_ids": [
         "PAPER",
         "DESIGN",
-        "PROFILES"
+        "PROFILES",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Configuration Sets and Concrete Security Level",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "profile"
+      ],
+      "paper_section_line": 536,
+      "paper_evidence": "configuration inventory"
     },
     {
       "property_id": "QSTP-FP-18",
@@ -1870,16 +2168,22 @@
       "rationale": "The native design creates per-connection state.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Parties and Sessions",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "ownership"
+      ],
+      "paper_section_line": 292,
+      "paper_evidence": "session definition"
     },
     {
       "property_id": "QSTP-FP-19",
@@ -1889,16 +2193,23 @@
       "rationale": "The manuscript distinguishes credential and live session material.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Forward Secrecy and Compromise Analysis",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "enrollment",
+        "cleanup"
+      ],
+      "paper_section_line": 407,
+      "paper_evidence": "compromise conditions"
     },
     {
       "property_id": "QSTP-FP-20",
@@ -1908,16 +2219,23 @@
       "rationale": "The design includes directional keys and record state.",
       "evidence_ids": [
         "PAPER",
-        "DESIGN"
+        "DESIGN",
+        "FILES"
       ],
       "reuse_decision": "inspection",
       "change_impact": "The manuscript supplies the objective and assumptions only. No machine-checked proof credit.",
-      "residual_gap": "Missing a retained, non-vacuous machine-checked result for this objective and a reviewed mapping to the implementation.",
+      "residual_gap": "The implementation locations are mapped. No retained model, non-vacuity result and checked outcome establish this objective at the reviewed baseline.",
       "analytical_disposition": "pending",
       "paper_section": "Encrypted Channel",
       "obligation_refs": [
         "FORMAL"
-      ]
+      ],
+      "contract_refs": [
+        "record",
+        "update"
+      ],
+      "paper_section_line": 259,
+      "paper_evidence": "record contract"
     }
   ],
   "property_rule": "An evidence reference establishes context or a scoped observation. Only a separate accepted disposition would close a requirement.",
@@ -2050,8 +2368,8 @@
       "verdict": "passed"
     }
   ],
-  "new_dispatches": 1,
-  "execution_policy": "The single new public push ran preparation only. Keep all prior tests excluded. The original jobs array preserves maintenance history. Reserve the three residual selections for a separately authorized PA-03 run on public GitHub-hosted runners.",
+  "new_dispatches": 0,
+  "execution_policy": "Public GitHub-hosted execution only. All completed tests remain excluded. The original jobs array preserves maintenance history. The three residual job records are unchanged from version 2 and no run number is authorized.",
   "recovered_run_ids": [
     51724099012,
     51724709643,
@@ -2070,16 +2388,20 @@
   "findings_record": "SourceReview.md",
   "blockers": [
     {
-      "discipline": "PA-02 review",
-      "basis": "The review_obligations array records the evidence decision, residual gap and closure criterion for every technical review. Eight accept limited observations. Six have no qualifying product evidence. Coverage falls below both targets."
+      "discipline": "Source and design",
+      "basis": "The contract references cover all 20 files and the recorded source and design topics. Complete security signoff, the open SR-12 evidence and the documented residual scope of other properties remain outstanding."
     },
     {
-      "discipline": "PA-03 release",
-      "basis": "All three commands are prepared. Release remains held pending PA-02 decisions. No run number has been authorized."
+      "discipline": "Dependency",
+      "basis": "The selected ML-DSA comparison is limited to scalar source correspondence. No matching ML-KEM record at the pin or authorized reliance decision was established."
     },
     {
-      "discipline": "Campaign acceptance",
-      "basis": "Source, design, proof, platform, measurement and inheritance gates remain open. No release or residual risk approval."
+      "discipline": "Analytical evidence",
+      "basis": "No accepted protocol record for independent endpoints, fuzzing, bounded verification, timing, optimized binary analysis or the 17 applicable proof objectives. Both coverage thresholds remain unmet. CodeQL upload records provide no findings disposition."
+    },
+    {
+      "discipline": "Authorization",
+      "basis": "PA-02 remains blocked. No public qualification job has a release authorization. Retain the existing case selection and do not repeat any completed execution."
     }
   ],
   "acceptance": {
@@ -2170,7 +2492,7 @@
     "recorded_workflow_runs": 2
   },
   "residual_execution_manifest": {
-    "version": 2,
+    "version": 3,
     "stage": "PA-02",
     "scope_status": "frozen",
     "readiness": "prepared_dispatch_held",
@@ -2191,12 +2513,12 @@
     "edition": "public",
     "execution_venue": "GitHub-hosted runners in QRCS-CORP/QSTP only",
     "private_execution": "deferred",
-    "new_dispatches_this_reconciliation": 1,
-    "runner_minutes_consumed": 2,
-    "counting_rule": "Each claim points to retained evidence or a residual obligation. Limited observations do not close a property. The preparation job consumed one public run and zero product invocations. Runner minutes are elapsed job seconds rounded up, independent of billing. Evidence reviews add no jobs.",
+    "new_dispatches_this_reconciliation": 0,
+    "runner_minutes_consumed": 0,
+    "counting_rule": "Dispatch and runner-minute counters apply to this review only. The prior preparation run remains in preflight.record. Scoped evidence applies to the described observation. No test coverage or execution is attributed to inspection.",
     "property_counts": {
-      "scoped_accepted": 38,
-      "pending": 29,
+      "scoped_accepted": 43,
+      "pending": 24,
       "not_applicable": 3
     },
     "applicable_properties": 67,
@@ -2297,7 +2619,9 @@
         "bytes": 6081,
         "scope": "Earlier QSC(7) compatibility check, native-only 3/3 suites on an archive source baseline. Provenance only. No current execution or offline PKI credit."
       },
-      "history_rule": "Do not add AP08, AP09, summary CSVs, platform smoke summaries, compatibility logs, shared tool controls or verifier jobs to the named execution totals."
+      "history_rule": "Do not add AP08, AP09, summary CSVs, platform smoke summaries, compatibility logs, shared tool controls or verifier jobs to the named execution totals.",
+      "earlier_native_members_screened": 60,
+      "historical_public_logs_scope": "The 47 previously indexed members cover AP08B, AP08C and AP09. The separate screening of 60 earlier complete public log members provides no new leaf ID. Neither group is added to current executions."
     },
     "profile_scope": {
       "standard_observed": [
@@ -3073,13 +3397,14 @@
           "PAPER",
           "SOURCE",
           "PROFILES",
-          "NATIVE"
+          "NATIVE",
+          "FILES"
         ],
-        "gap": "A design description and conditional arguments are available. Several end-to-end properties have no direct verdict.",
+        "gap": "The endpoint, restart and compromise assumptions remain conditional. No alternative profile or formal claim follows from the design comparison.",
         "closure_criterion": "Review assumptions, implementation correspondence and the residual gap stated for every applicable design and threat row. Keep operational trust and revocation with the operator.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "The AP08 specification, profile inventory and DR-10 mapping support traceability for the named functions. DR-05 remains pending. Operational trust and revocation are outside the measured exchanges.",
+        "review_basis": "All nine threat and eleven design rows have traceable contract references. Profile, transcript, framing, enrollment and application responsibilities are reconciled for the default native build. DR-05 covers only the inspected sequence guards.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3109,13 +3434,14 @@
           "SOURCE",
           "FILES",
           "RESULTS",
-          "NATIVE"
+          "NATIVE",
+          "HISTORY"
         ],
-        "gap": "The file and symbol inventory, six resolved issues and partial evidence do not establish complete source signoff.",
+        "gap": "SR-12 has no qualifying product measurement. Other SR credits have the stated limits. The separate evidence challenge does not supply independent source security signoff or exhaustive path coverage.",
         "closure_criterion": "Require a review disposition for each applicable source contract, including callbacks, the production logger and the affected configurations. Retain reviewer identity and the separate challenge review.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "Accept the declaration and definition index for 20 files, the six recorded engineering dispositions and the observed entries in SR-03 and SR-06. The inventory does not establish complete review or independent challenge.",
+        "review_basis": "At the native tree, the 20-file inventory matches 154 declaration forms and 222 definition names. The contract review covers source-level observations for each SR row. The production logger is inspected separately from its test substitute. Original counters cover 205 names. Twelve function texts changed, eight with positive original counts.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3134,13 +3460,14 @@
         "retained_evidence_ids": [
           "DEPENDENCY",
           "PROFILES",
-          "NATIVE"
+          "NATIVE",
+          "FILES"
         ],
-        "gap": "Thirteen subjects have partial source correspondence. Two have changed component files and one has an explicitly deferred campaign.",
+        "gap": "ML-KEM source correspondence remains incomplete for the default profile. The component catalogue retains limits on implementation and design acceptance. No authority has accepted additional reliance on these records.",
         "closure_criterion": "Record configuration-specific upstream reliance or an authorized disposition for each affected subject. No primitive execution in QSTP.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "Preserve partial file matches for 13 subjects. The ID 03 capture reaches changed files kyberbase.c and dilithiumbase.c. It supplies no corresponding positive count for kyberbase_avx2.c. ML-KEM and ML-DSA inheritance remain unresolved. The four alternate profiles have integration credit only while Classic McEliece is deferred.",
+        "review_basis": "The selected files for 13 subjects match at the pin. The ML-DSA-87 scalar comparison supports reference source correspondence. Withhold ML-KEM-1024 transfer. Keep McEliece at alternate integration scope. All 22 QSC units with positive coverage counts are mapped.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3192,13 +3519,14 @@
         "retained_evidence_ids": [
           "SOURCE",
           "NATIVE",
-          "PROFILES"
+          "PROFILES",
+          "FILES"
         ],
         "gap": "No complete public disposition for record ordering, replay, role selection, release of data and restart. The three selected boundary cases cover only their own assertions.",
         "closure_criterion": "Retain a matching state and outcome record for every uncovered contract or a justified, authorized applicability decision. Do not repeat 01.03 or 01.04.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "01.04.001 through 01.04.006 cover framing, truncation, EOF and incomplete close. The 19 entries each into packet encryption and decryption in DR-10 supply no additional state verdict.",
+        "review_basis": "01.04.001 through 01.04.006 cover framing, truncation, EOF and incomplete close. The 19 entries each into packet encryption and decryption in DR-10 supply no additional state verdict. The ordinary data transform and callback branches are documented in the record trace. Runtime ordering and restart remain open.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3230,13 +3558,14 @@
         "retained_evidence_ids": [
           "SOURCE",
           "NATIVE",
-          "RESULTS"
+          "RESULTS",
+          "FILES"
         ],
         "gap": "Listener reuse and shutdown observations do not establish concurrent isolation, ratchet synchronization, cancellation, persistent rollback or capacity behavior.",
         "closure_criterion": "Require scoped evidence for the remaining lifecycle and state obligations. Preserve the existing TSan and listener results. No independent repeat of an assertion mapped to interoperation.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "01.04.007 records listener reuse and shutdown, including in TSan job 159899503915. SR-03 supplies aggregate entry counts only. Per-session ownership and concurrency outcomes cannot be inferred.",
+        "review_basis": "01.04.007 records listener reuse and shutdown, including in TSan job 159899503915. SR-03 supplies aggregate entry counts only. Per-session ownership and concurrency outcomes cannot be inferred. The ownership and capacity traces record the slot limits, detach behavior and worker reference contract. No per-session history was recovered.",
         "evidence_decision": "retain_with_limits",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3257,13 +3586,14 @@
           "DESIGN",
           "PLATFORM",
           "NATIVE",
-          "PREPARATION"
+          "PREPARATION",
+          "HISTORY"
         ],
         "gap": "One-process loopback and prior platform smoke jobs provide no public independent-process exchange record.",
         "closure_criterion": "Require an authenticated exchange between distinct processes, matching application data in both directions, relevant update and close outcomes, and independently retained endpoint logs. Keep implementation independence separate.",
         "execution_status": "blocked",
         "dispatch": false,
-        "review_basis": "The single-process loopback and separate platform smoke logs establish no cross-process pairing. Independent fixture generation supplies no endpoint exchange evidence.",
+        "review_basis": "The public archives include no current two-process exchange with retained results at both endpoints. Platform smoke tests, preflight credentials and earlier single-process runs cannot establish interoperability.",
         "evidence_decision": "insufficient_for_product_credit",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3453,7 +3783,7 @@
         "closure_criterion": "Require configuration and binary identity with an accepted disposition. Source identity alone is insufficient.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "H-09 lacks an identified backend. No result binds the optimized product binary, target and tool configuration.",
+        "review_basis": "The shared register still records no selected backend for H-09. Restrict that control to its original setting. No exact optimized QSTP binary result is available.",
         "evidence_decision": "insufficient_for_product_credit",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3486,13 +3816,15 @@
           "DESIGN",
           "SOURCE",
           "DEPENDENCY",
-          "NATIVE"
+          "NATIVE",
+          "FILES",
+          "HISTORY"
         ],
-        "gap": "The manuscript is conditional design evidence. No matching mechanized result package was recovered for the 17 applicable objectives.",
+        "gap": "Seventeen applicable objectives lack a matching model and non-vacuity record. Conditional manuscript statements, shared control output and native executions cannot supply these results.",
         "closure_criterion": "Retain the objective-level source mapping, model identity, assumptions, non-vacuity and checked outcomes. Do not promote manuscript arguments, platform logs or synthetic controls to proof results.",
         "execution_status": "not_run",
         "dispatch": false,
-        "review_basis": "H-10 covers replacement controls only. The DR-10 symbol mapping supports manuscript traceability. Zero of 17 applicable objectives have retained mechanized acceptance. The three existing exclusions are unchanged.",
+        "review_basis": "The reviewed manuscript contains six assumptions, two lemmas and five theorems. All twenty objectives have section and implementation references. Three exclusions are preserved. No applicable objective has a retained checked result.",
         "evidence_decision": "insufficient_for_product_credit",
         "review_status": "complete",
         "acceptance_gate": "blocked"
@@ -3514,16 +3846,89 @@
     "authorized_run_number": null,
     "product_dispatches": 0,
     "revision": {
-      "previous_commit": "77af3eae5c731d58fcfdf193be81b74ad92cbc95",
-      "previous_sha256": "74da6d42f8bd3bb20f4e331ac02b80650a1aac9cb06fcd75771badf77fee7119",
-      "previous_properties_sha256": "ce903ba2ab9f6afc1251960200242587e3bd42af26559033567a1d847e9b8903",
-      "reason": "Record public preparation, replace the three null commands, and resolve retained-evidence use. The source baseline, QSC pin, selected IDs, exclusions, configurations, acceptance criteria and limits remain fixed.",
-      "selection_sha256": "2c0ab70889a6f575b6b855909839640bb5720470428f07dedfceea797116f0df"
+      "previous_commit": "a629bad22613147abaaf155f0537d3e686e74256",
+      "previous_sha256": "5ed2a2c2ee1de226e1636b8a1996f42da6f89e7002f575320b746fe40c666f6a",
+      "previous_properties_sha256": "e47a1d3b7ca42e16c244c71e6f7a0b293172850a2c85b57000d42e3dbb59a7e6",
+      "reason": "Record the source, design, historical and upstream evidence decisions. Change only evidence and review metadata. Preserve every execution input, job, exclusion, command, limit and release hold.",
+      "selection_sha256": "2c0ab70889a6f575b6b855909839640bb5720470428f07dedfceea797116f0df",
+      "jobs_sha256": "a8d500ce8d08810c7f939a75ad86e5e34870d7554ffebad3635e4fde6dc30b90"
     },
     "review_decision_counts": {
       "retain_with_limits": 8,
       "insufficient_for_product_credit": 6,
       "threshold_unmet": 1
+    }
+  },
+  "acceptance_review": {
+    "reviewed_commit": "a629bad22613147abaaf155f0537d3e686e74256",
+    "scope": "Public default profile 03 and retained configuration-specific evidence only.",
+    "contract_ref_base": "source-inventory.json#/current_correspondence/contract_review/traces",
+    "document_precedence": [
+      {
+        "classification": "profile revision",
+        "sources": [
+          "DESIGN 4.1",
+          "PAPER 536–563",
+          "PROFILES"
+        ],
+        "decision": "Treat the 17-row AP03 inventory as an informative historical target. The native registry contains IDs 1 through 14. Only IDs 1 through 4 overlap. ID 4 remains an extension. Historical HQC and FrodoKEM rows confer no product support. The frozen signer choices do not change profile 03."
+      },
+      {
+        "classification": "editorial clarification",
+        "sources": [
+          "DESIGN 6.1–6.2",
+          "PAPER 159–193",
+          "SOURCE Exchange clarification"
+        ],
+        "decision": "The initial transcript hashes the ordered root and server digest pair. The server serial and compiled configuration identify the request. Earlier cookie wording is insufficient as an encoding specification."
+      },
+      {
+        "classification": "confirmation scope",
+        "sources": [
+          "DESIGN 6.4–6.5 and 7.7",
+          "PAPER 775–787"
+        ],
+        "decision": "Use the explicit interpretation in section 6.5. The final response confirms transcript agreement. Privileged actions requiring key confirmation depend on authenticated inbound traffic. Client identity and authorization remain application responsibilities."
+      },
+      {
+        "classification": "conditional assumptions",
+        "sources": [
+          "PAPER 320–345 and 761–773",
+          "DESIGN 5.9"
+        ],
+        "decision": "The paper assumes trusted credentials, the stated primitive properties and fresh ephemeral material. Keep root custody, trusted enrollment, clock quality and revocation policy with the deployment. Preserve the three documented exclusions without waiving other formal objectives."
+      }
+    ],
+    "challenge_review": {
+      "reviewer": "OpenAI Codex, separate internal evidence comparison",
+      "independent_assurance": false,
+      "comparisons": [
+        "Cross-checked the original declaration and definition lists against the current native tree and declaration forms. Matched archived LCOV counts against the baseline containing the measured functions. Twelve changed function texts prevent a direct coverage transfer.",
+        "Compared both endpoint assignments, stated message widths and public API return contracts with the pinned headers. Four handshake payload sizes refer to the fixed build only. No live exchange is inferred.",
+        "Checked component execution manifests against their own revisions. The scalar comparison and upstream acceptance labels limit inheritance separately. No QSC jobs were added.",
+        "Verified all 22 public GitHub artifact identities, archive sizes, SHA-256 digests and ZIP integrity. Recovered earlier log members without introducing additional cases. Only the public records and their digests are referenced."
+      ]
+    },
+    "formal_review": {
+      "paper": "PAPER",
+      "objective_count": 20,
+      "applicable": 17,
+      "checked": 0,
+      "exclusions": [
+        "QSTP-FP-03",
+        "QSTP-FP-10",
+        "QSTP-FP-12"
+      ],
+      "model_identity": null,
+      "non_vacuity_evidence": null,
+      "decision": "Keep all 17 applicable proof decisions pending. The manuscript supplies design rationale. The synthetic hosted toolchain control has no protocol proof weight."
+    },
+    "gate_decision": {
+      "PA-02": "blocked",
+      "PA-03": "not_started",
+      "authority": null,
+      "jobs_authorized": 0,
+      "basis": "The three frozen jobs assign 33 distinct checks to 61 case and configuration pairs. They cannot supply the outstanding source security signoff, component applicability decision or formal acceptance. No new execution, alternative threshold or waiver was inferred."
     }
   }
 }

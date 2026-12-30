@@ -16,7 +16,10 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "measured_units": [
+        "sha3.c"
+      ]
     },
     {
       "subject": "CSHAKE",
@@ -31,7 +34,10 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "measured_units": [
+        "sha3.c"
+      ]
     },
     {
       "subject": "KMAC",
@@ -46,7 +52,10 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "measured_units": [
+        "sha3.c"
+      ]
     },
     {
       "subject": "RCS",
@@ -61,7 +70,10 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "measured_units": [
+        "rcs.c"
+      ]
     },
     {
       "subject": "Entropy",
@@ -82,7 +94,12 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "measured_units": [
+        "acp.c",
+        "csp.c",
+        "rdp.c"
+      ]
     },
     {
       "subject": "QMAC",
@@ -97,7 +114,8 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "The selected sources match. No positive QMAC function count in the recorded ID 03 capture. Restrict reliance to the observed KMAC path.",
+      "measured_units": []
     },
     {
       "subject": "Utilities",
@@ -116,11 +134,16 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "measured_units": [
+        "intutils.c",
+        "memutils.c",
+        "stringutils.c"
+      ]
     },
     {
       "subject": "SystemUtilities",
-      "role": "Credential storage, logging and clock services.",
+      "role": "Credential storage, logging, clock services and system information.",
       "source_commit": "4889ff080750cbbe490b18253040201a38863736",
       "upstream_campaign": "QSA-13B",
       "upstream_disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
@@ -132,6 +155,8 @@
         "fileutils.h",
         "folderutils.c",
         "folderutils.h",
+        "sysutils.c",
+        "sysutils.h",
         "timerex.c",
         "timerex.h",
         "timestamp.c",
@@ -139,7 +164,25 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "system_information": {
+        "source_blobs": {
+          "sysutils.c": "c41e7f9c109b733e721864a70f5f59a51e0b8c93",
+          "sysutils.h": "7e04a44e2f3fad172baaa67c2c8dc8d83378ec8f"
+        },
+        "upstream_index": "Components/SystemUtilities/README.md",
+        "index_blob": "6764c305f135a83681f61ef39b4eca8165025cfd",
+        "result_blob": "a35fcbeb52bc4ec585977e7650f5052fd371b34f",
+        "basis": "The historical capture includes this unit. Both files match QSA-13B and its component index names sysutils.c. The counts include test and transitive calls."
+      },
+      "measured_units": [
+        "consoleutils.c",
+        "fileutils.c",
+        "folderutils.c",
+        "sysutils.c",
+        "timerex.c",
+        "timestamp.c"
+      ]
     },
     {
       "subject": "Threading",
@@ -154,7 +197,10 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "measured_units": [
+        "async.c"
+      ]
     },
     {
       "subject": "Networking",
@@ -180,7 +226,11 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "measured_units": [
+        "socketbase.c",
+        "socketclient.c"
+      ]
     },
     {
       "subject": "ML-KEM",
@@ -216,8 +266,69 @@
           "evidence": "e944d4d3bdefe1fdc2b38ee07d890708439e1b70"
         }
       },
-      "inheritance": "unresolved",
-      "basis": "Differences need a property-specific impact decision."
+      "inheritance": "historical_only",
+      "basis": "The AVX2 change is outside the scalar build. A difference in kyberbase.c remains outside the ARM guard. Reject transfer of the ML-KEM-1024 execution to the pin. Preserve QSTP integration evidence separately. No product or primitive verdict is added.",
+      "scalar_comparison": {
+        "run_id": 49878394454,
+        "attempt": 1,
+        "artifact_id": 17037276946,
+        "record": "Components/ML-KEM/Results/Executions/17037276946/results.json",
+        "record_blob": "91d753b4b90afa037758360faa8a4c16371d672c",
+        "record_status": "executed_review_pending",
+        "source_index_paths": 178,
+        "identical_blobs": 176,
+        "upstream_functional_groups": [
+          {
+            "interface": "selected-1024",
+            "groups": 6,
+            "cases": 144
+          }
+        ],
+        "deltas": {
+          "kyberbase.c": {
+            "guard": "QSC_SYSTEM_ARM_INTRINSICS",
+            "evidence_removed_lines": [
+              [
+                1,
+                51
+              ],
+              [
+                110,
+                154
+              ]
+            ],
+            "evidence_sha256": "8914f1a2d687503a75a87ef537143a691b27cb7a02c82d3e25877184ed769ed3",
+            "pin_removed_lines": [
+              [
+                59,
+                103
+              ]
+            ],
+            "pin_sha256": "b79687c03305d1331f5415b50bd58098a70b4c875c814cb0608afb02ae2de674"
+          },
+          "kyberbase_avx2.c": {
+            "guard": "QSC_SYSTEM_HAS_AVX2",
+            "evidence_removed_lines": [
+              [
+                3,
+                1801
+              ]
+            ],
+            "pin_removed_lines": [
+              [
+                3,
+                1801
+              ]
+            ],
+            "matching_sha256": "19203db862cca24f31aeea7fd64f80cefbe4e1f71ed5c82b1289b35ed03f599a"
+          }
+        },
+        "inheritance": "historical_only"
+      },
+      "measured_units": [
+        "kyber.c",
+        "kyberbase.c"
+      ]
     },
     {
       "subject": "ML-DSA",
@@ -244,8 +355,57 @@
           "evidence": "be00588f439f3c6327fe54f8ba1219a35e1e85e7"
         }
       },
-      "inheritance": "unresolved",
-      "basis": "Differences need a property-specific impact decision."
+      "inheritance": "partial",
+      "basis": "The only changed indexed unit matches after the notice and ARM-only region are removed. Retain the selected ML-DSA-87 reference functional results as scoped upstream evidence only. The two interfaces share four test IDs. No ARM, binary, timing, whole-protocol or release acceptance.",
+      "scalar_comparison": {
+        "run_id": 49895574483,
+        "attempt": 1,
+        "artifact_id": 17045461535,
+        "record": "Components/ML-DSA/Results/Executions/17045461535/results.json",
+        "record_blob": "13590a9660eb2bb8c58fe56def90c10456831fce",
+        "record_status": "executed_review_pending",
+        "source_index_paths": 177,
+        "identical_blobs": 176,
+        "upstream_functional_groups": [
+          {
+            "interface": "deterministic-selected-87",
+            "groups": 4,
+            "cases": 71
+          },
+          {
+            "interface": "hedged-selected-87",
+            "groups": 4,
+            "cases": 71
+          }
+        ],
+        "deltas": {
+          "dilithiumbase.c": {
+            "guard": "QSC_SYSTEM_ARM_INTRINSICS",
+            "evidence_removed_lines": [
+              [
+                1,
+                51
+              ],
+              [
+                252,
+                277
+              ]
+            ],
+            "pin_removed_lines": [
+              [
+                201,
+                225
+              ]
+            ],
+            "matching_sha256": "31697b486dc3bd50300c7f21bc5a6cd4c2edc9ff2b722abd5b21fe6f6a66b449"
+          }
+        },
+        "inheritance": "scoped_scalar_source_correspondence"
+      },
+      "measured_units": [
+        "dilithium.c",
+        "dilithiumbase.c"
+      ]
     },
     {
       "subject": "SLH-DSA",
@@ -271,7 +431,8 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected source files match. No linked product credit from OpenSSL fixture generation or the original ID 03 capture.",
+      "measured_units": []
     },
     {
       "subject": "Encoding",
@@ -290,7 +451,10 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence.",
+      "measured_units": [
+        "encoding.c"
+      ]
     },
     {
       "subject": "X509",
@@ -354,16 +518,18 @@
       ],
       "changed_or_absent": {},
       "inheritance": "partial",
-      "basis": "Selected Git blobs match. Transitive inputs, flags, target and integrated behavior require separate evidence."
+      "basis": "Selected source files match. No linked product credit from OpenSSL fixture generation or the original ID 03 capture.",
+      "measured_units": []
     },
     {
       "subject": "Classic McEliece",
       "role": "Four alternate profile builds.",
       "source_commit": null,
-      "inheritance": "unresolved",
+      "inheritance": "integration_only",
       "basis": "Classic-McEliece is explicitly deferred in the catalogue. Four native alternate builds have integration evidence only.",
       "catalogue_pointer": "/unindexed_campaigns/0",
-      "upstream_disposition": "dedicated_campaign_deferred"
+      "upstream_disposition": "dedicated_campaign_deferred",
+      "measured_units": []
     }
   ],
   "shared_capabilities": {
@@ -445,7 +611,15 @@
         "source_runs": [
           51663611556
         ],
-        "scope": "Unresolved. The shared record leaves backend selection unspecified."
+        "scope": "Keep the original synthetic control outcomes. Withhold configuration-specific inheritance. Installed software does not identify the solver actually selected.",
+        "review": {
+          "source": "https://github.com/QRCS-CORP/DKTP/blob/a1ae86908cd09679c82fb40992ed19437d048b55/Assurance/campaign.json",
+          "job_id": 159698600216,
+          "artifact_id": 17799679433,
+          "architecture": "ELF32",
+          "selected_backend": null,
+          "product_credit": false
+        }
       },
       {
         "id": "H-10",
@@ -482,9 +656,9 @@
   },
   "reconciliation": {
     "component_revisions": 8,
-    "subject_path_pairs": 144,
-    "distinct_selected_paths": 140,
-    "matching_distinct_paths": 137,
+    "subject_path_pairs": 146,
+    "distinct_selected_paths": 142,
+    "matching_distinct_paths": 139,
     "overlap": "SHA3, CSHAKE and KMAC each refer to sha3.c and sha3.h. Count those paths once.",
     "qsccommon_h_blob": "1c44b7a18d42305be92c91e1afc4b27bdb2efa4a",
     "qsccommon_h_matching_component_revisions": 8,
@@ -501,6 +675,44 @@
       "kyberbase.c",
       "kyberbase_avx2.c"
     ],
-    "boundary": "Compilation does not establish runtime use. Compare component evidence to its own source commitment. The catalogue comparison uses a different reference and adds aes.c. No additional QSC primitive runs are assigned."
+    "boundary": "Compilation does not establish runtime use. Compare component evidence to its own source commitment. The catalogue comparison uses a different reference and adds aes.c. No additional QSC primitive runs are assigned.",
+    "scalar_comparison": {
+      "method": "Compare Git blobs for the upstream scalar execution index restricted to Source/QSC. Compare the three changed files again after removing only the listed inclusive one-based ranges, preserving all other bytes. Upstream notices span lines 1–51 where indicated. Positive ARM and AVX2 blocks are outside the scalar configuration. This is textual source correspondence.",
+      "catalogue_blob": "f4b20280dce386d9c68d37feac3c78f318793647",
+      "configuration": "ID 03. QSC qsccommon.h selects ARM intrinsics under the ARM64 feature guard and AVX2 under __AVX2__. Preflight 18117221381 used x86-64 GCC 13, C17 and -O3 without extra ISA options. Both component jobs used GCC 14, GNU11, -O2, -march=x86-64 and -mno-avx. No build or binary identity is inferred.",
+      "scope": "The listed execution indexes describe selected scalar builds. Removed ranges refer only to comparison copies. Their hashes are separate from the immutable Git objects."
+    },
+    "observed_source": {
+      "artifact_id": 17824276897,
+      "member": "evidence/all.info",
+      "profile": 3,
+      "field": "FNH",
+      "positive_functions_by_unit": {
+        "acp.c": 10,
+        "async.c": 14,
+        "consoleutils.c": 4,
+        "csp.c": 1,
+        "dilithium.c": 3,
+        "dilithiumbase.c": 76,
+        "encoding.c": 5,
+        "fileutils.c": 7,
+        "folderutils.c": 4,
+        "intutils.c": 12,
+        "kyber.c": 5,
+        "kyberbase.c": 47,
+        "memutils.c": 12,
+        "rcs.c": 24,
+        "rdp.c": 1,
+        "sha3.c": 34,
+        "socketbase.c": 21,
+        "socketclient.c": 1,
+        "stringutils.c": 9,
+        "sysutils.c": 8,
+        "timerex.c": 4,
+        "timestamp.c": 7
+      },
+      "basis": "All 22 QSC translation units with positive function counts map to component source lists. Three hash functions share sha3.c. A unit count includes test setup and library internals. It establishes neither caller identity nor equivalence across platforms."
+    },
+    "acceptance": "Use only the upstream disposition at each measured configuration. The published reference comparison supports selected ML-DSA-87 source correspondence. No transfer of ML-KEM-1024 qualification across the remaining source difference. No new primitive execution, change to the QSC pin or extension of McEliece support."
   }
 }

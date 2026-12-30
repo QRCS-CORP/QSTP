@@ -60,10 +60,11 @@
     "scope_status": "frozen",
     "dispatch_allowed": false,
     "source_revision": "71abc54064abb3c9cb0f358b2706dd446434d445",
-    "sha256": "5ed2a2c2ee1de226e1636b8a1996f42da6f89e7002f575320b746fe40c666f6a",
-    "properties_sha256": "e47a1d3b7ca42e16c244c71e6f7a0b293172850a2c85b57000d42e3dbb59a7e6",
+    "sha256": "8cc1bce31a32e4e19f21a7f1a29fcf1d7a18235759feaf35894a05cb01171e68",
+    "properties_sha256": "af7257b68441b43d88b32fe322010891b41bf771461b860631f90fefb77da7ca",
     "encoding": "Hash each referenced JSON value independently with UTF-8, recursive key sorting, literal non-ASCII characters, comma and colon separators, and no whitespace or trailing newline.",
-    "version": 2,
+    "version": 3,
     "preparation_record": "campaign.json#/residual_execution_manifest/preflight/record"
-  }
+  },
+  "acceptance_review": "campaign.json#/acceptance_review"
 }
