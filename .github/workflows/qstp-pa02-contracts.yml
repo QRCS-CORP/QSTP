@@ -1,0 +1,136 @@
+name: QSTP PA-02 receive contracts and process correspondence
+on:
+  push:
+    branches: [assurance/qstp-pa02-contracts-3f1f2cb]
+permissions:
+  contents: read
+env:
+  CONTRACTS: Assurance/Tests/Contracts
+jobs:
+  ordinal:
+    if: github.repository == 'QRCS-CORP/QSTP' && github.run_attempt == 1 && github.event.created == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Confirm frozen public inputs
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git rev-parse HEAD:Source/QSTP)" = f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10
+          test "$(git rev-parse HEAD:Source/Tests)" = 8bf4e7630f7aada0698217c51ce2759e0574a4fa
+          { git rev-parse HEAD HEAD:Source/QSTP HEAD:Source/Tests; uname -a; python3 -V; echo "$GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT $GITHUB_JOB"; } > evidence/host.txt
+          sha256sum Assurance/Tests/Contracts/* .github/workflows/qstp-pa02-contracts.yml Assurance/campaign.json > evidence/inputs.sha256
+          sha256sum --check --quiet Assurance/SHA256SUMS.txt
+      - name: Prepare the reviewed receive projection
+        run: |
+          set -euo pipefail
+          curl --retry 3 -fsSL https://github.com/diffblue/cbmc/releases/download/cbmc-6.6.0/ubuntu-24.04-cbmc-6.6.0-Linux.deb -o cbmc.deb
+          echo '8add27e726425984852b1de8ef44c7624e19e6b736a65ee2b8113da27c55a204  cbmc.deb' | sha256sum -c -
+          sudo apt-get install -y ./cbmc.deb
+          cbmc --version | tee evidence/version.txt
+          grep -q '^6\.6\.0' evidence/version.txt
+          python3 -B "$CONTRACTS/extract.py" evidence/ordinal-input
+      - name: Verify seven explicit functional postconditions
+        run: |
+          set -euo pipefail
+          timeout 120 cbmc evidence/ordinal-input/QSTP_Ordinal.c --function qstp_ordinal_contract --64 --no-standard-checks --unwind 22 --unwinding-assertions --all-properties --json-ui > evidence/ordinal.json 2> evidence/ordinal.stderr
+          python3 - <<'PY'
+          import json
+          data = json.load(open("evidence/ordinal.json"))
+          results = [v for row in data for v in row.get("result", [])]
+          expected = {"QSTP_HEADER_ADMIT", "QSTP_HEADER_FIELDS", "QSTP_HEADER_STEP",
+                      "QSTP_RECORD_ADMIT", "QSTP_RECORD_FIELDS", "QSTP_RECORD_STEP", "QSTP_RECORD_UNIQUE"}
+          if [r["cProverStatus"] for r in data if "cProverStatus" in r] != ["SUCCESS"]:
+              raise SystemExit("CBMC final status")
+          if any(v.get("status") != "SUCCESS" for v in results):
+              raise SystemExit("non-successful obligation")
+          found = [v["description"] for v in results if v["description"] in expected]
+          if len(found) != len(expected) or set(found) != expected:
+              raise SystemExit("incomplete contract set")
+          print("PASS", sorted(found))
+          PY
+      - name: Seal observation files
+        if: always()
+        run: |
+          set -euo pipefail
+          cd evidence
+          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          sha256sum --quiet -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pa02-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+  peers:
+    if: github.repository == 'QRCS-CORP/QSTP' && github.run_attempt == 1 && github.event.created == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Confirm frozen public inputs
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git rev-parse HEAD:Source/QSTP)" = f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10
+          test "$(git rev-parse HEAD:Source/Tests)" = 8bf4e7630f7aada0698217c51ce2759e0574a4fa
+          { git rev-parse HEAD HEAD:Source/QSTP HEAD:Source/Tests; uname -a; python3 -V; echo "$GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT $GITHUB_JOB"; } > evidence/host.txt
+          sha256sum Assurance/Tests/Contracts/* .github/workflows/qstp-pa02-contracts.yml Assurance/campaign.json > evidence/inputs.sha256
+          sha256sum --check --quiet Assurance/SHA256SUMS.txt
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: qsc-dependency
+          persist-credentials: false
+      - name: Build one isolated production-linked endpoint
+        run: |
+          set -euo pipefail
+          test "$(git -C qsc-dependency rev-parse HEAD)" = 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          { git -C qsc-dependency rev-parse HEAD; gcc-13 --version; gcov-13 --version; cmake --version; ninja --version; } >> evidence/host.txt
+          flags="-O1 -g -fno-omit-frame-pointer -fno-pie -fsanitize=address,undefined -fno-sanitize-recover=all"
+          cmake -S "$CONTRACTS" -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON "-DCMAKE_C_FLAGS=$flags" -DCMAKE_EXE_LINKER_FLAGS=-no-pie -DQSC_PROFILE=FULL -DQSC_ENABLE_TESTS=OFF -DQSC_ENABLE_QSCTEST=OFF 2>&1 | tee evidence/configure.log
+          cmake --build build --target qstp-peer --parallel 4 2>&1 | tee evidence/build.log
+          gzip -c build/compile_commands.json > evidence/commands.json.gz
+          sha256sum build/qstp-peer > evidence/image.sha256
+      - name: Reconcile two processes in a single exchange
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          timeout 115 python3 -B "$CONTRACTS/peers.py" build/qstp-peer evidence
+      - name: Retain separate production counters for this exchange
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir evidence/gcov
+          cd evidence/gcov
+          mapfile -t notes < <(find ../../build/CMakeFiles/qstp-peer.dir/ -name '*.c.gcno' ! -name 'peer.c.gcno' | sort)
+          test "${#notes[@]}" = 8
+          for note in "${notes[@]}"; do
+            gcov-13 -b -c -j "$note" >> ../gcov.log 2>&1
+          done
+          test "$(find . -name '*.gcov.json.gz' | wc -l)" = 8
+      - name: Seal observation files
+        if: always()
+        run: |
+          set -euo pipefail
+          cd evidence
+          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          sha256sum --quiet -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pa02-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90

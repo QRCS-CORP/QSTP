@@ -5125,6 +5125,81 @@
       "functional_review": "scoped_accepted",
       "functional_record": "source-inventory.json#/current_correspondence/functional_review",
       "functional_record_sha256": "c7cc894898b347cffd856b1ec1573b9373fec1a6fcc8271b7d7e7357b124f152"
+    },
+    "contract_precommit": {
+      "baseline": "3f1f2cbe0c88e0c00e27ecb1c3abd589b7b62079",
+      "core_tree": "f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10",
+      "tests_tree": "8bf4e7630f7aada0698217c51ce2759e0574a4fa",
+      "dependency": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "previous_manifest_sha256": "8da75ffbeb27b30811c3bf93f2b67ce1000284ce641a3e77d0308b11275b0576",
+      "protected_jobs_sha256": "a8d500ce8d08810c7f939a75ad86e5e34870d7554ffebad3635e4fde6dc30b90",
+      "purpose": "First PA-02 evidence for missing receive and two-process contracts only. Preserve the model results, tool controls, previous native assertions and all three duplicate selections. No PA-03 release or private job.",
+      "inputs_sha256": {
+        ".github/workflows/qstp-pa02-contracts.yml": "67665d7877caa1831b0c9b2b151478f5ed9ee16c9da5fa624d6aa9dacfa34fcd",
+        "Assurance/Tests/Contracts/CMakeLists.txt": "0d99b33dac9cd776d6d012acbe98e8b26cacfb4315e54cdebe7320f1436af4d2",
+        "Assurance/Tests/Contracts/QSTP_Ordinal.c": "d7dcf7be1f5ea75594ae5cecd8c668bfa5fa0e94a2864165ce9b969775ed2479",
+        "Assurance/Tests/Contracts/extract.py": "22c3cad916a8b4239cff6094f4517e932b1dd9f95fab1095a8287f7bac54f498",
+        "Assurance/Tests/Contracts/peer.c": "2ca5cdcb30be04968405231b42f7dd820ff738d26bdff99abef5ad68d5173c2a",
+        "Assurance/Tests/Contracts/peers.py": "b75520a0a42ca89a38771b0146e7ed228486b22b2a45568cbb608a5d8244e741"
+      },
+      "preflight": "Syntax, interface and source identity checks. Hosted Ubuntu 24.04 x64, read-only contents, branch creation only, attempt 1. Reuse qualified host tools. No interactive test program or existing test dispatcher. No credential files retained.",
+      "workflow": ".github/workflows/qstp-pa02-contracts.yml",
+      "branch": "assurance/qstp-pa02-contracts-3f1f2cb",
+      "expected_runner_minutes": 5,
+      "ceiling_runner_minutes": 18,
+      "artifacts": "pa02-{job}-{run_id}-1 with SHA256SUMS, input hashes and host record. Retain original ZIP and verify independently. One invocation per job. No repeat of a successful assertion.",
+      "jobs": {
+        "ordinal": {
+          "properties": [
+            "AT-04",
+            "AT-05",
+            "SR-02",
+            "SR-08",
+            "AT-14"
+          ],
+          "gate": "BOUNDED_EVIDENCE",
+          "minutes": 6,
+          "command_step": "Verify seven explicit functional postconditions",
+          "tool": "CBMC 6.6.0, 64-bit, unwind 22 with unwinding assertions, 120 s, user assertions only",
+          "criteria": [
+            "QSTP_HEADER_ADMIT",
+            "QSTP_HEADER_FIELDS",
+            "QSTP_HEADER_STEP",
+            "QSTP_RECORD_ADMIT",
+            "QSTP_RECORD_FIELDS",
+            "QSTP_RECORD_STEP",
+            "QSTP_RECORD_UNIQUE"
+          ],
+          "accept": "All seven descriptions present once, final SUCCESS, no non-success result. Retain generated input, JSON and diagnostics. Profile 03 widths 58, 6227, 1568, 32. Time accepted, successful abstract transform, initialized local state, continuous prefix. No native transport replay or memory-safety claim."
+        },
+        "peers": {
+          "properties": [
+            "AT-07",
+            "AT-08",
+            "AT-15",
+            "SR-04"
+          ],
+          "gates": [
+            "INTEROP",
+            "LIFECYCLE",
+            "FAULT",
+            "INSTRUMENTATION",
+            "COVERAGE"
+          ],
+          "minutes": 12,
+          "command_step": "Reconcile two processes in a single exchange",
+          "tool": "GCC 13, production logger, profile 03, ASan, UBSan, leak detection and separate gcov counters, 115 s",
+          "criteria": [
+            "AT-07",
+            "AT-08-A",
+            "AT-08-B",
+            "AT-15-A",
+            "AT-15-B",
+            "SR-04"
+          ],
+          "accept": "Distinct PIDs. Two concurrent connections with successful KEX. Six paired TX/RX headers and binary markers match independent field expectations. Update A, local cancellation B with peer EOF, post-update traffic A, reciprocal authenticated close and logger lifetime. Zero exits without diagnostics. Same implementation. No cross-implementation or general concurrency claim. Retain logs, summary, image digest, build commands and separate counters without changing coverage thresholds."
+        }
+      }
     }
   }
 }
