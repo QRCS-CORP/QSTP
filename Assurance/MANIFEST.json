@@ -84,5 +84,42 @@
     "Results/PA02/18209537452.zip",
     "Results/PA02/18210760232.zip"
   ],
-  "retained_review": "campaign.json#/acceptance_review/retained_review"
+  "retained_review": "campaign.json#/acceptance_review/retained_review",
+  "scoped_engineering_acceptance": {
+    "status": "scoped_accepted",
+    "engineering_audit": "closed",
+    "assurance_reconciliation": "closed",
+    "date": "2026-12-30",
+    "authority": "QRCS project owner",
+    "basis": "QRCS-PSAAS 1.1, section 7",
+    "review": "Internal, AI-assisted reconciliation of retained evidence",
+    "record": "README.md#scoped-engineering-acceptance",
+    "evidence_revision": "1c4c1d34f155905231edddbb9b71e5ce6fb45a45",
+    "scope": "Public native implementation and the recorded dispositions for QSTP-01 through QSTP-06.",
+    "public_native_tree": "f57dcda40d0e5af6eac4a56e65f922e1d7bd4a10",
+    "public_campaign": "campaign.json",
+    "public_campaign_revision": "1c4c1d34f155905231edddbb9b71e5ce6fb45a45",
+    "public_campaign_sha256": "d75191988db6574f91f7cd1b4bd09cde8c665a2b063a8d80583ff522663a1fbe",
+    "qualification": {
+      "stage": "PA-02",
+      "full_qualification": "blocked",
+      "security_signoff": "pending",
+      "codeql_disposition": "open",
+      "codeql_runs": [
+        51724616880,
+        52048632223
+      ],
+      "SR-12": "deferred",
+      "risk_waiver": false,
+      "release_approval": false
+    },
+    "execution": {
+      "testing": "deferred",
+      "new_runs": 0,
+      "jobs_authorized": 0,
+      "frozen_public_manifest_version": 8,
+      "frozen_public_manifest_sha256": "f11b1b17f5140be4e961caf795bc6b4fb9d30a3a4a394456dd6428d8230d5bae",
+      "eligible_public_jobs": 0
+    }
+  }
 }

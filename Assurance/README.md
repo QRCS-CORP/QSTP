@@ -1,6 +1,14 @@
 # QSTP implementation assurance
 
-**Public native implementation · 30 December 2026 · Verified results published · Full qualification open**
+**30 December 2026 · Engineering audit and assurance reconciliation closed · Full qualification blocked at PA-02**
+
+## Scoped engineering acceptance
+
+The QRCS project owner accepted the public native implementation within the scope of the [retained evidence](Results/README.md) and the [six engineering dispositions](SourceReview.md#findings-and-disposition). This internal, AI-assisted review preserves the compatibility decision for profile `0x04` and the original limits of each result. The [publication manifest](MANIFEST.json) records the decision under QRCS-PSAAS 1.1, section 7.
+
+**The CodeQL disposition remains open. SR-12 is deferred.** The decision grants no broader security sign-off, risk waiver, certification or release approval. All testing is deferred. No further work is scheduled within this engineering scope.
+
+## Retained evidence
 
 The public QSTP harness originally passed its selected native suites in **17 of 17 invocations across seven profile labels**. The five assurance runs produced 18 original GitHub Actions archives, including a separate Clang analysis. All 18 match the GitHub artifact sizes and SHA-256 digests and passed ZIP integrity checks. The [results](Results/README.md) link those archives and distinguish native tests, static analysis and earlier platform qualification.
 
@@ -43,9 +51,9 @@ The [technical specification](https://qrcscorp.ca/documents/specification/qstp_s
 
 ## Qualification decision
 
-The earlier engineering review remains closed within its recorded scope. **Full QRCS-PSAAS 1.1 acceptance is blocked.** The [register](campaign.json) records **66 scoped observations, one pending property and three exclusions**. SR-12 lacks an accepted product timing record and a matching optimized-binary assessment. No residual risk has been accepted.
+The [25 December review](EngineeringReview.md) covers distribution and documentation. The [campaign register](campaign.json) retains the separate technical qualification decision. **Of 70 properties, 66 have scoped acceptance, three are inapplicable and one remains pending.** FP-03, FP-10 and FP-12 retain their recorded exclusions. All 17 applicable formal objectives retain their model-specific limits. SR-12 still requires accepted product timing and optimized-binary evidence.
 
-**Do not dispatch the three frozen jobs.** Earlier Linux results cover every selected case and signer combination. All five shared and 56 signer-specific observations have [functional correspondence](SourceReview.md#historical-functional-correspondence). The new public contract checks used separate inputs. No earlier suite, shared control or formal job was repeated.
+**Do not dispatch the three frozen jobs.** Earlier Linux results cover every selected case and signer combination. All five shared and 56 signer-specific observations have [functional correspondence](SourceReview.md#historical-functional-correspondence). The contract checks used separate inputs. Closure used the retained records without repeating any suite, shared control or formal job.
 
 The [profile inventory](SourceReview.md#profile-inventory) identifies three standard builds, four alternate builds measured in temporary copies, five unverified alternatives and two identifiers rejected by the pinned QSC revision. The standard default is **0x03**. The earlier AP08B matrix shares four identifiers and retains thirteen historical entries outside the current table.
 
@@ -53,7 +61,7 @@ The [engineering dispositions](SourceReview.md#findings-and-disposition) record 
 
 Six scoped decisions cover the design review, dependency reliance, formal objectives, bounded receive checks, process interoperability and fault handling. [Run 52673744393](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393) ended in failure because the proof report reader expected a different case for the final status. The original report verifies all seven assertions. The endpoint job passed.
 
-[Public run 52676681882](https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882) passed all six new ownership cases on the first attempt. The [failure ledger](Results/README.md#resource-ownership) ties the new setup outcomes to the original transport and resource checks. Counts for the earlier suites remain unchanged.
+[Public run 52676681882](https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882) passed all six ownership cases on the first attempt. The [failure ledger](Results/README.md#resource-ownership) ties the new setup outcomes to the original transport and resource checks. Counts for the earlier suites remain unchanged.
 
 **Nine gates remain blocked.** The [register](campaign.json) retains the original closure criteria and limits of each decision. The three frozen jobs remain ineligible.
 
@@ -66,7 +74,8 @@ Six scoped decisions cover the design review, dependency reliance, formal object
 | Instrumentation | Applicable offline PKI and remaining lifecycle evidence at the claimed configurations. |
 | Coverage | 95% line and 90% branch coverage under the stated feasibility criteria. No capture reaches either target. |
 | Parser qualification | Accepted protocol-specific campaign record or an authorized applicability determination. |
-| Timing and optimized binary | Two distinct SR-12 gates require accepted product evidence for the measured configuration. The shared binary control also lacks an identified solver backend. |
+| Timing | SR-12 requires an accepted product timing record for the measured configuration. |
+| Optimized binary | SR-12 requires the corresponding optimized-image assessment. The shared control also lacks an identified solver backend. |
 
 The [historical log register](Results/historical.json) preserves the recovered AP08 and AP09 outcomes under their own baselines. The [verification procedure](Results/README.md#verification) checks the current publication without a new product run.
 
