@@ -1,5 +1,20 @@
 # Public test inventory
 
+The public QSTP tests ask whether a client can use an enrolled server certificate, process complete encrypted records and stop cleanly when input ends early. The same runner can also exercise offline authorization when supplied with disposable credentials.
+
+## Test selection and outcomes
+
+| Selection | What ran | Outcome |
+|---|---|---|
+| Ordinary native checks | 21 credential and error checks, seven transport checks and 20 native provisioning checks | All 48 passed in each of the [17 original invocations](../Results/README.md#original-hosted-runs). |
+| Fault-enabled build | The runner interrupted entropy, signing and file operations and checked output clearing, file preservation and status reporting. | Ten additional checks passed in one invocation. |
+| Maintenance | The default profile ran on Ubuntu and Windows. The Windows selection omits two POSIX file permission checks. | [48 and 46 checks passed](../SourceReview.md#maintenance-verification). Both original jobs retain their reporting failures. |
+| External authorization | Earlier fixture logs used ML-DSA-87 and SLH-DSA-SHAKE-256f signatures. | [Each log](../Results/README.md#public-fixture-results) has 48 native and 33 additional passing cases. The original hosted jobs skipped these external checks. |
+
+The fixture logs cover five common checks once and 28 checks for each signer, giving 61 selected combinations. The three frozen jobs remain ineligible. The procedures below describe the inputs to retained results.
+
+## Runner and case identifiers
+
 The [CMake project](../../CMakeLists.txt) builds one public runner. The [main entry point](../../Source/Tests/qstptest.c) executes three suites by default. A complete six-file fixture set enables external provisioning and the fourth suite. The [hosted execution register](../Results/hosted.json) lists individual check names and their observed counts.
 
 | Source | Cases in the public execution record |
@@ -27,6 +42,10 @@ The reports count each three-part ID once per invocation, excluding 01.03.999, 0
 The isolated [build](Ownership/CMakeLists.txt) uses the production logger in both jobs. The [single-owner driver](Ownership/ownership.c) covers OWN-01A through OWN-03. Only that target uses GNU link substitutions for the selected mutex, allocation and launch outcomes. The [shared driver](Ownership/staff.c) runs OWN-04 under TSan. Each worker owns a distinct reservation and a reference to the same temporary file. See [results and original archives](../Results/README.md#resource-ownership).
 
 The six case IDs are separate from the earlier numbered suites. The held selectors and earlier test sources remain unchanged.
+
+## Interpreting the separate checks
+
+The bounded checker verified seven receive assertions. The two-process test matched six application records across two connections. Five pool cases and one shared logger case passed. These results have their own [job and archive records](../Results/README.md#receive-and-endpoint-contracts). They add no cases to the 58 original native checks. The [engineering decision](../README.md#scoped-engineering-acceptance) applies only to the configurations described here.
 
 ## Reproduction inputs
 

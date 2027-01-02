@@ -1,5 +1,19 @@
 # Hosted results and retained evidence
 
+The evidence follows a QSTP connection from checking the server certificate to receiving an authenticated record, changing keys and releasing resources. The original native runner, later maintenance jobs and isolated protocol checks used different inputs. Each result below retains its own denominator.
+
+## How to read the results
+
+| Observation | Interpretation |
+|---|---|
+| 17 successful native invocations | The same 48 ordinary checks ran 17 times. One invocation added ten fault checks. This gives 826 passing observations of 58 distinct checks. |
+| Two maintenance jobs marked failed | Both completed the selected suites. A later workflow step misread a footer. [Verification of the original logs](../SourceReview.md#maintenance-verification) confirmed 48 Ubuntu and 46 Windows results. |
+| One bounded job marked failed | The solver verified all seven assertions. The workflow expected the wrong capitalization in its final status field. [The original report](#receive-and-endpoint-contracts) preserves both results. |
+| Six matched application records | Two separate processes used the same native implementation. Traffic continued on the surviving connection after a key update. |
+| Six ownership cases passed | The pool and logger checks used different workloads. Their instrumentation and coverage figures stay separate. |
+
+## Original hosted runs
+
 **Five public assurance runs produced 18 successful jobs.** Seventeen jobs ran the native smoke target. One job analyzed the seven implementation units linked by that target. The [execution register](hosted.json) maps each job to its observed profile, compiler, build flags where applicable, verdict set, digest and [original archive](Hosted/). Each archive filename is its GitHub artifact ID.
 
 | Public run | Jobs | Result and scope |
@@ -105,6 +119,8 @@ The [signer mapping](../SourceReview.md#signer-results-by-property) covers separ
 
 ## Formal analysis
 
+The exchange model asks whether a session can complete and whether the modeled events obey the stated relationships. A witness is one possible sequence of events. A universal statement must hold across all traces allowed by the model. The channel model considers one direction at a time. For each obligation the solver found a possible starting state, then found no state satisfying those premises and violating the proposed conclusion.
+
 [Public run 52669606159](https://github.com/QRCS-CORP/QSTP/actions/runs/52669606159/job/162997389169) executed one model-only job on Ubuntu 24.04. The [predeclared scope](https://github.com/QRCS-CORP/QSTP/blob/d3304d817cb0a9520df510746800ae174518f347/Assurance/campaign.json) and [workflow](https://github.com/QRCS-CORP/QSTP/blob/d3304d817cb0a9520df510746800ae174518f347/.github/workflows/qstp-pa02-formal.yml) identify the pinned inputs, criteria and budget. The [original artifact](PA02/18205943966.zip) matches GitHub’s SHA-256 and size. Its ten member digests and both published models were verified. The job executed no native or dependency tests.
 
 | Evidence | Observed result | Acceptance boundary |
@@ -115,6 +131,10 @@ The [signer mapping](../SourceReview.md#signer-results-by-property) covers separ
 The [campaign register](../campaign.json) links each of 17 applicable FP rows to its checked statements, witnesses, source contracts and limitations. Sixteen rows use the key-exchange theory. FP-15 uses the state model. Four rows draw on both. The three original exclusions remain. Counts refer to distinct statements and obligations. No compiled-code equivalence, physical erasure, post-compromise recovery or new runtime coverage is asserted.
 
 ## Receive and endpoint contracts
+
+The client opened connections A and B and sent a distinct marker on each. The server returned the replies in reverse order. A changed traffic keys and continued. B cancelled its update before sending bytes. The logs agreed on three pairs of application records. The two roles provide independent observations of the same six records.
+
+The bounded checker addressed a different question. With a continuous receive history, a successful ordinary record must use the next sequence number. The model also checked that a full counter permits no further successful advance.
 
 [Run 52673744393](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393) used the [predeclared criteria](https://github.com/QRCS-CORP/QSTP/blob/61837e7e3baad1779aaa707c1323693a1bd6ae9d/Assurance/campaign.json) and [workflow](https://github.com/QRCS-CORP/QSTP/blob/61837e7e3baad1779aaa707c1323693a1bd6ae9d/.github/workflows/qstp-pa02-contracts.yml) on Ubuntu 24.04 x86-64. The native and original test trees match revision [3f1f2cb](https://github.com/QRCS-CORP/QSTP/tree/3f1f2cbe0c88e0c00e27ecb1c3abd589b7b62079). The endpoint build used profile 03 and QSC [1a84e4d](https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08a7ce67c4ed185c7426b). Neither job selected an earlier suite or frozen command.
 
@@ -170,6 +190,12 @@ These results support scoped fault handling. The 100 reservations measure a fixe
 | Shared logger | 202/3,526 | 75/2,940 | 20/220 | 3,148 and 2,571 |
 
 The pool job measured 121/121 lines, 71/106 branches and 11/11 functions in `connections.c`. The shared job measured 84/135 lines, 31/82 branches and 9/15 functions in `logger.c`. The table keeps the source, linkage and instrumentation differences visible. Even matching denominators do not establish equivalent builds. No counts were combined or excluded. The shortfalls apply only to the recorded denominators.
+
+## Conclusion
+
+The native runs support credential handling, transport and the tested failure responses. The process pair supplies evidence of distinct connection state and traffic after a key change. The model checks add evidence for specific exchange and ordering properties. The [acceptance decision](../README.md#qualification-decision) preserves the original failures, incomplete coverage and open CodeQL and SR-12 dispositions.
+
+The 27 retained ZIP files comprise 18 original job archives, three maintenance archives, one [preparation record](PA02/18117221381.zip), one formal job, two contract jobs and two ownership jobs. The preparation record reports zero product verdicts.
 
 ## Verification
 

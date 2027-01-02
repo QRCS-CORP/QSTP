@@ -1,16 +1,29 @@
 # QSTP implementation assurance
 
-**30 December 2026 · Engineering audit and assurance reconciliation closed · Full qualification blocked at PA-02**
+**Engineering review closed on 30 December 2026. Full qualification remains blocked at PA-02.**
 
 ## Scoped engineering acceptance
 
-The QRCS project owner accepted the public native implementation within the scope of the [retained evidence](Results/README.md) and the [six engineering dispositions](SourceReview.md#findings-and-disposition). This internal, AI-assisted review preserves the compatibility decision for profile `0x04` and the original limits of each result. The [publication manifest](MANIFEST.json) records the decision under QRCS-PSAAS 1.1, section 7.
+The Quantum Secure Tunneling Protocol (QSTP) establishes an encrypted channel to an enrolled server. The client starts with a trusted root and the expected server certificate. It verifies the server's signature on a temporary key and uses that key to establish a shared secret. Each side derives separate keys for the two directions. The application identifies and authorizes the client.
 
-**The CodeQL disposition remains open. SR-12 is deferred.** The decision grants no broader security sign-off, risk waiver, certification or release approval. All testing is deferred. No further work is scheduled within this engineering scope.
+The [final handshake message](../README.md#key-exchange) acknowledges the exchange. The first valid protected record in a direction confirms that its sender has the corresponding traffic key. This distinction matters when an application waits for a server response before authorizing work.
+
+### What the tests showed
+
+| Question | Procedure and outcome |
+|---|---|
+| Could traffic on one connection be distinguished from another? | Two Linux processes exchanged different markers over two connections. They returned replies in reverse order. The [logs agreed on six records](Results/README.md#receive-and-endpoint-contracts). One connection continued after the other stopped. |
+| Did the receiver advance in order? | The [bounded receive check](Results/README.md#receive-and-endpoint-contracts) verified three handshake assertions and four data assertions. The workflow reader failed after the solver reported success. |
+| Could the server recover resources? | The [ownership tests](Results/README.md#resource-ownership) forced setup and worker failures, filled the connection pool and reused a released slot. Four simultaneous owners wrote one marker each to the production log. All six cases passed. |
+| Which evidence describes the protocol model? | The [formal results](Results/README.md#formal-analysis) cover the initial exchange and selected channel transitions. The checks depend on the stated assumptions about credentials, state and cryptographic operations. |
+
+The QRCS project owner accepted the native implementation within the [retained evidence](Results/README.md) and [six engineering dispositions](SourceReview.md#findings-and-disposition). The internal, AI-assisted review preserved the compatibility decision for profile `0x04`. The [manifest](MANIFEST.json) records the decision under QRCS-PSAAS 1.1, section 7.
+
+**CodeQL review remains open. SR-12 is deferred.** The owner granted no broader security approval, risk waiver, certification or release approval. Testing remains deferred. No further execution is scheduled under this decision.
 
 ## Retained evidence
 
-The public QSTP harness originally passed its selected native suites in **17 of 17 invocations across seven profile labels**. The five assurance runs produced 18 original GitHub Actions archives, including a separate Clang analysis. All 18 match the GitHub artifact sizes and SHA-256 digests and passed ZIP integrity checks. The [results](Results/README.md) link those archives and distinguish native tests, static analysis and earlier platform qualification.
+The original runner passed **17 of 17 invocations across seven profile labels**. Each invocation ran the native credential, transport and provisioning suites. One also exercised ten injected failures. The optional external authorization suites have separate historical evidence. The five assurance runs produced 18 original GitHub Actions archives, including a separate Clang analysis. All 18 match the GitHub artifact sizes and SHA-256 digests and passed ZIP integrity checks. The [results](Results/README.md) link those archives and distinguish native tests, static analysis and earlier platform qualification.
 
 The [public native directory](../Source/QSTP/) contains **eight C files and twelve headers**. The [maintenance check](SourceReview.md#maintenance-verification) covers [revision 8c5b8f2](https://github.com/QRCS-CORP/QSTP/tree/8c5b8f22575f11c081829a22d08b344fec7ddaba) on Ubuntu and Windows. Both platforms passed their three selected suites, with 48 and 46 named results respectively. A follow-up job verified both original logs and completed the four-file Clang check. Build flags and disposable test transformations are recorded separately.
 
@@ -41,7 +54,7 @@ The [technical specification](https://qrcscorp.ca/documents/specification/qstp_s
 
 | Discipline | Verified observation | Acceptance boundary |
 |---|---|---|
-| Native behavior | The original 58 distinct checks produced 826 passing instances. The maintenance run repeated 48 distinct checks across two platforms. Ten cases cover selected injected faults. | The hosted builds skipped offline PKI. Two [earlier fixture logs](Results/README.md#public-fixture-results) add 33 historical case IDs. The public smoke target substitutes the test logger. |
+| Native behavior | The original 58 distinct checks produced 826 passing observations, including ten fault cases. The maintenance logs add 94 observations of 48 distinct checks across two platforms. | The hosted builds skipped offline PKI. Two [earlier fixture logs](Results/README.md#public-fixture-results) add 33 historical case IDs. The public smoke target substitutes the test logger. |
 | Instrumentation | All nine [instrumented native builds](Results/README.md#listener-and-file-evidence) recorded the selected listener and file checks. The process pair and ownership jobs retain separate results. The production logger has a four-owner TSan observation. | Four McEliece sanitizer builds used longer deadlines in disposable copies. Scope follows the logged configuration. |
 | Coverage | The original seven-unit capture reached 60.0% lines and 37.9% branches. Three separate eight-unit observations include the production logger. See the [four measurements](Results/README.md#coverage-decisions). | Targets of 95% of lines and 90% of branches remain unmet. No alternative threshold or exclusion was applied. |
 | Static analysis | Clang completed seven units with 15 dead-store warnings. Two three-platform CodeQL runs uploaded results. | The maintenance check found no remaining dead stores in the four affected units. CodeQL findings still require disposition. |
@@ -53,7 +66,7 @@ The [technical specification](https://qrcscorp.ca/documents/specification/qstp_s
 
 The [25 December review](EngineeringReview.md) covers distribution and documentation. The [campaign register](campaign.json) retains the separate technical qualification decision. **Of 70 properties, 66 have scoped acceptance, three are inapplicable and one remains pending.** FP-03, FP-10 and FP-12 retain their recorded exclusions. All 17 applicable formal objectives retain their model-specific limits. SR-12 still requires accepted product timing and optimized-binary evidence.
 
-**Do not dispatch the three frozen jobs.** Earlier Linux results cover every selected case and signer combination. All five shared and 56 signer-specific observations have [functional correspondence](SourceReview.md#historical-functional-correspondence). The contract checks used separate inputs. Closure used the retained records without repeating any suite, shared control or formal job.
+**None of the three frozen jobs is eligible for dispatch.** Earlier Linux results cover every selected case and signer combination. All five shared and 56 signer-specific observations have [functional correspondence](SourceReview.md#historical-functional-correspondence). The contract checks used separate inputs. Closure used the retained records without repeating any suite, shared control or formal job.
 
 The [profile inventory](SourceReview.md#profile-inventory) identifies three standard builds, four alternate builds measured in temporary copies, five unverified alternatives and two identifiers rejected by the pinned QSC revision. The standard default is **0x03**. The earlier AP08B matrix shares four identifiers and retains thirteen historical entries outside the current table.
 
@@ -61,7 +74,7 @@ The [engineering dispositions](SourceReview.md#findings-and-disposition) record 
 
 Six scoped decisions cover the design review, dependency reliance, formal objectives, bounded receive checks, process interoperability and fault handling. [Run 52673744393](https://github.com/QRCS-CORP/QSTP/actions/runs/52673744393) ended in failure because the proof report reader expected a different case for the final status. The original report verifies all seven assertions. The endpoint job passed.
 
-[Public run 52676681882](https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882) passed all six ownership cases on the first attempt. The [failure ledger](Results/README.md#resource-ownership) ties the new setup outcomes to the original transport and resource checks. Counts for the earlier suites remain unchanged.
+[Public run 52676681882](https://github.com/QRCS-CORP/QSTP/actions/runs/52676681882) passed all six ownership cases on the first attempt. The [failure ledger](Results/README.md#resource-ownership) ties those setup outcomes to the original transport and resource checks. Counts for the earlier suites remain unchanged.
 
 **Nine gates remain blocked.** The [register](campaign.json) retains the original closure criteria and limits of each decision. The three frozen jobs remain ineligible.
 
@@ -76,6 +89,14 @@ Six scoped decisions cover the design review, dependency reliance, formal object
 | Parser qualification | Accepted protocol-specific campaign record or an authorized applicability determination. |
 | Timing | SR-12 requires an accepted product timing record for the measured configuration. |
 | Optimized binary | SR-12 requires the corresponding optimized-image assessment. The shared control also lacks an identified solver backend. |
+
+## Conclusion
+
+The evidence supports the observed behavior of the measured builds when a connection opens, changes keys, encounters selected failures and closes. The [maintenance results](SourceReview.md#maintenance-verification) support the specific source and configuration changes reviewed. Neither the 100-slot capacity check nor the two local processes establish production throughput or independent implementation compatibility.
+
+Six of fifteen qualification gates have scoped support. The nine remaining gates above limit broader claims. The [frozen plan](campaign.json) and all original execution verdicts remain in force.
+
+## Evidence integrity
 
 The [historical log register](Results/historical.json) preserves the recovered AP08 and AP09 outcomes under their own baselines. The [verification procedure](Results/README.md#verification) checks the current publication without a new product run.
 

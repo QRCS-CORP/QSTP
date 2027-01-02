@@ -121,5 +121,22 @@
       "frozen_public_manifest_sha256": "f11b1b17f5140be4e961caf795bc6b4fb9d30a3a4a394456dd6428d8230d5bae",
       "eligible_public_jobs": 0
     }
+  },
+  "editorial_revision": {
+    "date": "2027-01-01",
+    "standard": "QRCS-CLIPS-1.0",
+    "previous_commit": "5e9d2eed001ab1060fa3ca1cc8693ee673b34b62",
+    "previous_inventory_sha256": "fb89ec4c0a8cef8378e5440d62ce1794ad3950dba2057b73851115c2e10524ea",
+    "document_sha256": {
+      "Assurance/EngineeringReview.md": "aac8a4afc659fee9180eebe56534713d065524d58a15ddf1c05b72d7f13ce609",
+      "Assurance/README.md": "5dbeaef28336efd97edb5173cc1cb0dcecc7ec3055f7d51de7a6883afb2f7c26",
+      "Assurance/Results/README.md": "5c797bcf47bbbf0ec26c5f9bc9efb7c1cb5fb79630dfd8c8ab4e44a6ac9456cf",
+      "Assurance/SourceReview.md": "dc717722d5b49cdd17593e36264b4fd202ece0af69c17bc7a25a906c1788075f",
+      "Assurance/Tests/README.md": "77f88222c29cf231a0c63dc320e4120e99a6462d4e2227132d7686599c9a3e86",
+      "README.md": "ef4987dd5029f7aef4d07862f3eede408ba4abad6c113e81500f543e00e56dc1"
+    },
+    "new_executions": 0,
+    "engineering_acceptance_changed": false,
+    "release_approval_changed": false
   }
 }

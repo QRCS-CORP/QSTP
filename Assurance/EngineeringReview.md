@@ -1,6 +1,10 @@
 # QSTP engineering review
 
-Campaign: QPA-QSTP-01 / QPA-QSTP-02. Review closed: 2026-12-25.
+**QPA-QSTP-01 and QPA-QSTP-02 · Distribution review closed 25 December 2026**
+
+The public edition provides the native tunneling library and its regression runner. The client checks a provisioned server identity before exchanging encrypted records. This review asked whether the published code, build instructions and test inputs matched what the three platform jobs exercised.
+
+Each platform built the runner and passed one CTest target covering native credentials, transport and provisioning. The three analysis jobs completed their uploads. Their product findings still require review. The [later assurance decision](README.md#qualification-decision) records the broader 30 December assessment.
 
 ## Integrated native qualification
 
@@ -15,8 +19,8 @@ The native smoke jobs use native credentials and do not supply external PKI fixt
 
 ## Distribution reconciliation
 
-The public distribution contains the native protocol implementation and its regression harness under the repository evaluation license. QPA-QSTP-02 removes one unused test source and two generated Visual Studio user settings files, adds an ignore policy for local generated artifacts, and corrects the non-build documentation reference in the test project and filters. No compiled source, executed test, CMake configuration or license changes are required. All retained native compilation inputs are unchanged.
+The public distribution retains the native library and regression harness under its [evaluation license](../License.txt). The distribution review removed an unused test source and two generated Visual Studio settings files. It added an ignore rule and corrected a documentation reference in the test project and its filters. These edits left all compiled inputs, executed tests, CMake settings and license terms unchanged.
 
 ## Disposition
 
-Engineering review closed on the repository owner's authorized existing verified evidence. No repeated native or CodeQL run is required for these distribution and documentation changes. Supplemental protocol assurance is tracked in its separate campaign.
+The owner closed this distribution review on the existing evidence. The [maintenance review](SourceReview.md#maintenance-verification) records the later source changes and the separate Ubuntu and Windows checks. The [results catalogue](Results/README.md#platform-records) distinguishes successful CodeQL uploads from review of product findings. Full qualification and release approval remain separate decisions.

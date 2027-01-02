@@ -2,6 +2,20 @@
 
 **Review date** 30 December 2026 · [Original comparison](https://github.com/QRCS-CORP/QSTP/tree/dc32e5a6fbbfb70011f2aa42282f947871312be8/Source/QSTP) · [File and function inventory](source-inventory.json)
 
+## What the review established
+
+A QSTP client must recognize the server it enrolled, agree on the exchange transcript and accept records in the expected order. The review followed those steps from the [message sequence](../README.md#key-exchange) into the native library, then matched each claim to the available test or model evidence.
+
+Three observations explain the scope of the decision.
+
+- A valid final digest acknowledges the transcript. An authenticated inbound record supplies traffic key confirmation for that direction.
+- The [maintenance logs](#maintenance-verification) record 48 passing checks on Ubuntu and 46 on Windows. Only the POSIX suite selects the two file permission checks. The [diagnostic record](Results/README.md#diagnostics) shows that the four changed units no longer produced the 15 original dead-store warnings.
+- The [two-process exchange](Results/README.md#receive-and-endpoint-contracts) matched six application records. The bounded receive model verified seven assertions about handshake positions and ordering. It did not execute a live replay test.
+
+The owner closed [six engineering findings](#findings-and-disposition) within this evidence. CodeQL review and the timing and binary evidence for [SR-12](#sr-12-evidence-decision) remain outside that closure.
+
+## Reviewed code and method
+
 The [maintenance source](https://github.com/QRCS-CORP/QSTP/tree/8c5b8f22575f11c081829a22d08b344fec7ddaba/Source/QSTP) changes ten of the 20 C and header files. The original comparison matched the December 11 implementation. See [maintenance verification](#maintenance-verification) for the current inputs. The comparison uses the public Git history, the CMake compilation list and the archived workflow inputs. Build flags and resulting binaries require separate comparison.
 
 The inventory covers eight implementations and twelve headers. A lexical cross-check found definitions for all 153 declared function names. The 222 definition names include internal helpers and conditional code. Public test sources call 58 implementation names directly, including code behind optional fixtures. That count is independent of the 58 distinct test verdicts in [hosted evidence](Results/README.md). Neither count measures runtime function coverage.
@@ -123,3 +137,7 @@ For the [reviewed public implementation](../Source/QSTP/kex.c), the server certi
 The checked-in [Visual Studio solution](../Source/QSTP.sln) resolves the dependency at `QSC/QSC/QSC.vcxproj` relative to the public repository root. The local projects are `Source/QSTP/QSTP.vcxproj` and `Source/Tests/QSTPTest.vcxproj`. The test project's `QscSourceDir` override applies to that project only. The Windows hosted build uses the root [CMake project](../CMakeLists.txt) and Ninja.
 
 Building the pinned QSC checkout requires CMake 3.21 or later. The parent project accepts 3.20 with a matching prebuilt library. For a QSC checkout under `qsc-dependency`, supply `-DQSC_SOURCE_DIR:PATH="$PWD/qsc-dependency"` when configuring a new build or repairing a stale cache from the repository root in a POSIX shell. Subsequent configurations reuse the checkout path. For optional offline PKI qualification, [the runner](../Source/Tests/qstptest.c) requires six existing absolute paths in the [documented order](Tests/README.md#reproduction-inputs). A bare filename fails the path check.
+
+## Conclusion
+
+The implementation and its documentation agree on the reviewed exchange, the fixed profile choice and the distinction between transcript acknowledgement and traffic key confirmation. Profile `0x04` keeps its compatibility name. The [profile table](#profile-inventory) identifies which combinations were actually exercised. The [qualification decision](README.md#qualification-decision) limits reuse of these results to the recorded configurations.

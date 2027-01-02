@@ -15,7 +15,9 @@
 [![Custom: Standard](https://img.shields.io/static/v1?label=Coding%20Standard&message=MISRA--aligned&color=blue)](https://qrcscorp.ca/technology/qstp.html)
 [![Custom: Target](https://img.shields.io/static/v1?label=Target%20Industry&message=Financial/Defense&color=brightgreen)](https://qrcscorp.ca/technology/qstp.html)
 
-**QSTP** is a post-quantum secure tunneling protocol that integrates authenticated key establishment and encrypted communications into a single, self-contained specification. Engineered for long-term protection against classical and quantum-era threats, QSTP uses root-authorized server identity, a signed ephemeral key exchange, transcript-bound key derivation and authenticated transport. Unlike negotiable multiprotocol stacks such as TLS or SSH, each QSTP build uses a fixed, explicitly selected cryptographic profile. Peers must agree on that profile; the handshake does not negotiate an alternative or fall back to classical-only primitives.
+**QSTP** lets a client establish an encrypted, bidirectional connection to a server whose identity it already trusts. An offline root authority issues the server certificate. The client checks the expected certificate, verifies the server's signed exchange and derives separate traffic keys for sending and receiving. Applications decide who may use the connection.
+
+Both sides must use the same compiled cryptographic profile. The handshake carries the selected profile and offers no negotiation or fallback.
 
 ---
 
@@ -39,7 +41,22 @@ Current QSTP technical publications are maintained by QRCS Corporation at `qrcsc
 
 ## Implementation assurance
 
-The [public assurance record](Assurance/README.md) links the reviewed source, [hosted results](Assurance/Results/README.md) and [qualification register](Assurance/campaign.json). The original five public assurance runs produced 18 verified archives. [PA-02 maintenance](Assurance/SourceReview.md#maintenance-verification) adds default-profile native results for Ubuntu and Windows and a four-file diagnostic check. Seventeen native invocations passed their selected suites across seven observed profile labels. The remaining job produced the Clang report. Full protocol qualification remains open. The [source review](Assurance/SourceReview.md) identifies the profile, coverage and documentation boundaries.
+Two connections to the same server can carry different messages at the same time. If one closes during a key change, what happens to the other? QRCS tested this by opening two connections between separate processes, sending a different marker on each and returning the replies in reverse order. One connection stopped before transferring its update. The other continued exchanging authenticated data with its new keys.
+
+| What QRCS checked | Method and result |
+|---|---|
+| [Credentials, records and failures](Assurance/Tests/README.md) | The native runner checked certificate handling, fragmented reads, size limits, shutdown and listener reuse. **17/17 invocations passed** across seven profile labels. The 48 recurring checks and ten additional fault cases produced 826 passing observations of 58 distinct checks. |
+| [Two live connections](Assurance/Results/README.md#receive-and-endpoint-contracts) | Client and server logs agreed on **all six application records**. The test used two Linux processes running the same implementation on profile 03. |
+| [Resource ownership](Assurance/Results/README.md#resource-ownership) | The tests forced allocation and worker failures, filled and reused a 100-slot pool and checked four overlapping users of the file logger. **All six cases passed.** |
+| [Receive order](Assurance/Results/README.md#receive-and-endpoint-contracts) | A bounded checker verified **seven assertions** about handshake positions and packet order. The reporting job failed when it misread the final status. The saved solver output preserves the individual verdicts. |
+| [Protocol models](Assurance/Results/README.md#formal-analysis) | Tamarin verified 15 statements and found three example traces. Z3 checked ten state transitions or invariants. The results support 17 objectives within the models' assumptions. |
+| [Maintenance](Assurance/SourceReview.md#maintenance-verification) | Ubuntu passed 48 checks and Windows passed 46. Two file permission checks apply only on POSIX systems. Both jobs failed after testing when a footer was read as a failure. A separate review verified both logs. |
+
+**Conclusion.** On 30 December 2026 the project owner closed the engineering review for the [measured scope](Assurance/README.md#scoped-engineering-acceptance). Full qualification remains blocked at PA-02. The [coverage measurements](Assurance/Results/README.md#coverage-decisions) fell below the line and branch targets. CodeQL findings still require review, and the product timing and optimized binary assessment remains deferred.
+
+[Assurance report](Assurance/README.md) · [Test results](Assurance/Results/README.md) · [Source review](Assurance/SourceReview.md) · [Qualification register](Assurance/campaign.json)
+
+---
 
 ## Overview
 
